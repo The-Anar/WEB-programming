@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'index.html'
       - 'Week 13 #2/**'
       - 'Week13-2-React-Router/**'
       - '.github/workflows/deploy-week13-react.yml'
@@ -64,3 +65,4 @@ jobs:
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
+

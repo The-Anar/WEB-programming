@@ -1,0 +1,429 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Exercise 03 · Programmatic Navigation · Anar</title>
+<style>
+:root{
+    color-scheme:dark;--bg:#171D2E;--text:#EDF0FF;--muted:#C3C9E8;
+    --card:#222D43;--accent:#B7A2FF;--border:#8791C2;
+    --line:#34415D;--shadow:rgba(0,0,0,.4);
+    --hero1:#251D40;--hero2:#49366F;
+}
+body.light{
+    color-scheme:light;--bg:#F0EBFF;--text:#292344;--muted:#655B80;
+    --card:#fff;--accent:#7957D5;--border:#B0A3D9;
+    --line:#DED5F1;--shadow:rgba(41,35,68,.13);
+    --hero1:#E6DCFF;--hero2:#CDBCF5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Arial,sans-serif;transition:.2s}
+main{max-width:1180px;width:calc(100% - 36px);margin:auto;padding-bottom:45px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:24px 2px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn,button{display:inline-block;padding:9px 15px;border:2px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:700 14px Arial;text-decoration:none;cursor:pointer}
+.hero{margin:28px 0;padding:28px 32px;border:1px solid var(--border);border-radius:26px;background:linear-gradient(120deg,var(--hero1),var(--hero2));box-shadow:7px 7px 0 var(--shadow)}
+.eyebrow{font-size:12px;letter-spacing:2px;font-weight:900;color:var(--muted)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.15;margin:10px 0}
+h2{line-height:1.25;margin-top:0}
+h3{line-height:1.3}
+.student{font-size:13px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.section{margin:28px 0}
+.card{padding:20px;border:2px solid var(--border);border-radius:19px;background:var(--card);box-shadow:4px 5px 0 var(--shadow);margin:14px 0}
+.card h3{margin:0 0 10px;font-size:17px}
+.card p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid .card{margin:0}
+pre{overflow-x:auto;padding:18px;border:1px solid var(--border);border-radius:13px;background:#111827;color:#EDF0FF;font:14px/1.7 Consolas,monospace}
+code{font-family:Consolas,monospace;color:var(--accent)}
+pre code{color:#EDF0FF}
+.code-label{color:var(--accent);font-size:12px;font-weight:900;letter-spacing:1px;margin-bottom:8px}
+.note{padding:16px 19px;border-left:4px solid var(--accent);border-radius:8px;background:var(--card);margin:18px 0}
+li{margin:7px 0}
+.footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);margin-top:38px;padding:20px;font-size:13px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.navigation{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.demo-screen{padding:22px;border:1px solid var(--border);border-radius:16px;background:var(--bg);margin-top:15px}
+.demo-screen input{width:100%;padding:12px;margin:6px 0 14px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
+.demo-screen label{font-weight:700;font-size:14px}
+.primary{background:var(--accent);color:#171D2E;border-color:var(--accent)}
+.status{display:inline-block;padding:5px 10px;border-radius:8px;background:var(--card);color:var(--accent);font-size:13px;font-weight:700}
+.route{padding:12px 15px;border:1px solid var(--border);border-radius:12px;background:var(--card);margin:12px 0;overflow-wrap:anywhere}
+.demo-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.success-icon{font-size:42px;margin:10px 0}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+@media(max-width:520px){.hero{padding:22px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 13 PART 1 · EXERCISE 03</p>
+    <h1>Programmatic Navigation</h1>
+    <p>Using React Router's useNavigate() hook to navigate programmatically after a successful form submission.</p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<section class="section">
+    <p class="eyebrow">01 · CONCEPT</p>
+    <h2>What Is Programmatic Navigation?</h2>
+    <div class="card">
+        <p>Programmatic navigation allows a React application to change routes through JavaScript instead of requiring the user to click a navigation link.</p>
+        <p>The <code>useNavigate()</code> hook returns a function that can navigate to another route.</p>
+        <pre><code>import { useNavigate } from 'react-router-dom'
+
+function MyComponent() {
+    const navigate = useNavigate()
+
+    // Navigate to another page
+    navigate('/dashboard')
+}</code></pre>
+    </div>
+    <div class="grid">
+        <article class="card">
+            <h3>Navigate to a route</h3>
+            <code>navigate('/dashboard')</code>
+            <p>Moves the user to the specified route.</p>
+        </article>
+        <article class="card">
+            <h3>Go back</h3>
+            <code>navigate(-1)</code>
+            <p>Returns to the previous history entry.</p>
+        </article>
+        <article class="card">
+            <h3>Go forward</h3>
+            <code>navigate(1)</code>
+            <p>Moves forward in browser history.</p>
+        </article>
+        <article class="card">
+            <h3>Replace history</h3>
+            <code>navigate('/success', { replace: true })</code>
+            <p>Replaces the current history entry instead of adding a new one.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · PROFESSOR'S EXERCISE</p>
+    <h2>Successful Form Submission</h2>
+    <div class="card">
+        <p>After a user successfully submits a form, the application should redirect to <code>/success</code> and prevent the user from returning to the submitted form through the Back button.</p>
+        <div class="note">
+            <strong>Required React Router code:</strong>
+            <pre><code>const navigate = useNavigate()
+
+navigate('/success', { replace: true })</code></pre>
+        </div>
+        <p>The <code>replace: true</code> option replaces the current history entry. It does not add the success page on top of the form page.</p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · LIVE DEMONSTRATION</p>
+    <h2>Form Submission and Redirect</h2>
+    <div class="card">
+        <p>Complete the form below and submit it to see the navigation behavior.</p>
+
+        <div class="route">
+            <strong>Current route:</strong>
+            <code id="current-route">/form</code>
+        </div>
+
+        <div id="form-screen" class="demo-screen">
+            <span class="status">Form page</span>
+            <h3>Contact Form</h3>
+            <form id="contact-form">
+                <label for="fullname">Full name</label>
+                <input id="fullname" name="fullname" type="text" placeholder="Enter your name" required>
+
+                <label for="email">Email address</label>
+                <input id="email" name="email" type="email" placeholder="Enter your email" required>
+
+                <button class="primary" type="submit">Submit successfully</button>
+            </form>
+        </div>
+
+        <div id="success-screen" class="demo-screen" hidden>
+            <span class="status">Submission successful</span>
+            <div class="success-icon">✓</div>
+            <h3>Thank you for submitting!</h3>
+            <p>Your form has been submitted successfully.</p>
+            <p id="submitted-name"></p>
+            <strong>You have been redirected to:</strong>
+            <div class="route"><code>/success</code></div>
+        </div>
+
+        <div class="demo-buttons">
+            <button type="button" id="back-button">← Back</button>
+            <button type="button" id="reset-button">Reset demonstration</button>
+        </div>
+        <div class="result route" id="navigation-result" aria-live="polite">
+            Waiting for form submission.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · REACT IMPLEMENTATION</p>
+    <h2>Completed Form Component</h2>
+    <div class="card">
+        <p>This React component prevents the default form submission, processes the form, and navigates to the success route using replace: true.</p>
+        <div class="code-label">ContactForm.jsx</div>
+        <pre><code>import { useNavigate } from 'react-router-dom'
+
+function ContactForm() {
+    const navigate = useNavigate()
+
+    function handleSubmit(event) {
+        event.preventDefault()
+
+        // Form submission succeeded
+        navigate('/success', { replace: true })
+    }
+
+    return (
+        &lt;form onSubmit={handleSubmit}&gt;
+            &lt;label&gt;Name&lt;/label&gt;
+            &lt;input type="text" required /&gt;
+
+            &lt;label&gt;Email&lt;/label&gt;
+            &lt;input type="email" required /&gt;
+
+            &lt;button type="submit"&gt;
+                Submit
+            &lt;/button&gt;
+        &lt;/form&gt;
+    )
+}
+
+export default ContactForm</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · SUCCESS PAGE</p>
+    <h2>Destination Component</h2>
+    <div class="card">
+        <p>After the form is submitted, React Router displays the success component.</p>
+        <div class="code-label">Success.jsx</div>
+        <pre><code>function Success() {
+    return (
+        &lt;div&gt;
+            &lt;h1&gt;Submission Successful!&lt;/h1&gt;
+            &lt;p&gt;Your form has been submitted.&lt;/p&gt;
+        &lt;/div&gt;
+    )
+}
+
+export default Success</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · ROUTE CONFIGURATION</p>
+    <h2>Connecting Both Pages</h2>
+    <div class="card">
+        <div class="code-label">App.jsx</div>
+        <pre><code>import {
+    BrowserRouter,
+    Routes,
+    Route
+} from 'react-router-dom'
+
+import ContactForm from './ContactForm'
+import Success from './Success'
+
+function App() {
+    return (
+        &lt;BrowserRouter&gt;
+            &lt;Routes&gt;
+                &lt;Route
+                    path="/form"
+                    element={&lt;ContactForm /&gt;}
+                /&gt;
+
+                &lt;Route
+                    path="/success"
+                    element={&lt;Success /&gt;}
+                /&gt;
+            &lt;/Routes&gt;
+        &lt;/BrowserRouter&gt;
+    )
+}
+
+export default App</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · NAVIGATION COMPARISON</p>
+    <h2>push vs replace</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>Normal navigation</h3>
+            <pre><code>navigate('/success')</code></pre>
+            <p>Adds a new history entry. Pressing Back can return to the previous form page.</p>
+        </article>
+        <article class="card">
+            <h3>Replace navigation</h3>
+            <pre><code>navigate('/success', {
+    replace: true
+})</code></pre>
+            <p>Replaces the current history entry. The submitted form is not kept as the previous entry.</p>
+        </article>
+    </div>
+    <div class="note">
+        <strong>Why use replace?</strong>
+        <p>It is useful after successful form submissions, login redirects, and other situations where returning to the previous page is not appropriate.</p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · KNOWLEDGE CHECK</p>
+    <h2>Understanding Navigation</h2>
+    <div class="card">
+        <h3>Question 1</h3>
+        <p>Which hook is used for programmatic navigation?</p>
+        <details><summary>Show answer</summary><p><code>useNavigate()</code>.</p></details>
+    </div>
+    <div class="card">
+        <h3>Question 2</h3>
+        <p>How do you redirect to <code>/success</code> and prevent returning to the form using Back?</p>
+        <details><summary>Show answer</summary><pre><code>navigate('/success', { replace: true })</code></pre></details>
+    </div>
+    <div class="card">
+        <h3>Question 3</h3>
+        <p>What does <code>navigate(-1)</code> do?</p>
+        <details><summary>Show answer</summary><p>It navigates to the previous entry in the browser history.</p></details>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">EXERCISE SUMMARY</p>
+    <h2>Completed Results</h2>
+    <div class="card">
+        <ul>
+            <li>Used <code>useNavigate()</code> for programmatic navigation.</li>
+            <li>Handled form submission with an event handler.</li>
+            <li>Redirected the user to <code>/success</code> after submission.</li>
+            <li>Used <code>{ replace: true }</code> to replace the form history entry.</li>
+            <li>Created a success component and configured both routes.</li>
+            <li>Demonstrated the form submission and navigation behavior.</li>
+        </ul>
+        <p><strong>Result:</strong> After successful form submission, the user is redirected to the success page without keeping the form page as the previous history entry.</p>
+    </div>
+</section>
+
+<nav class="navigation" aria-label="Exercise navigation">
+    <a class="btn" href="exercise_02_use_params.html">← Previous: useParams</a>
+    <a class="btn" href="index.html">Section home</a>
+    <a class="btn" href="exercise_04_nested_routes.html">Next: Nested Routes →</a>
+</nav>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton(){
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click',()=>{
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+syncThemeButton();
+
+const form = document.getElementById('contact-form');
+const formScreen = document.getElementById('form-screen');
+const successScreen = document.getElementById('success-screen');
+const currentRoute = document.getElementById('current-route');
+const result = document.getElementById('navigation-result');
+const backButton = document.getElementById('back-button');
+const resetButton = document.getElementById('reset-button');
+
+let historyStack = ['/form'];
+let currentIndex = 0;
+
+function showForm(){
+    formScreen.hidden = false;
+    successScreen.hidden = true;
+    currentRoute.textContent = '/form';
+}
+
+function showSuccess(name){
+    formScreen.hidden = true;
+    successScreen.hidden = false;
+    currentRoute.textContent = '/success';
+    document.getElementById('submitted-name').textContent =
+        'Submitted by: ' + name;
+}
+
+form.addEventListener('submit',(event)=>{
+    event.preventDefault();
+
+    const name = document.getElementById('fullname').value.trim();
+
+    if(!form.reportValidity()) return;
+
+    // Demonstration of replace: true.
+    // Replace the current /form history entry with /success.
+    historyStack[currentIndex] = '/success';
+
+    showSuccess(name);
+
+    result.textContent =
+        'Success! The current /form history entry was replaced with /success.';
+
+    backButton.disabled = true;
+});
+
+backButton.addEventListener('click',()=>{
+    if(currentIndex > 0){
+        currentIndex--;
+        if(historyStack[currentIndex] === '/form'){
+            showForm();
+        }else{
+            showSuccess('Previous submission');
+        }
+        result.textContent = 'Moved to the previous history entry.';
+    }else{
+        result.textContent =
+            'No previous form entry exists. The form was replaced by /success.';
+    }
+});
+
+resetButton.addEventListener('click',()=>{
+    historyStack = ['/form'];
+    currentIndex = 0;
+    form.reset();
+    showForm();
+    result.textContent = 'Demonstration reset. Current route: /form.';
+    backButton.disabled = false;
+});
+</script>
+</body>
+</html>

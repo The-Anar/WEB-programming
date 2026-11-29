@@ -1,0 +1,505 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Week 13 #2 · React Router &amp; Navigation · Anar</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg:#171D2E;
+    --text:#EDF0FF;
+    --muted:#C3C9E8;
+    --card:#222D43;
+    --accent:#B7A2FF;
+    --border:#8791C2;
+    --line:#34415D;
+    --shadow:rgba(0,0,0,.4);
+    --hero1:#251D40;
+    --hero2:#49366F;
+}
+
+body.light {
+    color-scheme:light;
+    --bg:#F0EBFF;
+    --text:#292344;
+    --muted:#655B80;
+    --card:#fff;
+    --accent:#7957D5;
+    --border:#B0A3D9;
+    --line:#DED5F1;
+    --shadow:rgba(41,35,68,.13);
+    --hero1:#E6DCFF;
+    --hero2:#CDBCF5;
+}
+
+* {box-sizing:border-box}
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font:16px/1.65 Arial,sans-serif;
+    transition:.2s;
+}
+
+main {
+    max-width:1180px;
+    width:calc(100% - 36px);
+    margin:auto;
+    padding-bottom:45px;
+}
+
+.top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    padding:24px 2px 18px;
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+}
+
+.brand {
+    font-weight:900;
+    letter-spacing:1px;
+}
+
+.actions {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.btn,button {
+    display:inline-block;
+    padding:9px 15px;
+    border:2px solid var(--border);
+    border-radius:14px;
+    background:var(--card);
+    color:var(--text);
+    font:700 14px Arial;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+.hero {
+    margin:28px 0;
+    padding:28px 32px;
+    border:1px solid var(--border);
+    border-radius:26px;
+    background:linear-gradient(120deg,var(--hero1),var(--hero2));
+    box-shadow:7px 7px 0 var(--shadow);
+}
+
+.eyebrow {
+    font-size:12px;
+    letter-spacing:2px;
+    font-weight:900;
+    color:var(--muted);
+}
+
+h1 {
+    font-size:clamp(32px,5vw,48px);
+    line-height:1.15;
+    margin:10px 0;
+}
+
+h2 {line-height:1.25}
+
+.student {
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:1px;
+    color:var(--muted);
+}
+
+.section {margin:28px 0}
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;
+}
+
+.card {
+    padding:18px;
+    border:2px solid var(--border);
+    border-radius:19px;
+    background:var(--card);
+    box-shadow:4px 5px 0 var(--shadow);
+}
+
+.card h3 {
+    margin:0 0 10px;
+    font-size:16px;
+}
+
+.card p {
+    color:var(--muted);
+    font-size:14px;
+}
+
+.card .btn {margin-top:5px}
+
+.card .btn:hover,
+.actions .btn:hover,
+button:hover {
+    border-color:var(--accent);
+}
+
+.footer {
+    text-align:center;
+    color:var(--muted);
+    border-top:1px solid var(--line);
+    margin-top:38px;
+    padding:20px;
+    font-size:13px;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline:3px solid var(--accent);
+    outline-offset:3px;
+}
+
+.homework {
+    border-color:var(--accent);
+    background:linear-gradient(120deg,var(--hero1),var(--card));
+}
+
+@media(max-width:800px) {
+    .grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:520px) {
+    .grid {grid-template-columns:1fr}
+    .hero {padding:22px}
+    .top {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+
+    <div class="actions">
+        <a class="btn" href="../index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">GACHON UNIVERSITY · WEB PROGRAMMING</p>
+
+    <h1>Week 13 #2 · React Router &amp; Navigation</h1>
+
+    <p>
+        Learn how to build multi-page Single Page Applications using
+        React Router v6, including client-side routing, routes,
+        navigation links, URL parameters, router hooks, nested layouts,
+        and 404 pages.
+    </p>
+
+    <p class="student">
+        BATSUREN ANAR · STUDENT ID: 202637018
+    </p>
+</header>
+
+<div id="main-content">
+
+<section class="section">
+    <p class="eyebrow">WHAT I LEARNED</p>
+    <h2>Learning Objectives</h2>
+
+    <div class="grid">
+
+        <article class="card">
+            <h3>Client-Side Routing</h3>
+            <p>
+                Understand why Single Page Applications need
+                client-side routing and how React Router changes
+                pages without full reloads.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>BrowserRouter Setup</h3>
+            <p>
+                Install react-router-dom v6 and configure
+                BrowserRouter to enable routing throughout
+                a React application.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>Routes &amp; Route</h3>
+            <p>
+                Define application paths, render matching components,
+                use dynamic URL segments, and handle unknown routes.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>Link &amp; NavLink</h3>
+            <p>
+                Navigate between application pages without full
+                reloads and identify the currently active navigation link.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>Router Hooks</h3>
+            <p>
+                Use useParams, useNavigate, and useSearchParams
+                to access URL information and control navigation.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>Nested Routes &amp; Outlet</h3>
+            <p>
+                Create shared layouts and render nested child routes
+                using the Outlet component.
+            </p>
+        </article>
+
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">CONCEPTS &amp; EXPLANATIONS</p>
+    <h2>Learning Topics</h2>
+
+    <div class="grid">
+
+        <article class="card">
+            <h3>Topic 01 — Client-Side Routing</h3>
+            <p>
+                Understand traditional website navigation,
+                Single Page Applications, and how React Router
+                manages URL changes without reloading the entire page.
+            </p>
+            <a class="btn" href="topic_01_client_side_routing.html">
+                Open topic ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <h3>Topic 02 — Setup &amp; BrowserRouter</h3>
+            <p>
+                Learn how to install react-router-dom,
+                configure BrowserRouter, and understand
+                the HTML5 History API.
+            </p>
+            <a class="btn" href="topic_02_setup_browser_router.html">
+                Open topic ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <h3>Topic 03 — Routes &amp; Route</h3>
+            <p>
+                Define application routes using Routes and Route,
+                work with dynamic URL parameters, and create
+                catch-all routes.
+            </p>
+            <a class="btn" href="topic_03_routes_and_route.html">
+                Open topic ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <h3>Topic 04 — Link &amp; NavLink</h3>
+            <p>
+                Use Link and NavLink for client-side navigation
+                and understand why normal anchor links cause
+                full page reloads.
+            </p>
+            <a class="btn" href="topic_04_link_and_navlink.html">
+                Open topic ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <h3>Topic 05 — Router Hooks</h3>
+            <p>
+                Explore useParams, useNavigate, and useSearchParams
+                for reading URL parameters, navigating programmatically,
+                and managing query strings.
+            </p>
+            <a class="btn" href="topic_05_router_hooks.html">
+                Open topic ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <h3>Topic 06 — Nested Routes &amp; Outlet</h3>
+            <p>
+                Build shared page layouts using nested routes,
+                index routes, and the Outlet component.
+            </p>
+            <a class="btn" href="topic_06_nested_routes_and_outlet.html">
+                Open topic ↗
+            </a>
+        </article>
+
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">PRACTICE &amp; IMPLEMENTATION</p>
+    <h2>Exercises</h2>
+
+    <div class="grid">
+
+        <article class="card">
+            <h3>Exercise 01 — Link vs Anchor</h3>
+            <p>
+                Compare React Router Link with HTML anchor navigation
+                and understand the difference between client-side
+                navigation and full page reloads.
+            </p>
+            <a class="btn" href="exercise_01_link_vs_anchor.html">
+                Open exercise ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <h3>Exercise 02 — useParams</h3>
+            <p>
+                Read multiple dynamic URL parameters from
+                a product review route using the useParams Hook.
+            </p>
+            <a class="btn" href="exercise_02_use_params.html">
+                Open exercise ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <h3>Exercise 03 — Programmatic Navigation</h3>
+            <p>
+                Practice useNavigate, redirect after form submission,
+                history replacement, and browser back navigation.
+            </p>
+            <a class="btn" href="exercise_03_programmatic_navigation.html">
+                Open exercise ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <h3>Exercise 04 — Nested Routes</h3>
+            <p>
+                Create a shared layout with child pages and understand
+                how Outlet renders nested route components.
+            </p>
+            <a class="btn" href="exercise_04_nested_routes.html">
+                Open exercise ↗
+            </a>
+        </article>
+
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">FINAL IMPLEMENTATION</p>
+    <h2>Homework</h2>
+
+    <div class="grid">
+
+        <article class="card homework">
+            <h3>React Multi-Page Navigation App</h3>
+
+            <p>
+                The completed React Router application brings
+                the concepts from this week's lessons and exercises
+                together in one working project.
+            </p>
+
+            <p>
+                It includes eight interactive demonstrations covering
+                route configuration, Link and NavLink, URL parameters,
+                programmatic navigation, nested layouts, query parameters,
+                protected routes, and a complete portfolio example.
+            </p>
+
+            <a
+                class="btn"
+                href="https://the-anar.github.io/WEB-programming/Week13-2-React-Router/"
+            >
+                Open Completed React Application ↗
+            </a>
+
+            <p>
+                Read the original homework explanation:
+            </p>
+
+            <a class="btn" href="homework_react_router_app.html">
+                Open Homework Documentation ↗
+            </a>
+        </article>
+
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">KEY REACT CONCEPTS</p>
+    <h2>Skills Practised</h2>
+
+    <div class="card">
+        <ul>
+            <li>Understanding Single Page Applications and client-side routing.</li>
+            <li>Installing and configuring react-router-dom v6.</li>
+            <li>Defining routes with Routes and Route.</li>
+            <li>Navigating with Link and NavLink.</li>
+            <li>Reading dynamic URL parameters with useParams.</li>
+            <li>Programmatic navigation with useNavigate.</li>
+            <li>Reading and updating query strings with useSearchParams.</li>
+            <li>Building nested layouts with Outlet.</li>
+            <li>Implementing protected routes and simulated authentication.</li>
+            <li>Handling unknown URLs with catch-all routes.</li>
+        </ul>
+    </div>
+</section>
+
+</div>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+
+syncThemeButton();
+</script>
+
+</body>
+</html>

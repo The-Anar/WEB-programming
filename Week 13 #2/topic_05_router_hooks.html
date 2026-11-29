@@ -1,0 +1,356 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Topic 05 · Router Hooks · Anar</title>
+<style>
+:root {
+    color-scheme:dark;--bg:#171D2E;--text:#EDF0FF;--muted:#C3C9E8;
+    --card:#222D43;--accent:#B7A2FF;--border:#8791C2;--line:#34415D;
+    --shadow:rgba(0,0,0,.4);--hero1:#251D40;--hero2:#49366F;
+}
+body.light {
+    color-scheme:light;--bg:#F0EBFF;--text:#292344;--muted:#655B80;
+    --card:#fff;--accent:#7957D5;--border:#B0A3D9;--line:#DED5F1;
+    --shadow:rgba(41,35,68,.13);--hero1:#E6DCFF;--hero2:#CDBCF5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Arial,sans-serif;transition:.2s}
+main{max-width:1180px;width:calc(100% - 36px);margin:auto;padding-bottom:45px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:24px 2px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn,button{display:inline-block;padding:9px 15px;border:2px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:700 14px Arial;text-decoration:none;cursor:pointer}
+.hero{margin:28px 0;padding:28px 32px;border:1px solid var(--border);border-radius:26px;background:linear-gradient(120deg,var(--hero1),var(--hero2));box-shadow:7px 7px 0 var(--shadow)}
+.eyebrow{font-size:12px;letter-spacing:2px;font-weight:900;color:var(--muted)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.15;margin:10px 0}
+h2{line-height:1.25;margin-top:0}
+h3{line-height:1.3}
+.student{font-size:13px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.section{margin:28px 0}
+.card{padding:20px;border:2px solid var(--border);border-radius:19px;background:var(--card);box-shadow:4px 5px 0 var(--shadow);margin:14px 0}
+.card h3{margin:0 0 10px;font-size:17px}
+.card p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid .card{margin:0}
+.note{padding:16px 19px;border-left:4px solid var(--accent);border-radius:8px;background:var(--card);margin:18px 0}
+.note p:last-child{margin-bottom:0}
+.code-label{color:var(--accent);font-size:12px;font-weight:900;letter-spacing:1px;margin-bottom:8px}
+pre{overflow-x:auto;padding:18px;border:1px solid var(--border);border-radius:13px;background:#111827;color:#EDF0FF;font:14px/1.7 Consolas,monospace}
+code{font-family:Consolas,monospace;color:var(--accent)}
+pre code{color:#EDF0FF}
+li{margin:7px 0}
+.footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);margin-top:38px;padding:20px;font-size:13px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.navigation{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+@media(max-width:520px){.hero{padding:22px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 13 PART 1 · TOPIC 05</p>
+    <h1>Router Hooks</h1>
+    <p>Learn how to access URL parameters, navigate programmatically, and work with URL search parameters using React Router hooks.</p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<div id="main-content">
+
+<section class="section">
+    <p class="eyebrow">01 · INTRODUCTION</p>
+    <h2>What Are Router Hooks?</h2>
+    <div class="card">
+        <p>React Router provides special hooks that allow components to access and control routing information.</p>
+        <p>Hooks let us work with the current URL, navigate to another route, and read query parameters.</p>
+        <h3>Three Important Hooks</h3>
+        <ul>
+            <li><code>useParams()</code> — reads dynamic values from the URL path.</li>
+            <li><code>useNavigate()</code> — navigates to another route using JavaScript.</li>
+            <li><code>useSearchParams()</code> — reads and updates URL query parameters.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · USEPARAMS</p>
+    <h2>Reading URL Parameters with useParams</h2>
+    <div class="card">
+        <p><code>useParams()</code> returns an object containing the dynamic parameters from the current route.</p>
+        <p>For example, a route can use <code>:id</code> to represent a variable value.</p>
+        <div class="code-label">ROUTE DEFINITION</div>
+        <pre><code>&lt;Route
+    path="/users/:id"
+    element={&lt;UserProfile /&gt;}
+/&gt;</code></pre>
+
+        <div class="code-label">USERPROFILE.JSX</div>
+        <pre><code>import { useParams } from 'react-router-dom'
+
+function UserProfile() {
+    const { id } = useParams()
+
+    return (
+        &lt;h1&gt;User ID: {id}&lt;/h1&gt;
+    )
+}
+
+export default UserProfile</code></pre>
+
+        <p>If the user visits <code>/users/25</code>, the component receives the value <code>25</code> as the id parameter.</p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · DYNAMIC ROUTES</p>
+    <h2>Understanding Dynamic Parameters</h2>
+    <div class="card">
+        <p>A dynamic route can display different information depending on the value in the URL.</p>
+        <pre><code>/products/101
+/products/202
+/products/303</code></pre>
+        <p>All three URLs can use the same route definition:</p>
+        <pre><code>&lt;Route
+    path="/products/:productId"
+    element={&lt;ProductDetails /&gt;}
+/&gt;</code></pre>
+        <p>The component reads the current product ID using <code>useParams()</code>.</p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · USENAVIGATE</p>
+    <h2>Programmatic Navigation with useNavigate</h2>
+    <div class="card">
+        <p><code>useNavigate()</code> returns a function that allows a component to navigate to another route through JavaScript.</p>
+        <p>It is useful when navigation should happen after an action, such as submitting a form or clicking a button.</p>
+
+        <div class="code-label">EXAMPLE</div>
+        <pre><code>import { useNavigate } from 'react-router-dom'
+
+function Login() {
+    const navigate = useNavigate()
+
+    function handleLogin() {
+        // Example: after successful login
+        navigate('/dashboard')
+    }
+
+    return (
+        &lt;button onClick={handleLogin}&gt;
+            Login
+        &lt;/button&gt;
+    )
+}</code></pre>
+
+        <p>When the function runs, the application navigates to the dashboard route.</p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · NAVIGATION HISTORY</p>
+    <h2>Going Back and Forward</h2>
+    <div class="card">
+        <p>The navigate function can also move through browser history.</p>
+        <div class="code-label">GO BACK</div>
+        <pre><code>navigate(-1)</code></pre>
+        <div class="code-label">GO FORWARD</div>
+        <pre><code>navigate(1)</code></pre>
+        <p>Negative numbers move backward, while positive numbers move forward in the browser's history.</p>
+        <div class="note">
+            <strong>Important:</strong> A history entry may not exist in the requested direction. For example, navigating backward may not work as expected if the user opened the page directly.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · USESEARCHPARAMS</p>
+    <h2>Working with URL Search Parameters</h2>
+    <div class="card">
+        <p><code>useSearchParams()</code> allows us to read and update query parameters in the URL.</p>
+        <p>Query parameters appear after a question mark in the URL.</p>
+        <pre><code>/products?category=books
+/search?keyword=react</code></pre>
+        <p>In the first example, <code>category=books</code> is a query parameter.</p>
+
+        <div class="code-label">READING QUERY PARAMETERS</div>
+        <pre><code>import { useSearchParams } from 'react-router-dom'
+
+function ProductList() {
+    const [searchParams] = useSearchParams()
+
+    const category = searchParams.get('category')
+
+    return (
+        &lt;h1&gt;Category: {category}&lt;/h1&gt;
+    )
+}</code></pre>
+        <p>The <code>get()</code> method reads the value of a specific query parameter.</p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · UPDATING SEARCH PARAMETERS</p>
+    <h2>Changing Query Parameters</h2>
+    <div class="card">
+        <p>The second value returned by <code>useSearchParams()</code> is a function that updates the query parameters.</p>
+        <div class="code-label">EXAMPLE</div>
+        <pre><code>import { useSearchParams } from 'react-router-dom'
+
+function SearchPage() {
+    const [searchParams, setSearchParams] =
+        useSearchParams()
+
+    function showBooks() {
+        setSearchParams({
+            category: 'books'
+        })
+    }
+
+    return (
+        &lt;button onClick={showBooks}&gt;
+            Show Books
+        &lt;/button&gt;
+    )
+}</code></pre>
+        <p>Clicking the button updates the URL query string to include <code>?category=books</code>.</p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · COMPARISON</p>
+    <h2>Understanding the Three Hooks</h2>
+    <div class="card">
+        <table style="width:100%;border-collapse:collapse;text-align:left">
+            <thead>
+                <tr>
+                    <th style="padding:10px;border-bottom:1px solid var(--border)">Hook</th>
+                    <th style="padding:10px;border-bottom:1px solid var(--border)">Purpose</th>
+                    <th style="padding:10px;border-bottom:1px solid var(--border)">Example</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="padding:10px;border-bottom:1px solid var(--line)"><code>useParams</code></td>
+                    <td style="padding:10px;border-bottom:1px solid var(--line)">Read path parameters</td>
+                    <td style="padding:10px;border-bottom:1px solid var(--line)">/users/25</td>
+                </tr>
+                <tr>
+                    <td style="padding:10px;border-bottom:1px solid var(--line)"><code>useNavigate</code></td>
+                    <td style="padding:10px;border-bottom:1px solid var(--line)">Navigate with JavaScript</td>
+                    <td style="padding:10px;border-bottom:1px solid var(--line)">navigate('/home')</td>
+                </tr>
+                <tr>
+                    <td style="padding:10px"><code>useSearchParams</code></td>
+                    <td style="padding:10px">Read or update query parameters</td>
+                    <td style="padding:10px">?category=books</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">09 · COMMON MISTAKES</p>
+    <h2>Common Mistakes</h2>
+    <div class="card">
+        <ul>
+            <li>Forgetting to import a hook from react-router-dom.</li>
+            <li>Using useParams without defining a dynamic route parameter.</li>
+            <li>Calling navigate without first using useNavigate.</li>
+            <li>Trying to read query parameters with useParams instead of useSearchParams.</li>
+            <li>Calling React hooks outside a React component or custom hook.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">10 · CHECK YOUR UNDERSTANDING</p>
+    <h2>Knowledge Check</h2>
+
+    <div class="card">
+        <h3>Question 1</h3>
+        <p>Which hook reads dynamic values from a URL path?</p>
+        <details><summary>Show answer</summary><p><code>useParams()</code></p></details>
+    </div>
+
+    <div class="card">
+        <h3>Question 2</h3>
+        <p>Which hook allows navigation through JavaScript?</p>
+        <details><summary>Show answer</summary><p><code>useNavigate()</code></p></details>
+    </div>
+
+    <div class="card">
+        <h3>Question 3</h3>
+        <p>Which hook reads query parameters such as ?category=books?</p>
+        <details><summary>Show answer</summary><p><code>useSearchParams()</code></p></details>
+    </div>
+
+    <div class="card">
+        <h3>Question 4</h3>
+        <p>What does <code>navigate(-1)</code> do?</p>
+        <details><summary>Show answer</summary><p>It moves backward one step in the browser's navigation history.</p></details>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">TOPIC SUMMARY</p>
+    <h2>What I Learned</h2>
+    <div class="card">
+        <ul>
+            <li>Router hooks provide access to routing information and navigation.</li>
+            <li>useParams reads dynamic URL path values.</li>
+            <li>useNavigate changes routes programmatically.</li>
+            <li>navigate(-1) moves backward through browser history.</li>
+            <li>useSearchParams reads and updates query parameters.</li>
+        </ul>
+    </div>
+</section>
+
+<nav class="navigation" aria-label="Topic navigation">
+    <a class="btn" href="topic_04_link_and_navlink.html">← Previous: Link &amp; NavLink</a>
+    <a class="btn" href="index.html">All topics</a>
+    <a class="btn" href="topic_06_nested_routes_and_outlet.html">Next: Nested Routes &amp; Outlet →</a>
+</nav>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING
+</footer>
+
+</div>
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+
+syncThemeButton();
+</script>
+</body>
+</html>

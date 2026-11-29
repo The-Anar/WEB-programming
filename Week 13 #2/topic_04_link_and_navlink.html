@@ -1,0 +1,385 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Topic 04 · Link &amp; NavLink · Anar</title>
+<style>
+:root {
+    color-scheme:dark;--bg:#171D2E;--text:#EDF0FF;--muted:#C3C9E8;
+    --card:#222D43;--accent:#B7A2FF;--border:#8791C2;--line:#34415D;
+    --shadow:rgba(0,0,0,.4);--hero1:#251D40;--hero2:#49366F;
+}
+body.light {
+    color-scheme:light;--bg:#F0EBFF;--text:#292344;--muted:#655B80;
+    --card:#fff;--accent:#7957D5;--border:#B0A3D9;--line:#DED5F1;
+    --shadow:rgba(41,35,68,.13);--hero1:#E6DCFF;--hero2:#CDBCF5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Arial,sans-serif;transition:.2s}
+main{max-width:1180px;width:calc(100% - 36px);margin:auto;padding-bottom:45px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:24px 2px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn,button{display:inline-block;padding:9px 15px;border:2px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:700 14px Arial;text-decoration:none;cursor:pointer}
+.hero{margin:28px 0;padding:28px 32px;border:1px solid var(--border);border-radius:26px;background:linear-gradient(120deg,var(--hero1),var(--hero2));box-shadow:7px 7px 0 var(--shadow)}
+.eyebrow{font-size:12px;letter-spacing:2px;font-weight:900;color:var(--muted)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.15;margin:10px 0}
+h2{line-height:1.25;margin-top:0}
+h3{line-height:1.3}
+.student{font-size:13px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.section{margin:28px 0}
+.card{padding:20px;border:2px solid var(--border);border-radius:19px;background:var(--card);box-shadow:4px 5px 0 var(--shadow);margin:14px 0}
+.card h3{margin:0 0 10px;font-size:17px}
+.card p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid .card{margin:0}
+.note{padding:16px 19px;border-left:4px solid var(--accent);border-radius:8px;background:var(--card);margin:18px 0}
+.note p:last-child{margin-bottom:0}
+.code-label{color:var(--accent);font-size:12px;font-weight:900;letter-spacing:1px;margin-bottom:8px}
+pre{overflow-x:auto;padding:18px;border:1px solid var(--border);border-radius:13px;background:#111827;color:#EDF0FF;font:14px/1.7 Consolas,monospace}
+code{font-family:Consolas,monospace;color:var(--accent)}
+pre code{color:#EDF0FF}
+li{margin:7px 0}
+.footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);margin-top:38px;padding:20px;font-size:13px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.navigation{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.demo-nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.demo-nav a{padding:9px 13px;border:1px solid var(--border);border-radius:10px;color:var(--text);text-decoration:none}
+.demo-nav a.active{background:var(--accent);color:#171D2E;font-weight:bold}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+@media(max-width:520px){.hero{padding:22px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 13 PART 1 · TOPIC 04</p>
+    <h1>Link &amp; NavLink</h1>
+    <p>Learn how to navigate between React pages without reloading the entire website, and how to highlight the active navigation link.</p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<div id="main-content">
+
+<section class="section">
+    <p class="eyebrow">01 · LINK COMPONENT</p>
+    <h2>What Is Link?</h2>
+    <div class="card">
+        <p><code>Link</code> is a React Router component used to navigate from one route to another without performing a full browser page reload.</p>
+        <p>It works similarly to a normal HTML anchor, but it handles navigation through React Router.</p>
+        <div class="code-label">EXAMPLE</div>
+        <pre><code>import { Link } from 'react-router-dom'
+
+function Navbar() {
+    return (
+        &lt;nav&gt;
+            &lt;Link to="/"&gt;Home&lt;/Link&gt;
+            &lt;Link to="/about"&gt;About&lt;/Link&gt;
+            &lt;Link to="/contact"&gt;Contact&lt;/Link&gt;
+        &lt;/nav&gt;
+    )
+}</code></pre>
+        <p>The <code>to</code> property specifies the destination route.</p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · LINK VS ANCHOR</p>
+    <h2>Link vs HTML Anchor</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>HTML Anchor</h3>
+            <pre><code>&lt;a href="/about"&gt;
+    About
+&lt;/a&gt;</code></pre>
+            <p>A normal anchor navigates through the browser and may request a new document from the server.</p>
+        </article>
+        <article class="card">
+            <h3>React Router Link</h3>
+            <pre><code>&lt;Link to="/about"&gt;
+    About
+&lt;/Link&gt;</code></pre>
+            <p>Link performs client-side navigation and normally keeps the React application running without a full page reload.</p>
+        </article>
+    </div>
+    <div class="note">
+        <strong>Remember:</strong> Use Link for navigation between routes inside your React application. Use a normal anchor for external websites or regular document links.
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · NAVLINK COMPONENT</p>
+    <h2>What Is NavLink?</h2>
+    <div class="card">
+        <p><code>NavLink</code> is similar to Link, but it can automatically identify whether its destination matches the current route.</p>
+        <p>This makes it useful for navigation menus because we can style the active link differently.</p>
+        <div class="code-label">EXAMPLE</div>
+        <pre><code>import { NavLink } from 'react-router-dom'
+
+function Navbar() {
+    return (
+        &lt;nav&gt;
+            &lt;NavLink to="/"&gt;Home&lt;/NavLink&gt;
+            &lt;NavLink to="/about"&gt;About&lt;/NavLink&gt;
+            &lt;NavLink to="/contact"&gt;Contact&lt;/NavLink&gt;
+        &lt;/nav&gt;
+    )
+}</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · ACTIVE LINK</p>
+    <h2>Styling the Active Link</h2>
+    <div class="card">
+        <p>NavLink provides an <code>isActive</code> value that can be used to apply a CSS class to the current navigation item.</p>
+        <div class="code-label">USING A CLASS FUNCTION</div>
+        <pre><code>&lt;NavLink
+    to="/about"
+    className={({ isActive }) =>
+        isActive ? "active" : ""
+    }
+&gt;
+    About
+&lt;/NavLink&gt;</code></pre>
+
+        <div class="code-label">CSS</div>
+        <pre><code>.active {
+    color: purple;
+    font-weight: bold;
+    text-decoration: underline;
+}</code></pre>
+
+        <p>When the current route matches the link destination, React Router applies the active class.</p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · LINK VS NAVLINK</p>
+    <h2>Understanding the Difference</h2>
+    <div class="card">
+        <table style="width:100%;border-collapse:collapse;text-align:left">
+            <thead>
+                <tr>
+                    <th style="padding:10px;border-bottom:1px solid var(--border)">Feature</th>
+                    <th style="padding:10px;border-bottom:1px solid var(--border)">Link</th>
+                    <th style="padding:10px;border-bottom:1px solid var(--border)">NavLink</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="padding:10px;border-bottom:1px solid var(--line)">Navigation</td>
+                    <td style="padding:10px;border-bottom:1px solid var(--line)">Yes</td>
+                    <td style="padding:10px;border-bottom:1px solid var(--line)">Yes</td>
+                </tr>
+                <tr>
+                    <td style="padding:10px;border-bottom:1px solid var(--line)">Active route detection</td>
+                    <td style="padding:10px;border-bottom:1px solid var(--line)">No built-in active state</td>
+                    <td style="padding:10px;border-bottom:1px solid var(--line)">Yes</td>
+                </tr>
+                <tr>
+                    <td style="padding:10px">Common use</td>
+                    <td style="padding:10px">General navigation</td>
+                    <td style="padding:10px">Navigation menus</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · COMPLETE NAVIGATION</p>
+    <h2>Building a Navigation Bar</h2>
+    <div class="card">
+        <p>We can combine NavLink with CSS to create a simple navigation bar.</p>
+        <div class="code-label">Navbar.jsx</div>
+        <pre><code>import { NavLink } from 'react-router-dom'
+
+function Navbar() {
+    return (
+        &lt;nav className="navbar"&gt;
+            &lt;NavLink
+                to="/"
+                end
+                className={({ isActive }) =>
+                    isActive ? "active" : ""
+                }
+            &gt;
+                Home
+            &lt;/NavLink&gt;
+
+            &lt;NavLink
+                to="/about"
+                className={({ isActive }) =>
+                    isActive ? "active" : ""
+                }
+            &gt;
+                About
+            &lt;/NavLink&gt;
+
+            &lt;NavLink
+                to="/contact"
+                className={({ isActive }) =>
+                    isActive ? "active" : ""
+                }
+            &gt;
+                Contact
+            &lt;/NavLink&gt;
+        &lt;/nav&gt;
+    )
+}
+
+export default Navbar</code></pre>
+
+        <div class="code-label">Navbar.css</div>
+        <pre><code>.navbar {
+    display: flex;
+    gap: 20px;
+}
+
+.navbar a {
+    color: #555;
+    text-decoration: none;
+}
+
+.navbar a.active {
+    color: purple;
+    font-weight: bold;
+}</code></pre>
+        <p>The <code>end</code> property on the Home NavLink makes it active only when the exact root route matches. This avoids it also appearing active on other paths.</p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · INTERACTIVE EXAMPLE</p>
+    <h2>Example Navigation Menu</h2>
+    <div class="card">
+        <p>This small example demonstrates how an active navigation item can look.</p>
+        <nav class="demo-nav" aria-label="Example navigation">
+            <a href="#demo-home" class="active" data-demo="home">Home</a>
+            <a href="#demo-about" data-demo="about">About</a>
+            <a href="#demo-contact" data-demo="contact">Contact</a>
+        </nav>
+        <p id="demo-message" aria-live="polite">Home is selected.</p>
+        <p><small>This is a visual demonstration. The links above do not use React Router.</small></p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · COMMON MISTAKES</p>
+    <h2>Common Mistakes</h2>
+    <div class="card">
+        <ul>
+            <li>Using the <code>href</code> property on Link instead of <code>to</code>.</li>
+            <li>Forgetting to import Link or NavLink.</li>
+            <li>Using Link when active route styling is needed.</li>
+            <li>Forgetting to define the CSS class for the active link.</li>
+            <li>Forgetting the <code>end</code> property when exact root matching is required.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">09 · CHECK YOUR UNDERSTANDING</p>
+    <h2>Knowledge Check</h2>
+
+    <div class="card">
+        <h3>Question 1</h3>
+        <p>Which property specifies the destination of a Link component?</p>
+        <details><summary>Show answer</summary><p><code>to</code></p></details>
+    </div>
+
+    <div class="card">
+        <h3>Question 2</h3>
+        <p>What is the main difference between Link and NavLink?</p>
+        <details><summary>Show answer</summary><p>NavLink provides built-in active route information that can be used to style the current navigation item.</p></details>
+    </div>
+
+    <div class="card">
+        <h3>Question 3</h3>
+        <p>What does the <code>isActive</code> value tell us?</p>
+        <details><summary>Show answer</summary><p>It tells us whether the NavLink destination matches the current route.</p></details>
+    </div>
+
+    <div class="card">
+        <h3>Question 4</h3>
+        <p>When should we use a normal HTML anchor?</p>
+        <details><summary>Show answer</summary><p>For external websites or regular document links.</p></details>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">TOPIC SUMMARY</p>
+    <h2>What I Learned</h2>
+    <div class="card">
+        <ul>
+            <li>Link navigates between React application routes.</li>
+            <li>The <code>to</code> property specifies the destination.</li>
+            <li>NavLink can detect the active route.</li>
+            <li>The <code>isActive</code> value helps style active navigation items.</li>
+            <li>The <code>end</code> property can require an exact route match.</li>
+        </ul>
+    </div>
+</section>
+
+<nav class="navigation" aria-label="Topic navigation">
+    <a class="btn" href="topic_03_routes_and_route.html">← Previous: Routes &amp; Route</a>
+    <a class="btn" href="index.html">All topics</a>
+    <a class="btn" href="topic_05_router_hooks.html">Next: Router Hooks →</a>
+</nav>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING
+</footer>
+
+</div>
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+
+syncThemeButton();
+
+const demoLinks = document.querySelectorAll('[data-demo]');
+const demoMessage = document.getElementById('demo-message');
+
+demoLinks.forEach(link => {
+    link.addEventListener('click', event => {
+        event.preventDefault();
+
+        demoLinks.forEach(item => item.classList.remove('active'));
+        link.classList.add('active');
+
+        demoMessage.textContent =
+            link.textContent + ' is selected.';
+    });
+});
+</script>
+</body>
+</html>

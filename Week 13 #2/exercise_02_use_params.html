@@ -1,0 +1,379 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Exercise 02 · useParams · Anar</title>
+<style>
+:root{
+    color-scheme:dark;--bg:#171D2E;--text:#EDF0FF;--muted:#C3C9E8;
+    --card:#222D43;--accent:#B7A2FF;--border:#8791C2;
+    --line:#34415D;--shadow:rgba(0,0,0,.4);
+    --hero1:#251D40;--hero2:#49366F;
+}
+body.light{
+    color-scheme:light;--bg:#F0EBFF;--text:#292344;--muted:#655B80;
+    --card:#fff;--accent:#7957D5;--border:#B0A3D9;
+    --line:#DED5F1;--shadow:rgba(41,35,68,.13);
+    --hero1:#E6DCFF;--hero2:#CDBCF5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Arial,sans-serif;transition:.2s}
+main{max-width:1180px;width:calc(100% - 36px);margin:auto;padding-bottom:45px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:24px 2px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn,button{display:inline-block;padding:9px 15px;border:2px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:700 14px Arial;text-decoration:none;cursor:pointer}
+.hero{margin:28px 0;padding:28px 32px;border:1px solid var(--border);border-radius:26px;background:linear-gradient(120deg,var(--hero1),var(--hero2));box-shadow:7px 7px 0 var(--shadow)}
+.eyebrow{font-size:12px;letter-spacing:2px;font-weight:900;color:var(--muted)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.15;margin:10px 0}
+h2{line-height:1.25;margin-top:0}
+h3{line-height:1.3}
+.student{font-size:13px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.section{margin:28px 0}
+.card{padding:20px;border:2px solid var(--border);border-radius:19px;background:var(--card);box-shadow:4px 5px 0 var(--shadow);margin:14px 0}
+.card h3{margin:0 0 10px;font-size:17px}
+.card p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid .card{margin:0}
+pre{overflow-x:auto;padding:18px;border:1px solid var(--border);border-radius:13px;background:#111827;color:#EDF0FF;font:14px/1.7 Consolas,monospace}
+code{font-family:Consolas,monospace;color:var(--accent)}
+pre code{color:#EDF0FF}
+.code-label{color:var(--accent);font-size:12px;font-weight:900;letter-spacing:1px;margin-bottom:8px}
+.note{padding:16px 19px;border-left:4px solid var(--accent);border-radius:8px;background:var(--card);margin:18px 0}
+li{margin:7px 0}
+.footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);margin-top:38px;padding:20px;font-size:13px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.navigation{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.demo-nav{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.demo-nav button.active{background:var(--accent);color:#171D2E;border-color:var(--accent)}
+.profile{padding:22px;border:1px solid var(--border);border-radius:16px;background:var(--bg);margin-top:15px}
+.avatar{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--hero2);border:2px solid var(--border);font-size:25px;font-weight:900;margin-bottom:14px}
+.profile-info{display:grid;grid-template-columns:140px 1fr;gap:9px;padding-top:12px;border-top:1px solid var(--line)}
+.profile-info span:nth-child(odd){color:var(--muted)}
+.status{display:inline-block;padding:5px 10px;border-radius:8px;background:var(--card);color:var(--accent);font-size:13px;font-weight:700}
+.result{padding:12px 15px;border:1px solid var(--border);border-radius:12px;background:var(--bg);margin-top:12px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+@media(max-width:520px){.hero{padding:22px}.top{align-items:flex-start;flex-direction:column}.profile-info{grid-template-columns:120px 1fr}}
+</style>
+</head>
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 13 PART 1 · EXERCISE 02</p>
+    <h1>Reading Multiple URL Parameters</h1>
+    <p>Using React Router's useParams() hook to read both productId and reviewId from a nested dynamic route.</p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<section class="section">
+    <p class="eyebrow">01 · CONCEPT</p>
+    <h2>Dynamic Route Parameters</h2>
+    <div class="card">
+        <p>A route can contain more than one dynamic parameter. React Router makes each parameter available through useParams().</p>
+        <pre><code>&lt;Route
+    path="/products/:productId/reviews/:reviewId"
+    element={&lt;ReviewDetail /&gt;}
+/&gt;</code></pre>
+        <p>This route contains two parameters:</p>
+        <div class="grid">
+            <article class="card">
+                <h3>Product parameter</h3>
+                <code>:productId</code>
+                <p>Identifies the product being reviewed.</p>
+            </article>
+            <article class="card">
+                <h3>Review parameter</h3>
+                <code>:reviewId</code>
+                <p>Identifies the specific review for that product.</p>
+            </article>
+        </div>
+        <div class="note">
+            <strong>Professor's example:</strong>
+            <p><code>/products/42/reviews/7</code> produces <code>productId = "42"</code> and <code>reviewId = "7"</code>.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · LIVE DEMONSTRATION</p>
+    <h2>Product Review Explorer</h2>
+    <div class="card">
+        <p>Select a product review to see how both URL parameters identify the displayed result.</p>
+        <div class="demo-nav" aria-label="Select a product review">
+            <button type="button" class="active" data-product="42" data-review="7">Product 42 · Review 7</button>
+            <button type="button" data-product="42" data-review="8">Product 42 · Review 8</button>
+            <button type="button" data-product="15" data-review="3">Product 15 · Review 3</button>
+        </div>
+
+        <div class="result">
+            <strong>Current URL:</strong>
+            <code id="current-url">/products/42/reviews/7</code>
+        </div>
+
+        <div class="profile" id="review-result" aria-live="polite">
+            <span class="status">Review loaded</span>
+            <div class="avatar">42</div>
+            <h3>Wireless Headphones</h3>
+            <div class="profile-info">
+                <span>Product ID</span><strong>42</strong>
+                <span>Review ID</span><strong>7</strong>
+                <span>Reviewer</span><strong>Alex Kim</strong>
+                <span>Rating</span><strong>5 / 5</strong>
+                <span>Comment</span><strong>Great sound quality and comfortable fit.</strong>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · REACT IMPLEMENTATION</p>
+    <h2>Completed ReviewDetail Component</h2>
+    <div class="card">
+        <p>The professor's exercise asks for both parameters to be read from the URL. This component uses the exact useParams() call and displays both values.</p>
+        <div class="code-label">ReviewDetail.jsx</div>
+        <pre><code>import { useParams } from 'react-router-dom'
+
+function ReviewDetail() {
+    const { productId, reviewId } = useParams()
+
+    return (
+        &lt;div&gt;
+            &lt;h2&gt;Review {reviewId} for Product {productId}&lt;/h2&gt;
+        &lt;/div&gt;
+    )
+}
+
+export default ReviewDetail</code></pre>
+        <div class="note">
+            <strong>Exact answer to Exercise 2:</strong>
+            <pre><code>const { productId, reviewId } = useParams()</code></pre>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · ROUTE CONFIGURATION</p>
+    <h2>Connecting the Component</h2>
+    <div class="card">
+        <p>The route path must use the same parameter names that the component reads with useParams().</p>
+        <div class="code-label">App.jsx</div>
+        <pre><code>import {
+    BrowserRouter,
+    Routes,
+    Route
+} from 'react-router-dom'
+
+import ReviewDetail from './ReviewDetail'
+
+function App() {
+    return (
+        &lt;BrowserRouter&gt;
+            &lt;Routes&gt;
+                &lt;Route
+                    path="/products/:productId/reviews/:reviewId"
+                    element={&lt;ReviewDetail /&gt;}
+                /&gt;
+            &lt;/Routes&gt;
+        &lt;/BrowserRouter&gt;
+    )
+}
+
+export default App</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · EXPECTED OUTPUT</p>
+    <h2>Parameter Results</h2>
+    <div class="card">
+        <table style="width:100%;border-collapse:collapse;text-align:left">
+            <thead>
+                <tr>
+                    <th style="padding:11px;border-bottom:1px solid var(--border)">URL</th>
+                    <th style="padding:11px;border-bottom:1px solid var(--border)">productId</th>
+                    <th style="padding:11px;border-bottom:1px solid var(--border)">reviewId</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="padding:11px;border-bottom:1px solid var(--line)"><code>/products/42/reviews/7</code></td>
+                    <td style="padding:11px;border-bottom:1px solid var(--line)">"42"</td>
+                    <td style="padding:11px;border-bottom:1px solid var(--line)">"7"</td>
+                </tr>
+                <tr>
+                    <td style="padding:11px;border-bottom:1px solid var(--line)"><code>/products/42/reviews/8</code></td>
+                    <td style="padding:11px;border-bottom:1px solid var(--line)">"42"</td>
+                    <td style="padding:11px;border-bottom:1px solid var(--line)">"8"</td>
+                </tr>
+                <tr>
+                    <td style="padding:11px"><code>/products/15/reviews/3</code></td>
+                    <td style="padding:11px">"15"</td>
+                    <td style="padding:11px">"3"</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · IMPORTANT DETAILS</p>
+    <h2>How useParams Works</h2>
+    <div class="card">
+        <ul>
+            <li>Dynamic route parameters are declared with a colon, such as <code>:productId</code>.</li>
+            <li><code>useParams()</code> reads all matched dynamic parameters from the current route.</li>
+            <li>Destructuring reads both values: <code>productId</code> and <code>reviewId</code>.</li>
+            <li>Parameter values are strings, even when they contain numbers.</li>
+            <li>The component can use both values to find and display the correct review.</li>
+        </ul>
+        <div class="note">
+            <strong>Important:</strong>
+            <p>For <code>/products/42/reviews/7</code>, both values are strings. Convert them with <code>Number(productId)</code> or <code>Number(reviewId)</code> if numeric values are needed for calculations.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · KNOWLEDGE CHECK</p>
+    <h2>Understanding the Results</h2>
+    <div class="card">
+        <h3>Question 1</h3>
+        <p>Which React Router hook reads dynamic route parameters?</p>
+        <details><summary>Show answer</summary><p><code>useParams()</code>.</p></details>
+    </div>
+    <div class="card">
+        <h3>Question 2</h3>
+        <p>What are the two parameter values at <code>/products/42/reviews/7</code>?</p>
+        <details><summary>Show answer</summary><p><code>productId = "42"</code> and <code>reviewId = "7"</code>.</p></details>
+    </div>
+    <div class="card">
+        <h3>Question 3</h3>
+        <p>Write the useParams call to read both values.</p>
+        <details><summary>Show answer</summary><pre><code>const { productId, reviewId } = useParams()</code></pre></details>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">EXERCISE SUMMARY</p>
+    <h2>Completed Results</h2>
+    <div class="card">
+        <ul>
+            <li>Defined the nested dynamic route <code>/products/:productId/reviews/:reviewId</code>.</li>
+            <li>Read both parameters using <code>const { productId, reviewId } = useParams()</code>.</li>
+            <li>Displayed both values in the ReviewDetail component.</li>
+            <li>Demonstrated multiple product and review URL combinations.</li>
+            <li>Confirmed that useParams returns parameter values as strings.</li>
+        </ul>
+        <p><strong>Result:</strong> One route and one component can identify a specific product review using two URL parameters.</p>
+    </div>
+</section>
+
+<nav class="navigation" aria-label="Exercise navigation">
+    <a class="btn" href="exercise_01_link_vs_anchor.html">← Previous: Link vs Anchor</a>
+    <a class="btn" href="index.html">Section home</a>
+    <a class="btn" href="exercise_03_programmatic_navigation.html">Next: Exercise 03 →</a>
+</nav>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton(){
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click',()=>{
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+syncThemeButton();
+
+const reviews = {
+    '42-7':{
+        product:'42',review:'7',name:'Wireless Headphones',
+        reviewer:'Alex Kim',rating:'5 / 5',
+        comment:'Great sound quality and comfortable fit.',
+        avatar:'42'
+    },
+    '42-8':{
+        product:'42',review:'8',name:'Wireless Headphones',
+        reviewer:'Sarah Lee',rating:'4 / 5',
+        comment:'Good battery life and clear audio.',
+        avatar:'42'
+    },
+    '15-3':{
+        product:'15',review:'3',name:'Mechanical Keyboard',
+        reviewer:'Anar Batsuren',rating:'5 / 5',
+        comment:'Excellent typing feel and build quality.',
+        avatar:'15'
+    }
+};
+
+const reviewResult = document.getElementById('review-result');
+const currentUrl = document.getElementById('current-url');
+const reviewButtons = document.querySelectorAll('[data-product][data-review]');
+
+function displayReview(productId,reviewId){
+    const key = productId + '-' + reviewId;
+    const review = reviews[key];
+
+    currentUrl.textContent =
+        '/products/' + productId + '/reviews/' + reviewId;
+
+    if(!review){
+        reviewResult.innerHTML = '<h3>Review not found</h3>';
+        return;
+    }
+
+    reviewResult.innerHTML = `
+        <span class="status">Review loaded</span>
+        <div class="avatar">${review.avatar}</div>
+        <h3>${review.name}</h3>
+        <div class="profile-info">
+            <span>Product ID</span><strong>${review.product}</strong>
+            <span>Review ID</span><strong>${review.review}</strong>
+            <span>Reviewer</span><strong>${review.reviewer}</strong>
+            <span>Rating</span><strong>${review.rating}</strong>
+            <span>Comment</span><strong>${review.comment}</strong>
+        </div>
+    `;
+
+    reviewButtons.forEach(button=>{
+        button.classList.toggle(
+            'active',
+            button.dataset.product === productId &&
+            button.dataset.review === reviewId
+        );
+    });
+}
+
+reviewButtons.forEach(button=>{
+    button.addEventListener('click',()=>{
+        displayReview(button.dataset.product,button.dataset.review);
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Topic 03 · Routes &amp; Route · Anar</title>
+<style>
+:root {
+    color-scheme:dark;--bg:#171D2E;--text:#EDF0FF;--muted:#C3C9E8;
+    --card:#222D43;--accent:#B7A2FF;--border:#8791C2;--line:#34415D;
+    --shadow:rgba(0,0,0,.4);--hero1:#251D40;--hero2:#49366F;
+}
+body.light {
+    color-scheme:light;--bg:#F0EBFF;--text:#292344;--muted:#655B80;
+    --card:#fff;--accent:#7957D5;--border:#B0A3D9;--line:#DED5F1;
+    --shadow:rgba(41,35,68,.13);--hero1:#E6DCFF;--hero2:#CDBCF5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Arial,sans-serif;transition:.2s}
+main{max-width:1180px;width:calc(100% - 36px);margin:auto;padding-bottom:45px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:24px 2px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn,button{display:inline-block;padding:9px 15px;border:2px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:700 14px Arial;text-decoration:none;cursor:pointer}
+.hero{margin:28px 0;padding:28px 32px;border:1px solid var(--border);border-radius:26px;background:linear-gradient(120deg,var(--hero1),var(--hero2));box-shadow:7px 7px 0 var(--shadow)}
+.eyebrow{font-size:12px;letter-spacing:2px;font-weight:900;color:var(--muted)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.15;margin:10px 0}
+h2{line-height:1.25;margin-top:0}
+h3{line-height:1.3}
+.student{font-size:13px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.section{margin:28px 0}
+.card{padding:20px;border:2px solid var(--border);border-radius:19px;background:var(--card);box-shadow:4px 5px 0 var(--shadow);margin:14px 0}
+.card h3{margin:0 0 10px;font-size:17px}
+.card p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid .card{margin:0}
+.note{padding:16px 19px;border-left:4px solid var(--accent);border-radius:8px;background:var(--card);margin:18px 0}
+.note p:last-child{margin-bottom:0}
+.code-label{color:var(--accent);font-size:12px;font-weight:900;letter-spacing:1px;margin-bottom:8px}
+pre{overflow-x:auto;padding:18px;border:1px solid var(--border);border-radius:13px;background:#111827;color:#EDF0FF;font:14px/1.7 Consolas,monospace}
+code{font-family:Consolas,monospace;color:var(--accent)}
+pre code{color:#EDF0FF}
+li{margin:7px 0}
+.footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);margin-top:38px;padding:20px;font-size:13px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.navigation{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+@media(max-width:520px){.hero{padding:22px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 13 PART 1 · TOPIC 03</p>
+    <h1>Routes &amp; Route</h1>
+    <p>Learn how to define application paths and display different React components using Routes and Route.</p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<div id="main-content">
+
+<section class="section">
+    <p class="eyebrow">01 · ROUTING BASICS</p>
+    <h2>What Are Routes?</h2>
+    <div class="card">
+        <p>A route connects a URL path to a React component. When a user visits a particular path, React Router displays the component assigned to that route.</p>
+        <p>For example, a website can have separate pages for Home, About, and Contact.</p>
+        <pre><code>/          → Home
+/about     → About
+/contact   → Contact</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · ROUTES COMPONENT</p>
+    <h2>Understanding Routes</h2>
+    <div class="card">
+        <p><code>Routes</code> is a container that looks through its child Route elements and renders the best matching route for the current URL.</p>
+        <ul>
+            <li>It contains Route definitions.</li>
+            <li>It checks the current URL path.</li>
+            <li>It displays the matching route's element.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · ROUTE COMPONENT</p>
+    <h2>Understanding Route</h2>
+    <div class="card">
+        <p><code>Route</code> defines a relationship between a URL path and the component that should appear when that path matches.</p>
+        <p>Two important properties are:</p>
+        <ul>
+            <li><code>path</code> — the URL pattern to match.</li>
+            <li><code>element</code> — the React element to render.</li>
+        </ul>
+        <pre><code>&lt;Route
+    path="/about"
+    element={&lt;About /&gt;}
+/&gt;</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · FIRST ROUTES</p>
+    <h2>Creating Your First Routes</h2>
+    <div class="card">
+        <p>First, create a few simple React components.</p>
+        <div class="code-label">App.jsx</div>
+        <pre><code>import {
+    Routes,
+    Route
+} from 'react-router-dom'
+
+function Home() {
+    return &lt;h1&gt;Home Page&lt;/h1&gt;
+}
+
+function About() {
+    return &lt;h1&gt;About Page&lt;/h1&gt;
+}
+
+function Contact() {
+    return &lt;h1&gt;Contact Page&lt;/h1&gt;
+}
+
+function App() {
+    return (
+        &lt;Routes&gt;
+            &lt;Route
+                path="/"
+                element={&lt;Home /&gt;}
+            /&gt;
+
+            &lt;Route
+                path="/about"
+                element={&lt;About /&gt;}
+            /&gt;
+
+            &lt;Route
+                path="/contact"
+                element={&lt;Contact /&gt;}
+            /&gt;
+        &lt;/Routes&gt;
+    )
+}
+
+export default App</code></pre>
+        <p>Each Route tells React Router which component to display for a particular URL.</p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · HOW MATCHING WORKS</p>
+    <h2>How React Router Matches Paths</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>URL: /</h3>
+            <p>React Router matches the home route and displays the Home component.</p>
+        </article>
+        <article class="card">
+            <h3>URL: /about</h3>
+            <p>React Router matches the about route and displays the About component.</p>
+        </article>
+        <article class="card">
+            <h3>URL: /contact</h3>
+            <p>React Router matches the contact route and displays the Contact component.</p>
+        </article>
+        <article class="card">
+            <h3>URL: /unknown</h3>
+            <p>If no route matches, a fallback route can display a custom 404 page.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · WILDCARD ROUTE</p>
+    <h2>Handling Unknown Pages</h2>
+    <div class="card">
+        <p>A wildcard route uses <code>*</code> to match paths that do not match the other route definitions.</p>
+        <div class="code-label">404 ROUTE</div>
+        <pre><code>function NotFound() {
+    return &lt;h1&gt;404 - Page Not Found&lt;/h1&gt;
+}
+
+&lt;Routes&gt;
+    &lt;Route
+        path="/"
+        element={&lt;Home /&gt;}
+    /&gt;
+
+    &lt;Route
+        path="/about"
+        element={&lt;About /&gt;}
+    /&gt;
+
+    &lt;Route
+        path="*"
+        element={&lt;NotFound /&gt;}
+    /&gt;
+&lt;/Routes&gt;</code></pre>
+        <p>The wildcard route should be used as a fallback for unmatched paths.</p>
+    </div>
+    <div class="note">
+        <strong>Important:</strong> The wildcard route handles unmatched paths inside React Router. It does not replace the server configuration needed for direct URL requests.
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · COMMON MISTAKES</p>
+    <h2>Common Routing Mistakes</h2>
+    <div class="card">
+        <ul>
+            <li>Forgetting to wrap the application in BrowserRouter or another router.</li>
+            <li>Using Routes without importing it from react-router-dom.</li>
+            <li>Forgetting the element property on a Route.</li>
+            <li>Placing Route elements outside Routes.</li>
+            <li>Not creating a fallback page for unknown paths.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · CHECK YOUR UNDERSTANDING</p>
+    <h2>Knowledge Check</h2>
+
+    <div class="card">
+        <h3>Question 1</h3>
+        <p>What is the purpose of the Routes component?</p>
+        <details><summary>Show answer</summary><p>It contains Route definitions and renders the best matching route for the current URL.</p></details>
+    </div>
+
+    <div class="card">
+        <h3>Question 2</h3>
+        <p>Which Route property defines the URL pattern?</p>
+        <details><summary>Show answer</summary><p><code>path</code></p></details>
+    </div>
+
+    <div class="card">
+        <h3>Question 3</h3>
+        <p>Which Route property specifies the component to display?</p>
+        <details><summary>Show answer</summary><p><code>element</code></p></details>
+    </div>
+
+    <div class="card">
+        <h3>Question 4</h3>
+        <p>What does the wildcard path <code>*</code> do?</p>
+        <details><summary>Show answer</summary><p>It matches paths that do not match the other defined routes.</p></details>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">TOPIC SUMMARY</p>
+    <h2>What I Learned</h2>
+    <div class="card">
+        <ul>
+            <li>Routes contains the route definitions.</li>
+            <li>Route connects a URL path to a React element.</li>
+            <li>The path property defines the URL pattern.</li>
+            <li>The element property defines what gets displayed.</li>
+            <li>A wildcard route can handle unknown paths.</li>
+        </ul>
+    </div>
+</section>
+
+<nav class="navigation" aria-label="Topic navigation">
+    <a class="btn" href="topic_02_setup_browser_router.html">← Previous: Setup &amp; BrowserRouter</a>
+    <a class="btn" href="index.html">All topics</a>
+    <a class="btn" href="topic_04_link_and_navlink.html">Next: Link &amp; NavLink →</a>
+</nav>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING
+</footer>
+
+</div>
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+
+syncThemeButton();
+</script>
+</body>
+</html>

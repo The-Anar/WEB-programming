@@ -1,0 +1,571 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Homework · React Router Application · Anar</title>
+
+<style>
+:root {
+    color-scheme:dark;
+    --bg:#171D2E;
+    --text:#EDF0FF;
+    --muted:#C3C9E8;
+    --card:#222D43;
+    --accent:#B7A2FF;
+    --border:#8791C2;
+    --line:#34415D;
+    --shadow:rgba(0,0,0,.4);
+    --hero1:#251D40;
+    --hero2:#49366F;
+}
+
+body.light {
+    color-scheme:light;
+    --bg:#F0EBFF;
+    --text:#292344;
+    --muted:#655B80;
+    --card:#fff;
+    --accent:#7957D5;
+    --border:#B0A3D9;
+    --line:#DED5F1;
+    --shadow:rgba(41,35,68,.13);
+    --hero1:#E6DCFF;
+    --hero2:#CDBCF5;
+}
+
+* {box-sizing:border-box}
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font:16px/1.65 Arial,sans-serif;
+    transition:.2s;
+}
+
+main {
+    max-width:1180px;
+    width:calc(100% - 36px);
+    margin:auto;
+    padding-bottom:45px;
+}
+
+.top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    padding:24px 2px 18px;
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+}
+
+.brand {
+    font-weight:900;
+    letter-spacing:1px;
+}
+
+.actions {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.btn,button {
+    display:inline-block;
+    padding:9px 15px;
+    border:2px solid var(--border);
+    border-radius:14px;
+    background:var(--card);
+    color:var(--text);
+    font:700 14px Arial;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+.hero {
+    margin:28px 0;
+    padding:28px 32px;
+    border:1px solid var(--border);
+    border-radius:26px;
+    background:linear-gradient(120deg,var(--hero1),var(--hero2));
+    box-shadow:7px 7px 0 var(--shadow);
+}
+
+.eyebrow {
+    font-size:12px;
+    letter-spacing:2px;
+    font-weight:900;
+    color:var(--muted);
+}
+
+h1 {
+    font-size:clamp(32px,5vw,48px);
+    line-height:1.15;
+    margin:10px 0;
+}
+
+h2 {line-height:1.25;margin-top:0}
+h3 {line-height:1.3}
+
+.student {
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:1px;
+    color:var(--muted);
+}
+
+.section {margin:28px 0}
+
+.card {
+    padding:20px;
+    border:2px solid var(--border);
+    border-radius:19px;
+    background:var(--card);
+    box-shadow:4px 5px 0 var(--shadow);
+    margin:14px 0;
+}
+
+.card h3 {
+    margin:0 0 10px;
+    font-size:17px;
+}
+
+.card p {color:var(--muted)}
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+}
+
+.grid .card {margin:0}
+
+pre {
+    overflow-x:auto;
+    padding:18px;
+    border:1px solid var(--border);
+    border-radius:13px;
+    background:#111827;
+    color:#EDF0FF;
+    font:13px/1.7 Consolas,monospace;
+}
+
+code {
+    font-family:Consolas,monospace;
+    color:var(--accent);
+}
+
+.code-label {
+    color:var(--accent);
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:1px;
+    margin:12px 0 8px;
+}
+
+.note {
+    padding:16px 19px;
+    border-left:4px solid var(--accent);
+    border-radius:8px;
+    background:var(--card);
+    margin:18px 0;
+}
+
+li {margin:7px 0}
+
+.footer {
+    text-align:center;
+    color:var(--muted);
+    border-top:1px solid var(--line);
+    margin-top:38px;
+    padding:20px;
+    font-size:13px;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline:3px solid var(--accent);
+    outline-offset:3px;
+}
+
+.navigation {
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:30px;
+}
+
+.homework {
+    border-color:var(--accent);
+    background:linear-gradient(120deg,var(--hero1),var(--card));
+}
+
+.demo-number {
+    color:var(--accent);
+    font-weight:900;
+    font-size:13px;
+    letter-spacing:1px;
+}
+
+@media(max-width:800px) {
+    .grid {grid-template-columns:1fr}
+}
+
+@media(max-width:560px) {
+    .hero {padding:22px}
+    .top {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 13 #2 · FINAL HOMEWORK</p>
+
+    <h1>React Router Application</h1>
+
+    <p>
+        A complete interactive React application demonstrating
+        client-side routing, navigation, dynamic URL parameters,
+        router hooks, nested layouts, protected routes,
+        and a multi-page portfolio.
+    </p>
+
+    <p class="student">
+        BATSUREN ANAR · STUDENT ID: 202637018
+    </p>
+</header>
+
+<section class="section">
+    <p class="eyebrow">01 · PROJECT OVERVIEW</p>
+    <h2>About the Project</h2>
+
+    <div class="card">
+        <p>
+            This project applies the React Router concepts covered
+            in Week 13 #2 to a working React application.
+        </p>
+
+        <p>
+            Instead of presenting only theoretical explanations,
+            the project provides eight interactive demonstrations.
+            Each demonstration allows users to explore a different
+            React Router feature and observe how navigation and
+            route rendering work.
+        </p>
+
+        <div class="note">
+            <strong>Project technology</strong>
+            <ul>
+                <li>React 18</li>
+                <li>React Router DOM 6</li>
+                <li>Vite development and build tool</li>
+                <li>JavaScript and JSX</li>
+                <li>HTML and CSS</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · WORKING APPLICATION</p>
+    <h2>Live React Router Project</h2>
+
+    <div class="card homework">
+        <h3>Week 13 #2 — React Router Project</h3>
+
+        <p>
+            Open the completed React application to explore
+            all eight interactive demonstrations.
+        </p>
+
+        <a
+            class="btn"
+            href="https://the-anar.github.io/WEB-programming/Week13-2-React-Router/"
+            target="_blank"
+            rel="noopener"
+        >
+            Open Working React Application ↗
+        </a>
+
+        <p>
+            The React project source files are stored separately
+            from this HTML documentation page.
+        </p>
+
+        <a
+            class="btn"
+            href="https://github.com/The-Anar/WEB-programming/tree/main/Week13-2-React-Router"
+            target="_blank"
+            rel="noopener"
+        >
+            View React Project Source ↗
+        </a>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · INTERACTIVE DEMONSTRATIONS</p>
+    <h2>Eight React Router Demonstrations</h2>
+
+    <div class="grid">
+
+        <article class="card">
+            <p class="demo-number">DEMO 01</p>
+            <h3>Setup Routes</h3>
+            <p>
+                Configure routes using Routes and Route.
+                Explore nested paths, page rendering,
+                and a custom not-found page.
+            </p>
+        </article>
+
+        <article class="card">
+            <p class="demo-number">DEMO 02</p>
+            <h3>Link &amp; NavLink</h3>
+            <p>
+                Explore client-side navigation with Link
+                and active navigation styling using NavLink.
+            </p>
+        </article>
+
+        <article class="card">
+            <p class="demo-number">DEMO 03</p>
+            <h3>URL Parameters</h3>
+            <p>
+                Navigate between project pages using dynamic
+                URL parameters and the useParams hook.
+            </p>
+        </article>
+
+        <article class="card">
+            <p class="demo-number">DEMO 04</p>
+            <h3>useNavigate</h3>
+            <p>
+                Practice programmatic navigation, browser history,
+                back navigation, and route replacement.
+            </p>
+        </article>
+
+        <article class="card">
+            <p class="demo-number">DEMO 05</p>
+            <h3>Nested Routes &amp; Outlet</h3>
+            <p>
+                Explore shared layouts and nested dashboard
+                pages using the Outlet component.
+            </p>
+        </article>
+
+        <article class="card">
+            <p class="demo-number">DEMO 06</p>
+            <h3>useSearchParams</h3>
+            <p>
+                Search and filter content while reading
+                and updating URL query parameters.
+            </p>
+        </article>
+
+        <article class="card">
+            <p class="demo-number">DEMO 07</p>
+            <h3>Protected Routes</h3>
+            <p>
+                Test simulated authentication, protected
+                dashboard access, redirects, and logout.
+            </p>
+        </article>
+
+        <article class="card">
+            <p class="demo-number">DEMO 08</p>
+            <h3>Complete Portfolio</h3>
+            <p>
+                Explore a multi-page portfolio with project
+                details, nested pages, and a contact form.
+            </p>
+        </article>
+
+    </div>
+
+    <div class="note">
+        All eight demonstrations are included in the same
+        working React application. They do not need separate
+        HTML files or individual portfolio links.
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · PROJECT STRUCTURE</p>
+    <h2>React Application Files</h2>
+
+    <div class="card">
+        <p>
+            The React application is organized into components,
+            pages, routing configuration, and shared styles.
+        </p>
+
+        <pre><code>Week13-2-React-Router/
+├── package.json
+├── index.html
+├── vite.config.js
+└── src/
+    ├── main.jsx
+    ├── App.jsx
+    ├── data.js
+    ├── index.css
+    ├── components/
+    │   ├── Layout.jsx
+    │   └── ProtectedRoute.jsx
+    └── pages/
+        ├── Overview.jsx
+        ├── Demonstrations.jsx
+        └── Demos.jsx</code></pre>
+
+        <p>
+            <code>App.jsx</code> defines the main application routes.
+            <code>Demos.jsx</code> contains the eight interactive
+            demonstrations.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · INSTALLATION</p>
+    <h2>Running the React Application</h2>
+
+    <div class="card">
+        <p>
+            The project uses Vite to run the development server
+            and create a production build.
+        </p>
+
+        <div class="code-label">Install dependencies</div>
+        <pre><code>npm install</code></pre>
+
+        <div class="code-label">Start development server</div>
+        <pre><code>npm run dev</code></pre>
+
+        <div class="code-label">Create production build</div>
+        <pre><code>npm run build</code></pre>
+
+        <div class="note">
+            <strong>Build verification</strong>
+            <p>
+                The production build was successfully generated
+                using Vite. The build process completed without
+                errors.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · ROUTING CONCEPTS</p>
+    <h2>Skills Practised</h2>
+
+    <div class="card">
+        <ul>
+            <li>Understanding Single Page Applications and client-side routing.</li>
+            <li>Configuring BrowserRouter.</li>
+            <li>Defining application routes using Routes and Route.</li>
+            <li>Navigating using Link and NavLink.</li>
+            <li>Reading dynamic URL parameters with useParams.</li>
+            <li>Programmatic navigation using useNavigate.</li>
+            <li>Managing URL query strings with useSearchParams.</li>
+            <li>Creating nested routes using Outlet.</li>
+            <li>Implementing simulated protected routes.</li>
+            <li>Handling unknown URLs with a catch-all route.</li>
+            <li>Building a multi-page React application.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · FINAL REFLECTION</p>
+    <h2>What I Learned</h2>
+
+    <div class="card">
+        <p>
+            Through this project, I learned how React Router
+            organizes navigation in a Single Page Application.
+            I practised creating routes, navigating between pages,
+            accessing URL parameters, managing query strings,
+            and building nested layouts.
+        </p>
+
+        <p>
+            Building the eight demonstrations helped me understand
+            how these concepts work in an actual React application
+            rather than only reading about them.
+        </p>
+
+        <div class="note">
+            <strong>Conclusion</strong>
+            <p>
+                The completed project combines the main React Router
+                concepts from Week 13 #2 into one interactive
+                application.
+            </p>
+        </div>
+    </div>
+</section>
+
+<nav class="navigation" aria-label="Homework navigation">
+    <a class="btn" href="exercise_04_nested_routes.html">
+        ← Previous: Exercise 04
+    </a>
+
+    <a class="btn" href="index.html">
+        Section home
+    </a>
+
+    <a class="btn" href="../index.html">
+        Main portfolio →
+    </a>
+</nav>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+
+syncThemeButton();
+</script>
+
+</body>
+</html>

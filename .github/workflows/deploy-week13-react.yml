@@ -1,0 +1,66 @@
+﻿name: Deploy portfolio and React Router app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Week 13 #2/**'
+      - 'Week13-2-React-Router/**'
+      - '.github/workflows/deploy-week13-react.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: Week13-2-React-Router/package-lock.json
+
+      - name: Install dependencies
+        working-directory: Week13-2-React-Router
+        run: npm ci
+
+      - name: Build React app
+        working-directory: Week13-2-React-Router
+        run: npm run build
+
+      - name: Prepare complete website
+        run: |
+          mkdir _site
+          git ls-files -z | tar --null -T - -cf - | tar -xf - -C _site
+          rm -rf _site/Week13-2-React-Router
+          mkdir -p _site/Week13-2-React-Router
+          cp -a Week13-2-React-Router/dist/. _site/Week13-2-React-Router/
+          touch _site/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4

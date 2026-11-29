@@ -1,0 +1,458 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Exercise 04 · Nested Routes · Anar</title>
+<style>
+:root{
+    color-scheme:dark;--bg:#171D2E;--text:#EDF0FF;--muted:#C3C9E8;
+    --card:#222D43;--accent:#B7A2FF;--border:#8791C2;
+    --line:#34415D;--shadow:rgba(0,0,0,.4);
+    --hero1:#251D40;--hero2:#49366F;
+}
+body.light{
+    color-scheme:light;--bg:#F0EBFF;--text:#292344;--muted:#655B80;
+    --card:#fff;--accent:#7957D5;--border:#B0A3D9;
+    --line:#DED5F1;--shadow:rgba(41,35,68,.13);
+    --hero1:#E6DCFF;--hero2:#CDBCF5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Arial,sans-serif;transition:.2s}
+main{max-width:1180px;width:calc(100% - 36px);margin:auto;padding-bottom:45px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:24px 2px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn,button{display:inline-block;padding:9px 15px;border:2px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:700 14px Arial;text-decoration:none;cursor:pointer}
+.hero{margin:28px 0;padding:28px 32px;border:1px solid var(--border);border-radius:26px;background:linear-gradient(120deg,var(--hero1),var(--hero2));box-shadow:7px 7px 0 var(--shadow)}
+.eyebrow{font-size:12px;letter-spacing:2px;font-weight:900;color:var(--muted)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.15;margin:10px 0}
+h2{line-height:1.25;margin-top:0}
+h3{line-height:1.3}
+.student{font-size:13px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.section{margin:28px 0}
+.card{padding:20px;border:2px solid var(--border);border-radius:19px;background:var(--card);box-shadow:4px 5px 0 var(--shadow);margin:14px 0}
+.card h3{margin:0 0 10px;font-size:17px}
+.card p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid .card{margin:0}
+pre{overflow-x:auto;padding:18px;border:1px solid var(--border);border-radius:13px;background:#111827;color:#EDF0FF;font:14px/1.7 Consolas,monospace}
+code{font-family:Consolas,monospace;color:var(--accent)}
+pre code{color:#EDF0FF}
+.code-label{color:var(--accent);font-size:12px;font-weight:900;letter-spacing:1px;margin-bottom:8px}
+.note{padding:16px 19px;border-left:4px solid var(--accent);border-radius:8px;background:var(--card);margin:18px 0}
+li{margin:7px 0}
+.footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);margin-top:38px;padding:20px;font-size:13px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.navigation{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+.demo{border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-top:16px;background:var(--bg)}
+.demo-header{padding:15px 20px;background:var(--card);border-bottom:1px solid var(--line);font-weight:900}
+.dashboard{display:grid;grid-template-columns:190px 1fr;min-height:280px}
+.sidebar{padding:16px;background:var(--card);border-right:1px solid var(--line)}
+.sidebar button{width:100%;text-align:left;margin:5px 0}
+.sidebar button.active{background:var(--accent);color:#171D2E;border-color:var(--accent)}
+.outlet-area{padding:24px}
+.outlet-label{display:inline-block;padding:4px 9px;border-radius:7px;background:var(--card);color:var(--accent);font-size:12px;font-weight:900}
+.outlet-content{margin-top:15px;padding:20px;border:1px dashed var(--accent);border-radius:14px;min-height:160px}
+.route{padding:12px 15px;border:1px solid var(--border);border-radius:12px;background:var(--card);margin:12px 0;overflow-wrap:anywhere}
+.demo-footer{padding:12px 20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+@media(max-width:560px){.hero{padding:22px}.top{align-items:flex-start;flex-direction:column}.dashboard{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}.sidebar button{width:auto;flex:1}.outlet-area{padding:15px}}
+</style>
+</head>
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 13 PART 1 · EXERCISE 04</p>
+    <h1>Nested Routes & Outlet</h1>
+    <p>Building a dashboard layout with multiple child routes using React Router's nested routing system and Outlet component.</p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<section class="section">
+    <p class="eyebrow">01 · CONCEPT</p>
+    <h2>What Are Nested Routes?</h2>
+    <div class="card">
+        <p>Nested routes allow multiple pages to share a common parent layout. Instead of repeating the same navigation and layout on every page, React Router renders the selected child page inside the parent component.</p>
+        <pre><code>&lt;Route path="/dashboard" element={&lt;DashboardLayout /&gt;}&gt;
+    &lt;Route index element={&lt;DashboardHome /&gt;} /&gt;
+    &lt;Route path="profile" element={&lt;Profile /&gt;} /&gt;
+    &lt;Route path="settings" element={&lt;Settings /&gt;} /&gt;
+&lt;/Route&gt;</code></pre>
+    </div>
+    <div class="grid">
+        <article class="card">
+            <h3>Parent route</h3>
+            <code>/dashboard</code>
+            <p>Provides the shared layout, such as the sidebar, navigation, and footer.</p>
+        </article>
+        <article class="card">
+            <h3>Child routes</h3>
+            <code>/dashboard/profile</code>
+            <p>Display different page content inside the parent layout.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · OUTLET</p>
+    <h2>Purpose of the Outlet Component</h2>
+    <div class="card">
+        <p><code>&lt;Outlet /&gt;</code> is a placeholder inside a parent route component. React Router renders the matched child route at that location.</p>
+        <div class="note">
+            <strong>Where should Outlet be placed?</strong>
+            <p>Inside the parent layout component, exactly where the child page content should appear. For example, place it between the shared Navbar and Footer, or inside the main content area of a dashboard layout.</p>
+        </div>
+        <pre><code>function DashboardLayout() {
+    return (
+        &lt;&gt;
+            &lt;Navbar /&gt;
+
+            &lt;main&gt;
+                &lt;Outlet /&gt;
+            &lt;/main&gt;
+
+            &lt;Footer /&gt;
+        &lt;/&gt;
+    )
+}</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · LIVE DEMONSTRATION</p>
+    <h2>Interactive Dashboard</h2>
+    <div class="card">
+        <p>Select each sidebar item to see the child route content change while the shared dashboard layout remains visible.</p>
+        <div class="route">
+            <strong>Current URL:</strong>
+            <code id="current-route">/dashboard</code>
+        </div>
+
+        <div class="demo">
+            <div class="demo-header">ANAR DASHBOARD</div>
+            <div class="dashboard">
+                <aside class="sidebar" aria-label="Dashboard navigation">
+                    <button type="button" class="active" data-page="home">Dashboard Home</button>
+                    <button type="button" data-page="profile">Profile</button>
+                    <button type="button" data-page="settings">Settings</button>
+                </aside>
+                <section class="outlet-area">
+                    <span class="outlet-label">CHILD ROUTE CONTENT · OUTLET</span>
+                    <div class="outlet-content" id="outlet-content" aria-live="polite">
+                        <h3>Welcome to your Dashboard</h3>
+                        <p>This is the default dashboard page. Select Profile or Settings to display another child route here.</p>
+                    </div>
+                </section>
+            </div>
+            <div class="demo-footer">Shared dashboard footer · Always visible</div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · PARENT COMPONENT</p>
+    <h2>DashboardLayout.jsx</h2>
+    <div class="card">
+        <p>The parent component defines the shared dashboard structure. The Outlet is the location where React Router renders the selected child page.</p>
+        <div class="code-label">DashboardLayout.jsx</div>
+        <pre><code>import { Outlet, Link } from 'react-router-dom'
+
+function DashboardLayout() {
+    return (
+        &lt;div className="dashboard"&gt;
+            &lt;aside&gt;
+                &lt;h2&gt;Dashboard&lt;/h2&gt;
+
+                &lt;nav&gt;
+                    &lt;Link to="/dashboard"&gt;
+                        Home
+                    &lt;/Link&gt;
+
+                    &lt;Link to="/dashboard/profile"&gt;
+                        Profile
+                    &lt;/Link&gt;
+
+                    &lt;Link to="/dashboard/settings"&gt;
+                        Settings
+                    &lt;/Link&gt;
+                &lt;/nav&gt;
+            &lt;/aside&gt;
+
+            &lt;main&gt;
+                &lt;Outlet /&gt;
+            &lt;/main&gt;
+        &lt;/div&gt;
+    )
+}
+
+export default DashboardLayout</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · CHILD COMPONENTS</p>
+    <h2>Dashboard Pages</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>DashboardHome.jsx</h3>
+            <pre><code>function DashboardHome() {
+    return (
+        &lt;section&gt;
+            &lt;h2&gt;Dashboard Home&lt;/h2&gt;
+            &lt;p&gt;Welcome back!&lt;/p&gt;
+        &lt;/section&gt;
+    )
+}
+
+export default DashboardHome</code></pre>
+        </article>
+        <article class="card">
+            <h3>Profile.jsx</h3>
+            <pre><code>function Profile() {
+    return (
+        &lt;section&gt;
+            &lt;h2&gt;My Profile&lt;/h2&gt;
+            &lt;p&gt;View your profile information.&lt;/p&gt;
+        &lt;/section&gt;
+    )
+}
+
+export default Profile</code></pre>
+        </article>
+        <article class="card">
+            <h3>Settings.jsx</h3>
+            <pre><code>function Settings() {
+    return (
+        &lt;section&gt;
+            &lt;h2&gt;Settings&lt;/h2&gt;
+            &lt;p&gt;Manage your preferences.&lt;/p&gt;
+        &lt;/section&gt;
+    )
+}
+
+export default Settings</code></pre>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · ROUTE CONFIGURATION</p>
+    <h2>App.jsx</h2>
+    <div class="card">
+        <p>The child routes are placed inside the parent dashboard route. The index route renders the default page when the user visits <code>/dashboard</code>.</p>
+        <div class="code-label">App.jsx</div>
+        <pre><code>import {
+    BrowserRouter,
+    Routes,
+    Route
+} from 'react-router-dom'
+
+import DashboardLayout from './DashboardLayout'
+import DashboardHome from './DashboardHome'
+import Profile from './Profile'
+import Settings from './Settings'
+
+function App() {
+    return (
+        &lt;BrowserRouter&gt;
+            &lt;Routes&gt;
+                &lt;Route
+                    path="/dashboard"
+                    element={&lt;DashboardLayout /&gt;}
+                &gt;
+                    &lt;Route
+                        index
+                        element={&lt;DashboardHome /&gt;}
+                    /&gt;
+
+                    &lt;Route
+                        path="profile"
+                        element={&lt;Profile /&gt;}
+                    /&gt;
+
+                    &lt;Route
+                        path="settings"
+                        element={&lt;Settings /&gt;}
+                    /&gt;
+                &lt;/Route&gt;
+            &lt;/Routes&gt;
+        &lt;/BrowserRouter&gt;
+    )
+}
+
+export default App</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · ROUTE RESULTS</p>
+    <h2>Nested Route Structure</h2>
+    <div class="card">
+        <pre><code>/dashboard
+    ├── Dashboard Home (index route)
+    ├── /profile
+    └── /settings</code></pre>
+        <table style="width:100%;border-collapse:collapse;text-align:left">
+            <thead>
+                <tr>
+                    <th style="padding:11px;border-bottom:1px solid var(--border)">URL</th>
+                    <th style="padding:11px;border-bottom:1px solid var(--border)">Rendered child</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="padding:11px;border-bottom:1px solid var(--line)"><code>/dashboard</code></td>
+                    <td style="padding:11px;border-bottom:1px solid var(--line)">DashboardHome</td>
+                </tr>
+                <tr>
+                    <td style="padding:11px;border-bottom:1px solid var(--line)"><code>/dashboard/profile</code></td>
+                    <td style="padding:11px;border-bottom:1px solid var(--line)">Profile</td>
+                </tr>
+                <tr>
+                    <td style="padding:11px"><code>/dashboard/settings</code></td>
+                    <td style="padding:11px">Settings</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · KNOWLEDGE CHECK</p>
+    <h2>Understanding Nested Routes</h2>
+    <div class="card">
+        <h3>Question 1</h3>
+        <p>What is the purpose of <code>&lt;Outlet /&gt;</code>?</p>
+        <details><summary>Show answer</summary><p>It is a placeholder inside a parent route component where the matched child route element is rendered.</p></details>
+    </div>
+    <div class="card">
+        <h3>Question 2</h3>
+        <p>Where should Outlet be placed?</p>
+        <details><summary>Show answer</summary><p>Inside the parent layout component, at the location where child page content should appear, such as between a shared Navbar and Footer.</p></details>
+    </div>
+    <div class="card">
+        <h3>Question 3</h3>
+        <p>What does an index route do?</p>
+        <details><summary>Show answer</summary><p>It renders the default child page when the parent route is visited without an additional child path.</p></details>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">EXERCISE SUMMARY</p>
+    <h2>Completed Results</h2>
+    <div class="card">
+        <ul>
+            <li>Created a shared dashboard parent layout.</li>
+            <li>Configured nested child routes for Home, Profile, and Settings.</li>
+            <li>Used <code>&lt;Outlet /&gt;</code> to render child route content.</li>
+            <li>Added an index route for the default dashboard page.</li>
+            <li>Demonstrated child page navigation while keeping the shared layout visible.</li>
+        </ul>
+        <p><strong>Result:</strong> Multiple pages share one dashboard layout, and the selected child page appears inside the Outlet placeholder.</p>
+    </div>
+</section>
+
+<nav class="navigation" aria-label="Exercise navigation">
+    <a class="btn" href="exercise_03_programmatic_navigation.html">← Previous: Programmatic Navigation</a>
+    <a class="btn" href="index.html">Section home</a>
+    <a class="btn" href="homework_react_router_app.html">Next: Homework →</a>
+</nav>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton(){
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click',()=>{
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+syncThemeButton();
+
+const pages = {
+    home:{
+        path:'/dashboard',
+        html:`
+            <h3>Welcome to your Dashboard</h3>
+            <p>This is the default dashboard page.</p>
+            <p>Here you can view your overview and account activity.</p>
+        `
+    },
+    profile:{
+        path:'/dashboard/profile',
+        html:`
+            <h3>My Profile</h3>
+            <p>View your profile information.</p>
+            <ul>
+                <li>Name: Batsuren Anar</li>
+                <li>Student ID: 202637018</li>
+                <li>Department: Computer Engineering</li>
+            </ul>
+        `
+    },
+    settings:{
+        path:'/dashboard/settings',
+        html:`
+            <h3>Settings</h3>
+            <p>Manage your account preferences.</p>
+            <ul>
+                <li>Account preferences</li>
+                <li>Notification settings</li>
+                <li>Privacy settings</li>
+            </ul>
+        `
+    }
+};
+
+const routeDisplay = document.getElementById('current-route');
+const outletContent = document.getElementById('outlet-content');
+const navButtons = document.querySelectorAll('[data-page]');
+
+function showPage(page){
+    const selected = pages[page];
+    if(!selected) return;
+
+    routeDisplay.textContent = selected.path;
+    outletContent.innerHTML = selected.html;
+
+    navButtons.forEach(button=>{
+        button.classList.toggle(
+            'active',
+            button.dataset.page === page
+        );
+    });
+}
+
+navButtons.forEach(button=>{
+    button.addEventListener('click',()=>{
+        showPage(button.dataset.page);
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Topic 06 · Nested Routes &amp; Outlet · Anar</title>
+<style>
+:root {
+    color-scheme:dark;--bg:#171D2E;--text:#EDF0FF;--muted:#C3C9E8;
+    --card:#222D43;--accent:#B7A2FF;--border:#8791C2;--line:#34415D;
+    --shadow:rgba(0,0,0,.4);--hero1:#251D40;--hero2:#49366F;
+}
+body.light {
+    color-scheme:light;--bg:#F0EBFF;--text:#292344;--muted:#655B80;
+    --card:#fff;--accent:#7957D5;--border:#B0A3D9;--line:#DED5F1;
+    --shadow:rgba(41,35,68,.13);--hero1:#E6DCFF;--hero2:#CDBCF5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Arial,sans-serif;transition:.2s}
+main{max-width:1180px;width:calc(100% - 36px);margin:auto;padding-bottom:45px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:24px 2px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn,button{display:inline-block;padding:9px 15px;border:2px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:700 14px Arial;text-decoration:none;cursor:pointer}
+.hero{margin:28px 0;padding:28px 32px;border:1px solid var(--border);border-radius:26px;background:linear-gradient(120deg,var(--hero1),var(--hero2));box-shadow:7px 7px 0 var(--shadow)}
+.eyebrow{font-size:12px;letter-spacing:2px;font-weight:900;color:var(--muted)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.15;margin:10px 0}
+h2{line-height:1.25;margin-top:0}
+h3{line-height:1.3}
+.student{font-size:13px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.section{margin:28px 0}
+.card{padding:20px;border:2px solid var(--border);border-radius:19px;background:var(--card);box-shadow:4px 5px 0 var(--shadow);margin:14px 0}
+.card h3{margin:0 0 10px;font-size:17px}
+.card p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid .card{margin:0}
+.note{padding:16px 19px;border-left:4px solid var(--accent);border-radius:8px;background:var(--card);margin:18px 0}
+.note p:last-child{margin-bottom:0}
+.code-label{color:var(--accent);font-size:12px;font-weight:900;letter-spacing:1px;margin-bottom:8px}
+pre{overflow-x:auto;padding:18px;border:1px solid var(--border);border-radius:13px;background:#111827;color:#EDF0FF;font:14px/1.7 Consolas,monospace}
+code{font-family:Consolas,monospace;color:var(--accent)}
+pre code{color:#EDF0FF}
+li{margin:7px 0}
+.footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);margin-top:38px;padding:20px;font-size:13px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.navigation{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+@media(max-width:520px){.hero{padding:22px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 13 PART 1 · TOPIC 06</p>
+    <h1>Nested Routes &amp; Outlet</h1>
+    <p>Learn how to organize related pages using nested routes and display child components inside a parent layout with Outlet.</p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<div id="main-content">
+
+<section class="section">
+    <p class="eyebrow">01 · INTRODUCTION</p>
+    <h2>What Are Nested Routes?</h2>
+    <div class="card">
+        <p>Nested routes are routes defined inside another route. They allow related pages to share a common parent layout.</p>
+        <p>For example, a dashboard may contain several sections:</p>
+        <pre><code>/dashboard
+/dashboard/profile
+/dashboard/settings
+/dashboard/messages</code></pre>
+        <p>All these pages can share the same dashboard navigation and layout.</p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · PARENT AND CHILD ROUTES</p>
+    <h2>Understanding Parent and Child Routes</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>Parent Route</h3>
+            <p>The parent route provides the shared layout or structure for its child routes.</p>
+            <pre><code>/dashboard</code></pre>
+        </article>
+        <article class="card">
+            <h3>Child Routes</h3>
+            <p>Child routes represent individual pages displayed inside the parent layout.</p>
+            <pre><code>/dashboard/profile
+/dashboard/settings</code></pre>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · OUTLET</p>
+    <h2>What Is Outlet?</h2>
+    <div class="card">
+        <p><code>Outlet</code> is a React Router component that displays the matching child route inside its parent route.</p>
+        <p>It acts as a placeholder for the child page.</p>
+        <div class="code-label">PARENT COMPONENT</div>
+        <pre><code>import { Outlet } from 'react-router-dom'
+
+function Dashboard() {
+    return (
+        &lt;div&gt;
+            &lt;h1&gt;Dashboard&lt;/h1&gt;
+
+            &lt;nav&gt;
+                Dashboard navigation
+            &lt;/nav&gt;
+
+            &lt;Outlet /&gt;
+        &lt;/div&gt;
+    )
+}</code></pre>
+        <p>When a child route matches, its component appears where Outlet is placed.</p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · DEFINING NESTED ROUTES</p>
+    <h2>Creating Nested Route Definitions</h2>
+    <div class="card">
+        <p>We define child Route elements inside the parent Route.</p>
+        <div class="code-label">APP.JSX</div>
+        <pre><code>import {
+    Routes,
+    Route
+} from 'react-router-dom'
+
+function App() {
+    return (
+        &lt;Routes&gt;
+            &lt;Route
+                path="/dashboard"
+                element={&lt;Dashboard /&gt;}
+            &gt;
+                &lt;Route
+                    path="profile"
+                    element={&lt;Profile /&gt;}
+                /&gt;
+
+                &lt;Route
+                    path="settings"
+                    element={&lt;Settings /&gt;}
+                /&gt;
+            &lt;/Route&gt;
+        &lt;/Routes&gt;
+    )
+}</code></pre>
+        <p>Notice that child paths are written relative to the parent route.</p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · INDEX ROUTES</p>
+    <h2>Default Child Pages with Index</h2>
+    <div class="card">
+        <p>An index route is the default child route displayed when the parent URL is visited.</p>
+        <pre><code>&lt;Route
+    path="/dashboard"
+    element={&lt;Dashboard /&gt;}
+&gt;
+    &lt;Route
+        index
+        element={&lt;DashboardHome /&gt;}
+    /&gt;
+
+    &lt;Route
+        path="profile"
+        element={&lt;Profile /&gt;}
+    /&gt;
+&lt;/Route&gt;</code></pre>
+        <p>When the user visits <code>/dashboard</code>, DashboardHome is displayed inside the parent's Outlet.</p>
+        <p>When the user visits <code>/dashboard/profile</code>, Profile is displayed instead.</p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · COMPLETE EXAMPLE</p>
+    <h2>Building a Dashboard Layout</h2>
+    <div class="card">
+        <p>This example combines a parent layout, navigation links, an Outlet, and nested routes.</p>
+        <div class="code-label">DASHBOARD.JSX</div>
+        <pre><code>import {
+    Outlet,
+    NavLink
+} from 'react-router-dom'
+
+function Dashboard() {
+    return (
+        &lt;div&gt;
+            &lt;h1&gt;My Dashboard&lt;/h1&gt;
+
+            &lt;nav&gt;
+                &lt;NavLink to="/dashboard" end&gt;
+                    Home
+                &lt;/NavLink&gt;
+
+                &lt;NavLink to="/dashboard/profile"&gt;
+                    Profile
+                &lt;/NavLink&gt;
+
+                &lt;NavLink to="/dashboard/settings"&gt;
+                    Settings
+                &lt;/NavLink&gt;
+            &lt;/nav&gt;
+
+            &lt;Outlet /&gt;
+        &lt;/div&gt;
+    )
+}
+
+export default Dashboard</code></pre>
+
+        <div class="code-label">APP.JSX</div>
+        <pre><code>&lt;Routes&gt;
+    &lt;Route
+        path="/dashboard"
+        element={&lt;Dashboard /&gt;}
+    &gt;
+        &lt;Route
+            index
+            element={&lt;h2&gt;Dashboard Home&lt;/h2&gt;}
+        /&gt;
+
+        &lt;Route
+            path="profile"
+            element={&lt;h2&gt;Profile Page&lt;/h2&gt;}
+        /&gt;
+
+        &lt;Route
+            path="settings"
+            element={&lt;h2&gt;Settings Page&lt;/h2&gt;}
+        /&gt;
+    &lt;/Route&gt;
+&lt;/Routes&gt;</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · ROUTE STRUCTURE</p>
+    <h2>Visualizing Nested Routes</h2>
+    <div class="card">
+        <pre><code>Dashboard
+    |
+    ├── Dashboard Home
+    |       /dashboard
+    |
+    ├── Profile
+    |       /dashboard/profile
+    |
+    └── Settings
+            /dashboard/settings</code></pre>
+        <p>The Dashboard layout remains visible while the child page changes inside Outlet.</p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · COMMON MISTAKES</p>
+    <h2>Common Mistakes</h2>
+    <div class="card">
+        <ul>
+            <li>Forgetting to import Outlet from react-router-dom.</li>
+            <li>Forgetting to place Outlet inside the parent component.</li>
+            <li>Defining child routes outside the parent Route by mistake.</li>
+            <li>Using incorrect relative child paths.</li>
+            <li>Expecting a child route to appear when the parent component has no Outlet.</li>
+        </ul>
+    </div>
+    <div class="note">
+        <strong>Important:</strong> Defining a nested Route is not enough. The parent component must render Outlet where the child page should appear.
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">09 · CHECK YOUR UNDERSTANDING</p>
+    <h2>Knowledge Check</h2>
+
+    <div class="card">
+        <h3>Question 1</h3>
+        <p>What are nested routes?</p>
+        <details><summary>Show answer</summary><p>Routes defined inside another route, usually to share a common parent layout.</p></details>
+    </div>
+
+    <div class="card">
+        <h3>Question 2</h3>
+        <p>What is the purpose of Outlet?</p>
+        <details><summary>Show answer</summary><p>It displays the matching child route inside the parent component.</p></details>
+    </div>
+
+    <div class="card">
+        <h3>Question 3</h3>
+        <p>Where should Outlet be placed?</p>
+        <details><summary>Show answer</summary><p>Inside the parent route component, where the child page should appear.</p></details>
+    </div>
+
+    <div class="card">
+        <h3>Question 4</h3>
+        <p>What does an index route do?</p>
+        <details><summary>Show answer</summary><p>It displays the default child page when the parent route is visited.</p></details>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">TOPIC SUMMARY</p>
+    <h2>What I Learned</h2>
+    <div class="card">
+        <ul>
+            <li>Nested routes organize related pages under a parent route.</li>
+            <li>Parent routes can provide shared layouts.</li>
+            <li>Outlet displays the matching child route.</li>
+            <li>Child paths can be defined relative to the parent.</li>
+            <li>Index routes provide a default child page.</li>
+        </ul>
+    </div>
+</section>
+
+<nav class="navigation" aria-label="Topic navigation">
+    <a class="btn" href="topic_05_router_hooks.html">← Previous: Router Hooks</a>
+    <a class="btn" href="index.html">All topics</a>
+    <a class="btn" href="exercise_01_link_vs_anchor.html">Next: Exercise 01 →</a>
+</nav>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING
+</footer>
+
+</div>
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+
+syncThemeButton();
+</script>
+</body>
+</html>

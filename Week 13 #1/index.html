@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#171D2E">
+    <title>React Forms & Controlled Components · Anar</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <script defer src="assets/theme.js"></script>
+</head>
+
+<body>
+    <div class="wrap">
+        <header class="top">
+            <div class="brand">ANAR · WEB PROGRAMMING</div>
+            <nav class="nav"><a class="btn" href="index.html">← Section home</a><a class="btn" href="../index.html">Main
+                    portfolio</a><button class="btn" id="themeToggle" type="button">☀️ Light mode</button></nav>
+        </header>
+        <section class="hero">
+            <div class="eyebrow">WEEK 13 PART 1 · REACT FORMS</div>
+            <h1>React Forms & Controlled Components</h1>
+            <p>Making forms that React controls: concepts, completed exercises, and the Student Profile Editor homework.
+            </p>
+            <div class="student">BATSUREN ANAR · STUDENT ID: 202637018</div>
+        </section>
+
+        <section class="card"><span class="tag">WHAT I LEARNED</span>
+            <h2>Learning Objectives</h2>
+            <p>Week 13 Part 1 focuses on making forms that React controls. The completed pages explain the lecture
+                concepts and link to working React demonstrations.</p>
+            <ul>
+                <li>Build controlled and uncontrolled inputs.</li>
+                <li>Handle several fields with one change handler.</li>
+                <li>Submit forms without a browser page reload.</li>
+                <li>Validate user input and show field-level errors.</li>
+                <li>Use refs for focus and file-input access.</li>
+                <li>Build accessible and multi-step forms.</li>
+            </ul>
+        </section>
+        <section class="card"><span class="tag">CONCEPTS & EXPLANATIONS</span>
+            <h2>Learning Topics</h2>
+            <div class="topic-list">
+                <a class="topic" href="topic_01.html"><strong>01. Controlled vs Uncontrolled Inputs</strong><small>A
+                        controlled input gets its current value from React state. An uncontrolled input keeps its value
+                        in the DOM and can be read with a ref.</small></a><a class="topic"
+                    href="topic_02.html"><strong>02. The value + onChange Pattern</strong><small>The controlled-input
+                        pattern connects an input to state and updates that state whenever the user types.</small></a><a
+                    class="topic" href="topic_03.html"><strong>03. Handling Multiple Fields with One
+                        Handler</strong><small>A single change handler can update many fields when each input has a name
+                        attribute.</small></a><a class="topic" href="topic_04.html"><strong>04. Form
+                        Submission</strong><small>React form submission uses the form onSubmit handler. Prevent the
+                        browser's default page reload before processing the form.</small></a><a class="topic"
+                    href="topic_05.html"><strong>05. Client-side Validation</strong><small>Validate values before
+                        accepting a form and store messages in an errors object keyed by field name.</small></a><a
+                    class="topic" href="topic_06.html"><strong>06. Controlled Select, Textarea, Checkbox &
+                        Radio</strong><small>Select, textarea, checkbox, and radio controls can all be controlled by
+                        React state.</small></a><a class="topic" href="topic_07.html"><strong>07. useRef: Focus & File
+                        Inputs</strong><small>useRef provides a persistent reference to a DOM element without causing a
+                        re-render.</small></a><a class="topic" href="topic_08.html"><strong>08. Accessible Forms &
+                        Common Mistakes</strong><small>Every field needs a clear label, and validation feedback should
+                        be connected to the field.</small></a>
+            </div>
+        </section>
+        <section class="card"><span class="tag">PRACTICE & IMPLEMENTATION</span>
+            <h2>Completed Exercises</h2>
+            <p>These are implemented, interactive React exercises—not blank starters or instructions to build them.</p>
+            <div class="topic-list"><a class="topic" href="exercise_01.html"><strong>Exercise 01 · Controlled Login
+                        Form</strong><small>A working login form with controlled email and password fields, required
+                        checks, and a visible local success result.</small></a><a class="topic"
+                    href="exercise_02.html"><strong>Exercise 02 · Select, Textarea & Preferences</strong><small>A
+                        working preference form using controlled select, textarea, checkbox, and radio
+                        controls.</small></a><a class="topic" href="exercise_03.html"><strong>Exercise 03 · One Handler
+                        for Multiple Fields</strong><small>A profile/contact form where one named-field handler updates
+                        several controlled inputs.</small></a><a class="topic" href="exercise_04.html"><strong>Exercise
+                        04 · Bio Field & Live Character Count</strong><small>A controlled biography field with a
+                        200-character limit and live remaining-character count.</small></a><a class="topic"
+                    href="exercise_05.html"><strong>Exercise 05 · Contact Form Validation</strong><small>A contact form
+                        that validates name, email, and message, then shows a thank-you result and supports
+                        reset.</small></a><a class="topic" href="exercise_06.html"><strong>Exercise 06 · Skill
+                        Picker</strong><small>A six-skill picker that tracks selected skills, displays the count, and
+                        warns when more than three are selected.</small></a><a class="topic"
+                    href="exercise_07.html"><strong>Exercise 07 · Focus & File Input with useRef</strong><small>A
+                        working ref demonstration that focuses a field and reads a selected file name with a
+                        preview.</small></a><a class="topic" href="exercise_08.html"><strong>Exercise 08 · Multi-step
+                        Registration</strong><small>A completed multi-step registration flow with field checks,
+                        next/back controls, and a final review.</small></a><a class="topic"
+                    href="exercise_09.html"><strong>Exercise 09 · Accessible Form</strong><small>A form with associated
+                        labels, inline validation messages, aria-invalid, and aria-describedby.</small></a><a
+                    class="topic" href="exercise_10.html"><strong>Exercise 10 · Common Mistakes — Fixed
+                        Examples</strong><small>Interactive examples showing the correct controlled input, submit
+                        prevention, and button types.</small></a></div>
+        </section>
+        <section class="card"><span class="tag">FINAL IMPLEMENTATION</span>
+            <h2>Homework — Student Profile Editor</h2>
+            <p>The completed profile editor includes all required fields, 10-digit student ID validation, major
+                dropdown, year radio buttons, bio limit and live counter, photo preview, profile preview card, and
+                removable skill tags.</p><a class="btn" href="homework_student_profile_editor.html">Open homework
+                details</a> <a class="btn" href="../Week13-1-React-Forms/#/homework">Open working React homework</a>
+        </section>
+        <section class="card"><span class="tag">KEY REACT CONCEPTS</span>
+            <h2>Skills Practised</h2>
+            <p>useState · controlled components · onChange · onSubmit · event.preventDefault() · validation · useRef ·
+                accessibility · conditional rendering · arrays in state.</p>
+        </section>
+        <nav class="pager"><span></span><a class="btn" href="index.html">Section home</a></nav>
+        <footer class="footer">GACHON UNIVERSITY · WEEK 13 PART 1 · REACT FORMS & CONTROLLED COMPONENTS</footer>
+    </div>
+</body>
+
+</html>

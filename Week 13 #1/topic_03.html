@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#171D2E">
+    <title>Topic 03 — Handling Multiple Fields with One Handler · Anar</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <script defer src="assets/theme.js"></script>
+</head>
+
+<body>
+    <div class="wrap">
+        <header class="top">
+            <div class="brand">ANAR · WEB PROGRAMMING</div>
+            <nav class="nav"><a class="btn" href="index.html">← Section home</a><a class="btn" href="../index.html">Main
+                    portfolio</a><button class="btn" id="themeToggle" type="button">☀️ Light mode</button></nav>
+        </header>
+        <section class="hero">
+            <div class="eyebrow">WEEK 13 PART 1 · TOPIC 03</div>
+            <h1>Topic 03 — Handling Multiple Fields with One Handler</h1>
+            <p>A single change handler can update many fields when each input has a name attribute.</p>
+            <div class="student">BATSUREN ANAR · STUDENT ID: 202637018</div>
+        </section>
+        <section class="card"><span class="tag">CONCEPT</span>
+            <h2>What this topic means</h2>
+            <p>A single change handler can update many fields when each input has a name attribute.</p>
+            <p>Read event.target.name and event.target.value, then update state with a computed property: [name]: value.
+            </p>
+        </section>
+        <section class="card"><span class="tag">IMPLEMENTATION PATTERN</span>
+            <h2>Important details</h2>
+            <p>This reduces repeated handlers while keeping each field independently controlled.</p>
+            <div class="code">const [value, setValue] = useState("");\n\n&lt;input\n value={value}\n onChange={(event)
+                =&gt; setValue(event.target.value)}\n/&gt;</div>
+        </section>
+        <section class="card"><span class="tag">LIVE IMPLEMENTATION</span>
+            <h2>Working React demonstration</h2>
+            <p>Open the matching live React app to interact with a completed example and inspect its current state and
+                result.</p><a class="btn" href="../Week13-1-React-Forms/#/demo/multi-fields">Open live React demo</a>
+        </section>
+        <nav class="pager"><a class="btn" href="topic_02.html">← Previous</a><a class="btn" href="topic_04.html">Next
+                →</a></nav>
+        <footer class="footer">GACHON UNIVERSITY · WEEK 13 PART 1 · REACT FORMS & CONTROLLED COMPONENTS</footer>
+    </div>
+</body>
+
+</html>

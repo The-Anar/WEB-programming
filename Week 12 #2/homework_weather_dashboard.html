@@ -1,0 +1,835 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#171D2E">
+  <title>Homework — Weather Dashboard · Anar</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #171D2E;
+      --text: #EDF0FF;
+      --muted: #C3C9E8;
+      --card: #222D43;
+      --accent: #B7A2FF;
+      --border: #8791C2;
+      --line: #34415D;
+      --shadow: rgba(0, 0, 0, .4);
+      --hero1: #251D40;
+      --hero2: #49366F
+    }
+
+    body.light {
+      color-scheme: light;
+      --bg: #F0EBFF;
+      --text: #292344;
+      --muted: #655B80;
+      --card: #fff;
+      --accent: #7957D5;
+      --border: #B0A3D9;
+      --line: #DED5F1;
+      --shadow: rgba(41, 35, 68, .13);
+      --hero1: #E6DCFF;
+      --hero2: #CDBCF5
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.65 Arial, sans-serif;
+      transition: .2s
+    }
+
+    main {
+      max-width: 1180px;
+      width: calc(100% - 36px);
+      margin: auto;
+      padding-bottom: 35px
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 24px 2px 18px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap
+    }
+
+    .brand {
+      font-weight: 900;
+      letter-spacing: 1px
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .btn,
+    button,
+    .nav-link {
+      display: inline-block;
+      padding: 9px 15px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+      color: var(--text);
+      font: 700 14px Arial;
+      text-decoration: none;
+      cursor: pointer
+    }
+
+    .btn:hover,
+    button:hover,
+    .nav-link:hover {
+      border-color: var(--accent)
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed
+    }
+
+    .hero {
+      margin: 28px 0;
+      padding: 28px 32px;
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      background: linear-gradient(120deg, var(--hero1), var(--hero2));
+      box-shadow: 7px 7px 0 var(--shadow)
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 2px;
+      font-weight: 900;
+      color: var(--muted);
+      text-transform: uppercase
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.15;
+      margin: 10px 0
+    }
+
+    h2 {
+      line-height: 1.25;
+      margin: 0 0 14px
+    }
+
+    h3 {
+      margin: 0 0 10px
+    }
+
+    .student {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--muted)
+    }
+
+    .section {
+      margin: 28px 0
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px
+    }
+
+    .card {
+      padding: 20px;
+      border: 2px solid var(--border);
+      border-radius: 19px;
+      background: var(--card);
+      box-shadow: 4px 5px 0 var(--shadow);
+      min-width: 0
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 14px
+    }
+
+    .card .btn {
+      margin-top: 5px
+    }
+
+    .homework {
+      border-color: var(--accent);
+      background: linear-gradient(120deg, var(--hero1), var(--card))
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      margin-top: 38px;
+      padding: 20px;
+      font-size: 13px
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px
+    }
+
+    code {
+      color: var(--accent);
+      background: rgba(127, 110, 190, .15);
+      padding: 2px 6px;
+      border-radius: 5px
+    }
+
+    pre {
+      background: #101725;
+      color: #E8EAF6;
+      padding: 18px;
+      border-radius: 12px;
+      overflow-x: auto;
+      line-height: 1.6;
+      font-size: 14px
+    }
+
+    pre code {
+      background: none;
+      color: inherit;
+      padding: 0
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      background: rgba(127, 110, 190, .12);
+      border-radius: 0 10px 10px 0;
+      margin: 16px 0
+    }
+
+    .muted {
+      color: var(--muted)
+    }
+
+    .demo {
+      border: 1px dashed var(--border);
+      padding: 16px;
+      border-radius: 14px;
+      margin-top: 14px
+    }
+
+    input,
+    select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      max-width: 100%
+    }
+
+    label {
+      font-weight: 700;
+      font-size: 14px
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 9px 0
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: end;
+      flex-wrap: wrap
+    }
+
+    .row .field {
+      flex: 1;
+      min-width: 130px
+    }
+
+    .status {
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(127, 110, 190, .13);
+      margin: 12px 0
+    }
+
+    .error {
+      color: #ff9b9b
+    }
+
+    .success {
+      color: #9ee6b0
+    }
+
+    @media(max-width:800px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+    }
+
+    @media(max-width:520px) {
+      .grid {
+        grid-template-columns: 1fr
+      }
+
+      .hero {
+        padding: 22px
+      }
+
+      .top {
+        align-items: flex-start;
+        flex-direction: column
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <nav class="top">
+      <div class="brand">ANAR · WEB PROGRAMMING</div>
+      <div class="actions">
+        <a class="btn" href="index.html">← Week 12 #2</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <p class="eyebrow">GACHON UNIVERSITY · WEEK 12 PART 2</p>
+      <h1>Homework — Weather Dashboard</h1>
+      <p>Build a live weather application using React useEffect, the Open-Meteo API, city geocoding, loading and error
+        states, and request cleanup.</p>
+      <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+    </header>
+
+    <section class="section">
+      <h2>1. Assignment Objectives</h2>
+      <div class="card">
+        <p>Create a Weather Dashboard using the Open-Meteo API. The API does not require an API key.</p>
+        <ul>
+          <li>Search for a city and find its coordinates using the Open-Meteo geocoding API.</li>
+          <li>Allow users to enter latitude and longitude directly.</li>
+          <li>Display current temperature, wind speed, and a weather description.</li>
+          <li>Use <code>useEffect</code> to fetch weather whenever the coordinates change.</li>
+          <li>Show loading and error messages for network problems or invalid requests.</li>
+          <li>Use <code>AbortController</code> to cancel an old request when the coordinates change.</li>
+          <li><strong>Bonus:</strong> allow the user to detect their location with <code>navigator.geolocation</code>.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>2. Component Architecture</h2>
+      <div class="card">
+        <pre><code>App
+ └── WeatherDashboard
+      ├── CitySearch
+      ├── CoordinateForm
+      ├── CurrentWeather
+      └── LocationControls</code></pre>
+        <p class="muted">The WeatherDashboard component manages the location, weather data, loading state, and error
+          state. Child UI sections are organized inside the dashboard.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>3. Weather Dashboard Application</h2>
+      <p class="muted">Search for a city, enter coordinates, or use your device location. Weather data is retrieved from
+        Open-Meteo.</p>
+      <div id="weather-app" class="card">
+        <p class="muted">Loading Weather Dashboard...</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>4. Important React Concepts</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Effect Dependency</h3>
+          <pre><code>useEffect(() => {
+  loadWeather();
+}, [latitude, longitude]);</code></pre>
+          <p class="muted">The effect runs again when either coordinate changes.</p>
+        </div>
+
+        <div class="card">
+          <h3>AbortController</h3>
+          <pre><code>const controller =
+  new AbortController();
+
+fetch(url, {
+  signal: controller.signal
+});
+
+return () => controller.abort();</code></pre>
+          <p class="muted">Cleanup cancels the previous request.</p>
+        </div>
+
+        <div class="card">
+          <h3>Loading & Error</h3>
+          <pre><code>setLoading(true);
+setError(null);
+
+try {
+  // request data
+} catch (error) {
+  setError(error.message);
+}</code></pre>
+          <p class="muted">The interface clearly communicates request status.</p>
+        </div>
+
+        <div class="card">
+          <h3>City Geocoding</h3>
+          <pre><code>const url =
+  "https://geocoding-api.open-meteo.com/v1/search?name="
+  + encodeURIComponent(city);</code></pre>
+          <p class="muted">The geocoding API converts a city name into latitude and longitude.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>5. API Information</h2>
+      <div class="card">
+        <p><strong>Weather API:</strong> <a href="https://open-meteo.com/en/docs" target="_blank"
+            rel="noreferrer">Open-Meteo Forecast API ↗</a></p>
+        <p><strong>Geocoding API:</strong> <a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank"
+            rel="noreferrer">Open-Meteo Geocoding API ↗</a></p>
+        <p class="muted">No API key is required for the endpoints used in this assignment. A working internet connection
+          is required.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>6. Conclusion</h2>
+      <div class="card">
+        <p>This Weather Dashboard demonstrates how React effects can synchronize an application with an external weather
+          service.</p>
+        <ul>
+          <li><code>useEffect</code> starts a weather request when coordinates change.</li>
+          <li>City geocoding converts a location name into coordinates.</li>
+          <li>Loading and error states make network activity visible.</li>
+          <li>AbortController cleans up outdated requests.</li>
+          <li>The browser Geolocation API can provide the user's current coordinates with permission.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="footer">BATSUREN ANAR · STUDENT ID: 202637018<br>GACHON UNIVERSITY · WEB PROGRAMMING</footer>
+  </main>
+
+  <script>
+    const themeButton = document.getElementById('theme');
+
+    function syncThemeButton() {
+      themeButton.textContent = document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+    }
+
+    themeButton.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      syncThemeButton();
+    });
+
+    syncThemeButton();
+  </script>
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    function weatherDescription(code) {
+      const descriptions = {
+        0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+        45: "Fog", 48: "Depositing rime fog",
+        51: "Light drizzle", 53: "Moderate drizzle", 55: "Dense drizzle",
+        56: "Light freezing drizzle", 57: "Dense freezing drizzle",
+        61: "Slight rain", 63: "Moderate rain", 65: "Heavy rain",
+        66: "Light freezing rain", 67: "Heavy freezing rain",
+        71: "Slight snow", 73: "Moderate snow", 75: "Heavy snow", 77: "Snow grains",
+        80: "Slight rain showers", 81: "Moderate rain showers", 82: "Violent rain showers",
+        85: "Slight snow showers", 86: "Heavy snow showers",
+        95: "Thunderstorm", 96: "Thunderstorm with slight hail", 99: "Thunderstorm with heavy hail"
+      };
+
+      return descriptions[code] || "Unknown weather condition";
+    }
+
+    function WeatherDashboard() {
+      const [cityInput, setCityInput] = useState("Seoul");
+      const [locationName, setLocationName] = useState("Seoul, South Korea");
+      const [latitude, setLatitude] = useState(37.5665);
+      const [longitude, setLongitude] = useState(126.9780);
+      const [weather, setWeather] = useState(null);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState("");
+      const [searchingCity, setSearchingCity] = useState(false);
+      const [notice, setNotice] = useState("");
+
+      // Keep track of the active city-search request.
+      const citySearchController = useRef(null);
+
+      // Cancel an active city search if the component unmounts.
+      useEffect(() => {
+        return () => {
+          citySearchController.current?.abort();
+        };
+      }, []);
+
+      // Fetch weather whenever the selected coordinates change.
+      useEffect(() => {
+        const controller = new AbortController();
+
+        async function loadWeather() {
+          setLoading(true);
+          setError("");
+
+          try {
+            const url = "https://api.open-meteo.com/v1/forecast"
+              + "?latitude=" + encodeURIComponent(latitude)
+              + "&longitude=" + encodeURIComponent(longitude)
+              + "&current=temperature_2m,wind_speed_10m,weather_code"
+              + "&temperature_unit=celsius&wind_speed_unit=kmh";
+
+            const response = await fetch(url, {
+              signal: controller.signal
+            });
+
+            if (!response.ok) {
+              throw new Error("Could not load weather. Please check the coordinates and try again.");
+            }
+
+            const data = await response.json();
+
+            if (!data.current) {
+              throw new Error("Weather information was not returned for this location.");
+            }
+
+            setWeather(data.current);
+
+          } catch (err) {
+            if (err.name !== "AbortError") {
+              setError(err.message || "A network error occurred. Please try again.");
+            }
+          } finally {
+            if (!controller.signal.aborted) {
+              setLoading(false);
+            }
+          }
+        }
+
+        loadWeather();
+
+        return () => controller.abort();
+      }, [latitude, longitude]);
+
+      // Search for a city and cancel any previous search.
+      async function searchCity(event) {
+        event.preventDefault();
+
+        const city = cityInput.trim();
+
+        if (!city) {
+          setError("Please enter a city name.");
+          return;
+        }
+
+        // Cancel the previous city search.
+        citySearchController.current?.abort();
+
+        const controller = new AbortController();
+        citySearchController.current = controller;
+
+        setSearchingCity(true);
+        setError("");
+        setNotice("");
+
+        try {
+          const url = "https://geocoding-api.open-meteo.com/v1/search?name="
+            + encodeURIComponent(city)
+            + "&count=1&language=en&format=json";
+
+          const response = await fetch(url, {
+            signal: controller.signal
+          });
+
+          if (!response.ok) {
+            throw new Error("City search failed. Please try again.");
+          }
+
+          const data = await response.json();
+
+          if (!data.results || data.results.length === 0) {
+            throw new Error("City not found. Check the spelling and try another name.");
+          }
+
+          const place = data.results[0];
+
+          const nextLatitude = Number(place.latitude);
+          const nextLongitude = Number(place.longitude);
+
+          const coordinatesChanged =
+            nextLatitude !== latitude ||
+            nextLongitude !== longitude;
+
+          setLocationName(
+            [place.name, place.admin1, place.country]
+              .filter(Boolean)
+              .join(", ")
+          );
+
+          setLatitude(nextLatitude);
+          setLongitude(nextLongitude);
+
+          setNotice(
+            coordinatesChanged
+              ? "Location found. Loading current weather..."
+              : "Location selected. Showing current weather."
+          );
+
+        } catch (err) {
+          if (err.name !== "AbortError") {
+            setError(err.message || "Could not search for this city.");
+          }
+        } finally {
+          // Only the latest request may update the search state.
+          if (citySearchController.current === controller) {
+            citySearchController.current = null;
+            setSearchingCity(false);
+          }
+        }
+      }
+
+      function useCoordinates(event) {
+        event.preventDefault();
+
+        const form = new FormData(event.currentTarget);
+        const lat = Number(form.get("latitude"));
+        const lon = Number(form.get("longitude"));
+
+        if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+          setError("Latitude must be a number between -90 and 90.");
+          return;
+        }
+
+        if (!Number.isFinite(lon) || lon < -180 || lon > 180) {
+          setError("Longitude must be a number between -180 and 180.");
+          return;
+        }
+
+        setError("");
+
+        const coordinatesChanged =
+          lat !== latitude || lon !== longitude;
+
+        setNotice(
+          coordinatesChanged
+            ? "Coordinates updated. Loading current weather..."
+            : "Coordinates unchanged. Showing current weather."
+        );
+
+        setLocationName("Custom coordinates");
+        setLatitude(lat);
+        setLongitude(lon);
+      }
+
+      function detectLocation() {
+        setNotice("");
+        setError("");
+
+        if (!navigator.geolocation) {
+          setError("Geolocation is not supported by this browser.");
+          return;
+        }
+
+        setNotice("Waiting for location permission...");
+
+        navigator.geolocation.getCurrentPosition(
+          position => {
+            const nextLatitude = position.coords.latitude;
+            const nextLongitude = position.coords.longitude;
+
+            const coordinatesChanged =
+              nextLatitude !== latitude ||
+              nextLongitude !== longitude;
+
+            setLatitude(nextLatitude);
+            setLongitude(nextLongitude);
+            setLocationName("Your current location");
+
+            setNotice(
+              coordinatesChanged
+                ? "Location detected. Loading current weather..."
+                : "Location detected. Showing current weather."
+            );
+          },
+          geoError => {
+            const messages = {
+              1: "Location permission was denied. You can still search for a city or enter coordinates.",
+              2: "Your current location could not be determined.",
+              3: "The location request timed out. Please try again."
+            };
+
+            setError(messages[geoError.code] || "Could not detect your location.");
+            setNotice("");
+          },
+          {
+            enableHighAccuracy: false,
+            timeout: 10000,
+            maximumAge: 300000
+          }
+        );
+      }
+
+      return <div>
+        <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(250px,1fr))" }}>
+          <section className="card">
+            <h3>Search by City</h3>
+            <form onSubmit={searchCity}>
+              <div className="field">
+                <label htmlFor="city">City name</label>
+                <input
+                  id="city"
+                  value={cityInput}
+                  onChange={e => setCityInput(e.target.value)}
+                  placeholder="e.g. Seoul"
+                />
+              </div>
+              <button type="submit" disabled={searchingCity}>
+                {searchingCity ? "Searching..." : "Search City"}
+              </button>
+              {searchingCity && (
+                <p className="status" role="status" aria-live="polite">
+                  Searching for city...
+                </p>
+              )}
+            </form>
+          </section>
+
+          <section className="card">
+            <h3>Enter Coordinates</h3>
+            <form onSubmit={useCoordinates}>
+              <div className="field">
+                <label htmlFor="latitude">Latitude (-90 to 90)</label>
+                <input
+                  id="latitude"
+                  name="latitude"
+                  type="number"
+                  step="any"
+                  defaultValue="37.5665"
+                  required
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="longitude">Longitude (-180 to 180)</label>
+                <input
+                  id="longitude"
+                  name="longitude"
+                  type="number"
+                  step="any"
+                  defaultValue="126.9780"
+                  required
+                />
+              </div>
+
+              <button type="submit">Get Weather</button>
+            </form>
+          </section>
+        </div>
+
+        <section className="card" style={{ marginTop: "16px" }}>
+          <h3>Bonus — Detect My Location</h3>
+          <p className="muted">
+            Allow your browser to access your location to check the weather where you are.
+            Location access requires your permission and may require HTTPS or localhost.
+          </p>
+          <button type="button" onClick={detectLocation}>
+            Use My Current Location
+          </button>
+        </section>
+
+        <section className="card" style={{ marginTop: "16px" }}>
+          <p className="eyebrow">CURRENT WEATHER</p>
+          <h2>{locationName}</h2>
+
+          <p className="muted">
+            Latitude: {Number(latitude).toFixed(4)} · Longitude: {Number(longitude).toFixed(4)}
+          </p>
+
+          {notice && <p className="status">{notice}</p>}
+
+          {loading && (
+            <p className="status" role="status" aria-live="polite">
+              Loading current weather...
+            </p>
+          )}
+
+          {error && (
+            <p className="status error" role="alert">
+              {error}
+            </p>
+          )}
+
+          {weather && !loading && !error && (
+            <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))" }}>
+              <div className="card">
+                <p className="eyebrow">TEMPERATURE</p>
+                <h2>{weather.temperature_2m} °C</h2>
+              </div>
+
+              <div className="card">
+                <p className="eyebrow">WIND SPEED</p>
+                <h2>{weather.wind_speed_10m} km/h</h2>
+              </div>
+
+              <div className="card">
+                <p className="eyebrow">CONDITION</p>
+                <h2>{weatherDescription(weather.weather_code)}</h2>
+                <p className="muted">Weather code: {weather.weather_code}</p>
+              </div>
+            </div>
+          )}
+
+          {weather && (
+            <p className="muted" style={{ fontSize: "12px" }}>
+              Weather values are provided by Open-Meteo. Current data timestamp: {weather.time || "latest available"}.
+            </p>
+          )}
+        </section>
+      </div>;
+    }
+
+    ReactDOM.createRoot(
+      document.getElementById("weather-app")
+    ).render(<WeatherDashboard />);
+  </script>
+</body>
+
+</html>

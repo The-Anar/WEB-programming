@@ -1,0 +1,683 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#171D2E">
+    <title>Exercise 02 — Dependency Patterns · Anar</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #171D2E;
+            --text: #EDF0FF;
+            --muted: #C3C9E8;
+            --card: #222D43;
+            --accent: #B7A2FF;
+            --border: #8791C2;
+            --line: #34415D;
+            --shadow: rgba(0, 0, 0, .4);
+            --hero1: #251D40;
+            --hero2: #49366F;
+        }
+
+        body.light {
+            color-scheme: light;
+            --bg: #F0EBFF;
+            --text: #292344;
+            --muted: #655B80;
+            --card: #fff;
+            --accent: #7957D5;
+            --border: #B0A3D9;
+            --line: #DED5F1;
+            --shadow: rgba(41, 35, 68, .13);
+            --hero1: #E6DCFF;
+            --hero2: #CDBCF5;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: 16px/1.65 Arial, sans-serif;
+            transition: .2s;
+        }
+
+        main {
+            max-width: 1180px;
+            width: calc(100% - 36px);
+            margin: auto;
+            padding-bottom: 35px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            padding: 24px 2px 18px;
+            border-bottom: 1px solid var(--line);
+            flex-wrap: wrap;
+        }
+
+        .brand { font-weight: 900; letter-spacing: 1px; }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn, button {
+            display: inline-block;
+            padding: 9px 15px;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            background: var(--card);
+            color: var(--text);
+            font: 700 14px Arial;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn:hover, button:hover { border-color: var(--accent); }
+
+        button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .hero {
+            margin: 28px 0;
+            padding: 28px 32px;
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            background: linear-gradient(120deg, var(--hero1), var(--hero2));
+            box-shadow: 7px 7px 0 var(--shadow);
+        }
+
+        .eyebrow {
+            font-size: 12px;
+            letter-spacing: 2px;
+            font-weight: 900;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: clamp(32px, 5vw, 48px);
+            line-height: 1.15;
+            margin: 10px 0;
+        }
+
+        h2 { line-height: 1.25; margin: 0 0 14px; }
+        h3 { margin: 0 0 10px; }
+
+        .student {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--muted);
+        }
+
+        .section { margin: 28px 0; }
+
+        .card {
+            padding: 20px;
+            border: 2px solid var(--border);
+            border-radius: 19px;
+            background: var(--card);
+            box-shadow: 4px 5px 0 var(--shadow);
+            min-width: 0;
+        }
+
+        .card p { color: var(--muted); font-size: 14px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .mini-card {
+            padding: 17px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: rgba(127, 110, 190, .08);
+        }
+
+        .mini-card p { color: var(--muted); font-size: 14px; }
+
+        .callout {
+            border-left: 4px solid var(--accent);
+            padding: 12px 16px;
+            background: rgba(127, 110, 190, .12);
+            border-radius: 0 10px 10px 0;
+            margin: 16px 0;
+        }
+
+        .muted { color: var(--muted); }
+
+        code {
+            color: var(--accent);
+            background: rgba(127, 110, 190, .15);
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+
+        pre {
+            background: #101725;
+            color: #E8EAF6;
+            padding: 18px;
+            border-radius: 12px;
+            overflow-x: auto;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+
+        .demo {
+            border: 1px dashed var(--border);
+            padding: 18px;
+            border-radius: 14px;
+            margin-top: 14px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 14px 0;
+        }
+
+        .status {
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(127, 110, 190, .13);
+            margin: 12px 0;
+        }
+
+        .log {
+            background: #101725;
+            color: #E8EAF6;
+            padding: 14px;
+            border-radius: 12px;
+            min-height: 100px;
+            max-height: 300px;
+            overflow-y: auto;
+            font: 13px/1.7 Consolas, monospace;
+        }
+
+        .log-entry {
+            border-bottom: 1px solid #34415D;
+            padding: 5px 0;
+        }
+
+        .task {
+            padding: 14px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .task:last-child { border-bottom: none; }
+
+        .answer {
+            display: none;
+            padding: 10px 13px;
+            margin-top: 8px;
+            border-radius: 9px;
+            background: rgba(127, 110, 190, .12);
+            color: var(--muted);
+        }
+
+        .answer.show { display: block; }
+
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            border-top: 1px solid var(--line);
+            margin-top: 38px;
+            padding: 20px;
+            font-size: 13px;
+        }
+
+        button:focus-visible, a:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        @media(max-width:800px) {
+            .grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media(max-width:520px) {
+            .grid { grid-template-columns: 1fr; }
+            .hero { padding: 22px; }
+            .top {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <nav class="top">
+            <div class="brand">ANAR · WEB PROGRAMMING</div>
+            <div class="actions">
+                <a class="btn" href="index.html">← Week 12 #2</a>
+                <a class="btn" href="../index.html">Main portfolio</a>
+                <button id="theme" type="button">☀️ Light mode</button>
+            </div>
+        </nav>
+
+        <header class="hero">
+            <p class="eyebrow">GACHON UNIVERSITY · WEEK 12 PART 2</p>
+            <h1>Exercise 02 — Dependency Patterns</h1>
+            <p>Compare how different dependency arrays control when a React effect runs.</p>
+            <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+        </header>
+
+        <section class="section">
+            <h2>1. Exercise Objective</h2>
+            <div class="card">
+                <p>
+                    The dependency array tells React when an effect needs to run
+                    again. Different dependency patterns produce different behavior.
+                </p>
+                <ul>
+                    <li>Understand an effect without a dependency array.</li>
+                    <li>Understand an effect with an empty dependency array.</li>
+                    <li>Understand an effect with a specific state dependency.</li>
+                    <li>Compare the results by triggering different component renders.</li>
+                    <li>Learn when each pattern is appropriate.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>2. The Three Dependency Patterns</h2>
+            <div class="grid">
+                <div class="mini-card">
+                    <h3>1. No dependency array</h3>
+                    <pre><code>useEffect(() => {
+  console.log("Effect");
+});</code></pre>
+                    <p>
+                        Runs after every committed render. Use it only when
+                        that behavior is actually needed.
+                    </p>
+                </div>
+
+                <div class="mini-card">
+                    <h3>2. Empty array</h3>
+                    <pre><code>useEffect(() => {
+  console.log("Effect");
+}, []);</code></pre>
+                    <p>
+                        Runs after the initial mount. Cleanup runs when the
+                        component unmounts.
+                    </p>
+                </div>
+
+                <div class="mini-card">
+                    <h3>3. Value dependency</h3>
+                    <pre><code>useEffect(() => {
+  console.log(value);
+}, [value]);</code></pre>
+                    <p>
+                        Runs after the initial mount and again when
+                        <code>value</code> changes.
+                    </p>
+                </div>
+            </div>
+
+            <div class="callout">
+                <strong>Remember:</strong> React compares dependency values
+                using <code>Object.is</code>. When a dependency changes,
+                React runs the previous cleanup (if provided) before running
+                the new setup.
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>3. Interactive React Demonstration</h2>
+            <div class="card">
+                <p>
+                    Try the controls below. The tracked value changes one
+                    dependency, while the unrelated counter triggers a render
+                    without changing that dependency.
+                </p>
+
+                <div id="demo" class="demo">
+                    Loading React demonstration...
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>4. How to Read the Results</h2>
+            <div class="card">
+                <ul>
+                    <li>
+                        <strong>No dependency array:</strong>
+                        Its effect runs after every committed render, including
+                        renders caused by the unrelated counter.
+                    </li>
+                    <li>
+                        <strong>Empty array:</strong>
+                        Its effect runs after the initial mount, not after
+                        ordinary state updates.
+                    </li>
+                    <li>
+                        <strong>[value]:</strong>
+                        Its effect runs after the initial mount and when
+                        the tracked value changes. It does not run just because
+                        the unrelated counter changes.
+                    </li>
+                </ul>
+
+                <p>
+                    Open the browser developer console (F12) to see the
+                    additional effect messages.
+                </p>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>5. Practical Tasks</h2>
+            <div class="card">
+                <div class="task">
+                    <h3>Task 1 — Test the initial render</h3>
+                    <p>Reload the page. Observe which three effects run when the demo first appears.</p>
+                </div>
+
+                <div class="task">
+                    <h3>Task 2 — Change the tracked value</h3>
+                    <p>Click Increase Tracked Value twice. Identify which effects run after each update.</p>
+                </div>
+
+                <div class="task">
+                    <h3>Task 3 — Trigger an unrelated render</h3>
+                    <p>Click Increase Other Counter. Which effect runs even though the tracked value stays the same?</p>
+                </div>
+
+                <div class="task">
+                    <h3>Task 4 — Explain the difference</h3>
+                    <p>Explain why the effect with <code>[value]</code> does not run when only the unrelated counter changes.</p>
+                </div>
+
+                <div class="task">
+                    <h3>Task 5 — Apply the correct pattern</h3>
+                    <p>
+                        Imagine an effect that updates the browser title whenever
+                        a message count changes. Which dependency pattern would
+                        be appropriate?
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>6. Example: Updating a Document Title</h2>
+            <div class="card">
+                <p>
+                    This example uses a specific dependency. The browser title
+                    updates only when the message count changes.
+                </p>
+
+                <pre><code>const [messages, setMessages] = useState(0);
+
+useEffect(() => {
+  document.title = `Messages: ${messages}`;
+}, [messages]);</code></pre>
+
+                <p>
+                    If another state value changes but <code>messages</code>
+                    stays the same, this effect does not need to run again.
+                </p>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>7. Check Your Understanding</h2>
+            <div class="card">
+                <div class="task">
+                    <h3>Question 1</h3>
+                    <p>Which pattern runs its effect after every committed render?</p>
+                    <button type="button" onclick="toggleAnswer('answer1')">Show answer</button>
+                    <div class="answer" id="answer1">
+                        An effect without a dependency array.
+                    </div>
+                </div>
+
+                <div class="task">
+                    <h3>Question 2</h3>
+                    <p>What does <code>[]</code> mean?</p>
+                    <button type="button" onclick="toggleAnswer('answer2')">Show answer</button>
+                    <div class="answer" id="answer2">
+                        The effect has no reactive dependencies. It runs after
+                        the initial mount, with cleanup on unmount if one is returned.
+                    </div>
+                </div>
+
+                <div class="task">
+                    <h3>Question 3</h3>
+                    <p>When does an effect with <code>[value]</code> run again?</p>
+                    <button type="button" onclick="toggleAnswer('answer3')">Show answer</button>
+                    <div class="answer" id="answer3">
+                        After a committed render where the value differs from
+                        its previous value.
+                    </div>
+                </div>
+
+                <div class="task">
+                    <h3>Question 4</h3>
+                    <p>Does changing an unrelated state value trigger an effect with <code>[value]</code>?</p>
+                    <button type="button" onclick="toggleAnswer('answer4')">Show answer</button>
+                    <div class="answer" id="answer4">
+                        No. The effect runs again only when one of its listed
+                        dependencies changes.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>8. Exercise Summary</h2>
+            <div class="card">
+                <ul>
+                    <li>No dependency array: runs after every committed render.</li>
+                    <li>Empty array: runs after the initial mount.</li>
+                    <li>Specific dependencies: runs after mount and when a listed dependency changes.</li>
+                    <li>React compares dependencies using <code>Object.is</code>.</li>
+                    <li>Choose dependencies based on the reactive values used by the effect.</li>
+                </ul>
+
+                <div class="callout">
+                    <strong>Key takeaway:</strong>
+                    The dependency array helps React decide when an effect
+                    needs to synchronize with an external system again.
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Continue Learning</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>Section Home</h3>
+                    <p>Return to the React Effects section homepage.</p>
+                    <a class="btn" href="index.html">Section Home</a>
+                </div>
+
+                <div class="card">
+                    <h3>Exercise 03</h3>
+                    <p>Practice fetching data and handling loading and error states.</p>
+                    <a class="btn" href="exercise_03_profile_fetch_states.html">Next Exercise →</a>
+                </div>
+
+                <div class="card">
+                    <h3>Main Portfolio</h3>
+                    <p>Return to the main coursework portfolio.</p>
+                    <a class="btn" href="../index.html">Main Portfolio</a>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            BATSUREN ANAR · STUDENT ID: 202637018<br>
+            GACHON UNIVERSITY · WEB PROGRAMMING
+        </footer>
+    </main>
+
+    <script>
+        const themeButton = document.getElementById('theme');
+
+        function syncThemeButton() {
+            themeButton.textContent = document.body.classList.contains('light')
+                ? '🌙 Dark mode'
+                : '☀️ Light mode';
+        }
+
+        themeButton.addEventListener('click', () => {
+            document.body.classList.toggle('light');
+            syncThemeButton();
+        });
+
+        syncThemeButton();
+
+        function toggleAnswer(id) {
+            document.getElementById(id).classList.toggle('show');
+        }
+    </script>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function App() {
+            const [value, setValue] = useState(0);
+            const [other, setOther] = useState(0);
+            const [renderCount, setRenderCount] = useState(0);
+            const [events, setEvents] = useState([]);
+
+            // Count committed renders for the demonstration.
+            useEffect(() => {
+                setRenderCount(previous => previous + 1);
+            });
+
+            // Pattern 1: no dependency array.
+            useEffect(() => {
+                addLog("No array: effect ran after a render.");
+            });
+
+            // Pattern 2: empty dependency array.
+            useEffect(() => {
+                addLog("Empty array []: effect ran after initial mount.");
+            }, []);
+
+            // Pattern 3: one specific dependency.
+            useEffect(() => {
+                addLog(" [value] effect ran. Current value: " + value);
+            }, [value]);
+
+            function addLog(message) {
+                const time = new Date().toLocaleTimeString();
+
+                setEvents(previous => [
+                    ...previous,
+                    {
+                        id: previous.length + 1,
+                        time,
+                        message
+                    }
+                ]);
+            }
+
+            function clearLog() {
+                setEvents([]);
+            }
+
+            return (
+                <>
+                    <div className="grid">
+                        <div className="mini-card">
+                            <h3>Tracked Value</h3>
+                            <p style={{ fontSize: "25px", fontWeight: "bold" }}>{value}</p>
+                        </div>
+
+                        <div className="mini-card">
+                            <h3>Other Counter</h3>
+                            <p style={{ fontSize: "25px", fontWeight: "bold" }}>{other}</p>
+                        </div>
+
+                        <div className="mini-card">
+                            <h3>Committed Renders</h3>
+                            <p style={{ fontSize: "25px", fontWeight: "bold" }}>{renderCount}</p>
+                        </div>
+                    </div>
+
+                    <div className="controls">
+                        <button onClick={() => setValue(v => v + 1)}>
+                            Increase Tracked Value
+                        </button>
+
+                        <button onClick={() => setOther(v => v + 1)}>
+                            Increase Other Counter
+                        </button>
+
+                        <button onClick={() => {
+                            setValue(0);
+                            setOther(0);
+                            clearLog();
+                        }}>
+                            Reset Demo
+                        </button>
+                    </div>
+
+                    <div className="status">
+                        <strong>Current tracked value:</strong> {value}
+                        <br />
+                        <strong>Current other counter:</strong> {other}
+                    </div>
+
+                    <h3>Effect Execution Log</h3>
+
+                    <div className="log" aria-live="polite">
+                        {events.length === 0 ? (
+                            <p>No events recorded yet.</p>
+                        ) : (
+                            events.map(event => (
+                                <div className="log-entry" key={event.id}>
+                                    [{event.time}] {event.message}
+                                </div>
+                            ))
+                        )}
+                    </div>
+
+                    <p className="muted">
+                        Tip: Increase the other counter. The component renders again,
+                        but the effect with [value] does not run because value did not change.
+                    </p>
+                </>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById("demo")).render(<App />);
+    </script>
+</body>
+
+</html>

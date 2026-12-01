@@ -1,0 +1,546 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171D2E">
+  <title>Exercise 08 — Preventing Infinite Loops · Anar</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #171D2E;
+      --text: #EDF0FF;
+      --muted: #C3C9E8;
+      --card: #222D43;
+      --accent: #B7A2FF;
+      --border: #8791C2;
+      --line: #34415D;
+      --shadow: rgba(0, 0, 0, .4);
+      --hero1: #251D40;
+      --hero2: #49366F;
+    }
+
+    body.light {
+      color-scheme: light;
+      --bg: #F0EBFF;
+      --text: #292344;
+      --muted: #655B80;
+      --card: #fff;
+      --accent: #7957D5;
+      --border: #B0A3D9;
+      --line: #DED5F1;
+      --shadow: rgba(41, 35, 68, .13);
+      --hero1: #E6DCFF;
+      --hero2: #CDBCF5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      background: var(--bg);
+      color: var(--text);
+      transition: background .2s, color .2s;
+    }
+
+    main {
+      max-width: 1180px;
+      width: calc(100% - 36px);
+      margin: auto;
+      padding-bottom: 35px;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    button,
+    .nav-link {
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover,
+    .nav-link:hover {
+      border-color: var(--accent);
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .hero {
+      margin: 28px 0;
+      padding: 28px 32px;
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      background: linear-gradient(120deg, var(--hero1), var(--hero2));
+      box-shadow: 0 12px 30px var(--shadow);
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.15;
+      margin: 10px 0;
+    }
+
+    h2 {
+      font-size: 25px;
+      margin: 0 0 14px;
+    }
+
+    h3 {
+      font-size: 19px;
+      margin: 0 0 10px;
+    }
+
+    .student {
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    .section {
+      margin: 32px 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 19px;
+      padding: 22px;
+      box-shadow: 0 8px 22px var(--shadow);
+      margin: 16px 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    code {
+      color: var(--accent);
+      background: rgba(127, 110, 190, .15);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    pre {
+      background: #101725;
+      color: #E8EAF6;
+      padding: 18px;
+      border-radius: 12px;
+      overflow-x: auto;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    pre code {
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      background: rgba(127, 110, 190, .12);
+      border-radius: 0 10px 10px 0;
+      margin: 16px 0;
+    }
+
+    .demo-button {
+      background: var(--accent);
+      color: #211936;
+      border: 0;
+      font-weight: bold;
+      padding: 10px 18px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .demo-output {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--accent);
+      margin: 12px 0;
+    }
+
+    .status {
+      padding: 12px 15px;
+      background: rgba(127, 110, 190, .12);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-top: 14px;
+    }
+
+    .success {
+      color: #55D6A0;
+    }
+
+    .warning {
+      color: #F4C76B;
+    }
+
+    .demo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin: 14px 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      margin-top: 50px;
+      padding: 25px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media(max-width:700px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 23px;
+      }
+
+      .top {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+
+    <nav class="top">
+      <div class="brand">ANAR · WEB PROGRAMMING</div>
+      <div class="actions">
+        <a class="nav-link" href="index.html">← Week 12 #2</a>
+        <a class="nav-link" href="../index.html">Main Portfolio</a>
+        <button id="themeToggle" type="button">☀️ Light mode</button>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow">GACHON UNIVERSITY · WEEK 12 PART 2</div>
+      <h1>Preventing Infinite useEffect Loops</h1>
+      <p>Practice identifying repeated state updates and using a condition to stop an infinite update cycle.</p>
+      <div class="student">BATSUREN ANAR · STUDENT ID: 202637018</div>
+    </header>
+
+    <section class="section">
+      <h2>1. Exercise Objective</h2>
+      <div class="card">
+        <p>
+          In this exercise, you will compare an unsafe effect with a guarded
+          effect. You will see how updating a dependency repeatedly can cause
+          an infinite loop and how a condition can prevent unnecessary updates.
+        </p>
+        <div class="callout">
+          <strong>Goal:</strong> Understand why the effect repeats and how
+          to stop it safely.
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>2. Understand the Problem</h2>
+      <div class="card">
+        <p>The following code is unsafe:</p>
+
+        <pre><code>function Counter() {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    setCount(count + 1);
+  }, [count]);
+
+  return &lt;p&gt;Count: {count}&lt;/p&gt;;
+}</code></pre>
+
+        <p>
+          The effect updates <code>count</code>. Since count is also a
+          dependency, the update triggers the effect again.
+        </p>
+
+        <div class="callout">
+          This unsafe code is shown for learning purposes only. It is not
+          executed by this exercise.
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>3. Try the Guarded Update</h2>
+      <div class="card">
+        <p>
+          The React demonstration below uses the condition
+          <code>if (count &lt; 1)</code>. Press the button to run the effect.
+        </p>
+
+        <div id="demo"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>4. Compare Safe and Unsafe Logic</h2>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Unsafe Effect</h3>
+          <pre><code>useEffect(() => {
+  setCount(count + 1);
+}, [count]);</code></pre>
+          <p class="warning">
+            Every update changes the dependency and triggers the effect again.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Guarded Effect</h3>
+          <pre><code>useEffect(() => {
+  if (count &lt; 1) {
+    setCount(count + 1);
+  }
+}, [count]);</code></pre>
+          <p class="success">
+            The condition prevents another update after count reaches 1.
+          </p>
+        </div>
+      </div>
+
+      <div class="callout">
+        A guard condition should make the effect stop updating state once the
+        required condition has been reached. Do not remove required dependencies
+        just to hide an infinite loop.
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>5. Check Your Understanding</h2>
+
+      <div class="card">
+        <h3>Question 1</h3>
+        <p>Why can an effect create an infinite loop?</p>
+        <button class="demo-button" type="button" data-answer="answer1">Show Answer</button>
+        <p class="muted" id="answer1" hidden>
+          Because the effect updates a state variable that is also a dependency.
+          The state update triggers another render, which causes the effect to run again.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Question 2</h3>
+        <p>What does a guard condition do?</p>
+        <button class="demo-button" type="button" data-answer="answer2">Show Answer</button>
+        <p class="muted" id="answer2" hidden>
+          It checks whether an update is necessary before changing state.
+          When the condition becomes false, the update stops.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Question 3</h3>
+        <p>Should you remove a required dependency to hide an infinite loop?</p>
+        <button class="demo-button" type="button" data-answer="answer3">Show Answer</button>
+        <p class="muted" id="answer3" hidden>
+          No. Required dependencies should remain in the dependency array.
+          Fix the repeated update logic instead.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>6. Exercise Summary</h2>
+      <div class="card">
+        <ul>
+          <li>Identified how a state update can retrigger an effect.</li>
+          <li>Compared unsafe and guarded effect logic.</li>
+          <li>Tested a guarded update using a real React useEffect demonstration.</li>
+          <li>Reviewed the purpose of dependency arrays and conditions.</li>
+        </ul>
+
+        <div class="callout">
+          <strong>Completed:</strong> You have practiced preventing a repeated
+          state-update cycle using a guard condition.
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Continue Learning</h2>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Topic 07</h3>
+          <p class="muted">Review the lecture explanation and code examples.</p>
+          <a class="nav-link" href="topic_07_infinite_loop_and_guarded_fix.html">← Topic 07</a>
+        </div>
+
+        <div class="card">
+          <h3>Week 12 #2 Home</h3>
+          <p class="muted">Return to the full topic and exercise list.</p>
+          <a class="nav-link" href="index.html">Section Home →</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>BATSUREN ANAR · STUDENT ID: 202637018</strong><br>
+      GACHON UNIVERSITY · WEB PROGRAMMING
+    </footer>
+
+  </main>
+
+  <script>
+    const themeToggle = document.getElementById("themeToggle");
+
+    function updateThemeButton() {
+      themeToggle.textContent = document.body.classList.contains("light")
+        ? "🌙 Dark mode"
+        : "☀️ Light mode";
+    }
+
+    themeToggle.addEventListener("click", function () {
+      document.body.classList.toggle("light");
+      updateThemeButton();
+    });
+
+    updateThemeButton();
+
+    document.querySelectorAll("[data-answer]").forEach(button => {
+      button.addEventListener("click", function () {
+        const answer = document.getElementById(this.dataset.answer);
+        answer.hidden = !answer.hidden;
+        this.textContent = answer.hidden ? "Show Answer" : "Hide Answer";
+      });
+    });
+  </script>
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function GuardedEffectDemo() {
+      const [count, setCount] = useState(0);
+      const [effectRuns, setEffectRuns] = useState(0);
+
+      useEffect(() => {
+        setEffectRuns(previous => previous + 1);
+
+        if (count < 1) {
+          setCount(count + 1);
+        }
+      }, [count]);
+
+      function resetDemo() {
+        setCount(0);
+        setEffectRuns(0);
+      }
+
+      return (
+        <div>
+          <h3>React useEffect demonstration</h3>
+
+          <p className="muted">
+            The effect checks the count whenever its dependency changes.
+          </p>
+
+          <div className="demo-output" aria-live="polite">
+            Count: {count}
+          </div>
+
+          <div className="status">
+            <strong>Effect executions:</strong> {effectRuns}
+          </div>
+
+          <div className="status" aria-live="polite">
+            {count < 1
+              ? "The guard condition is true. The effect will increase the count."
+              : "The guard condition is false. Count has reached 1, so no more updates are made."}
+          </div>
+
+          <div className="demo-controls">
+            <button
+              className="demo-button"
+              type="button"
+              onClick={resetDemo}
+            >
+              Reset demonstration
+            </button>
+          </div>
+
+          <p className="muted">
+            Notice that the effect runs again after the first state update.
+            When count reaches 1, the condition becomes false and the updates stop.
+          </p>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("demo")).render(
+      <GuardedEffectDemo />
+    );
+  </script>
+
+</body>
+</html>

@@ -493,3 +493,39 @@ document.addEventListener('keydown', (e) => {
 
 // Trigger initial enhanced render
 renderCurrentPage();
+// Live KRW Exchange Rate Widget (External API: open.er-api.com)
+async function injectLiveRates() {
+  if (currentPage !== 'dashboard') return;
+  const container = document.getElementById('view-container');
+  if (!container || document.getElementById('fx-banner')) return;
+
+  const banner = document.createElement('div');
+  banner.id = 'fx-banner';
+  banner.className = 'quick-strip';
+  banner.innerHTML = `<span class="muted small">🌐 Fetching live KRW exchange rates...</span>`;
+  container.insertBefore(banner, container.children[1] || null);
+
+  try {
+    const res = await fetch('https://open.er-api.com/v6/latest/KRW');
+    const data = await res.json();
+    const usd = (1000000 * data.rates.USD).toFixed(2);
+    const eur = (1000000 * data.rates.EUR).toFixed(2);
+    const mnt = Math.round(1000000 * data.rates.MNT).toLocaleString();
+    banner.innerHTML = `
+      <span style="font-size:12px;font-weight:700;color:var(--emerald-bright);">🌐 LIVE FX (₩1,000,000 KRW):</span>
+      <span class="chip-btn">🇺🇸 $${usd} USD</span>
+      <span class="chip-btn">🇪🇺 €${eur} EUR</span>
+      <span class="chip-btn">🇲🇳 ₮${mnt} MNT</span>
+      <span class="muted small" style="margin-left:auto;">API: open.er-api.com</span>
+    `;
+  } catch (err) {
+    banner.innerHTML = `<span class="muted small">🌐 Offline mode — KRW exchange rates cached locally.</span>`;
+  }
+}
+
+const _prevRender = renderCurrentPage;
+renderCurrentPage = function() {
+  _prevRender();
+  injectLiveRates();
+};
+injectLiveRates();

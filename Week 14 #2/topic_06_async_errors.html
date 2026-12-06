@@ -1,0 +1,1212 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Topic 06 · Async JavaScript & Errors · Anar</title>
+
+<style>
+:root {
+    color-scheme:dark;
+    --bg:#171D2E;
+    --text:#EDF0FF;
+    --muted:#C3C9E8;
+    --card:#222D43;
+    --accent:#B7A2FF;
+    --border:#8791C2;
+    --line:#34415D;
+    --shadow:rgba(0,0,0,.4);
+    --hero1:#251D40;
+    --hero2:#49366F;
+}
+body.light {
+    color-scheme:light;
+    --bg:#F0EBFF;
+    --text:#292344;
+    --muted:#655B80;
+    --card:#fff;
+    --accent:#7957D5;
+    --border:#B0A3D9;
+    --line:#DED5F1;
+    --shadow:rgba(41,35,68,.13);
+    --hero1:#E6DCFF;
+    --hero2:#CDBCF5;
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font:16px/1.7 Arial,sans-serif;
+}
+main {
+    max-width:1050px;
+    width:calc(100% - 36px);
+    margin:auto;
+    padding-bottom:45px;
+}
+.top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    padding:24px 2px 18px;
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+}
+.brand {font-weight:900;letter-spacing:1px}
+.actions {display:flex;gap:10px;flex-wrap:wrap}
+.btn,button {
+    display:inline-block;
+    padding:9px 15px;
+    border:2px solid var(--border);
+    border-radius:14px;
+    background:var(--card);
+    color:var(--text);
+    font:700 14px Arial;
+    text-decoration:none;
+    cursor:pointer;
+}
+.hero {
+    margin:28px 0;
+    padding:28px 32px;
+    border:1px solid var(--border);
+    border-radius:26px;
+    background:linear-gradient(120deg,var(--hero1),var(--hero2));
+    box-shadow:7px 7px 0 var(--shadow);
+}
+.eyebrow {
+    font-size:12px;
+    letter-spacing:2px;
+    font-weight:900;
+    color:var(--muted);
+}
+h1 {font-size:clamp(32px,5vw,46px);line-height:1.15;margin:10px 0}
+h2 {line-height:1.25;margin-top:0}
+h3 {margin-top:0}
+.student {
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:1px;
+    color:var(--muted);
+}
+.section {margin:32px 0}
+.card {
+    padding:22px;
+    margin:15px 0;
+    border:2px solid var(--border);
+    border-radius:19px;
+    background:var(--card);
+    box-shadow:4px 5px 0 var(--shadow);
+}
+.card p,.card li {color:var(--muted)}
+.grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+}
+.grid .card {margin:0}
+pre {
+    overflow-x:auto;
+    padding:18px;
+    border:1px solid var(--line);
+    border-radius:13px;
+    background:#111827;
+    color:#E5E7EB;
+    font:14px/1.65 Consolas,monospace;
+}
+code {font-family:Consolas,monospace;color:var(--accent)}
+pre code {color:inherit}
+.note {
+    padding:15px 18px;
+    border-left:4px solid var(--accent);
+    background:var(--hero1);
+    border-radius:8px;
+}
+.table-wrap {overflow-x:auto}
+table {width:100%;border-collapse:collapse;min-width:500px}
+th,td {text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+th {color:var(--accent)}
+td {color:var(--muted)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible {
+    outline:3px solid var(--accent);
+    outline-offset:3px;
+}
+.simulator {
+    background:#111827;
+    color:#E5E7EB;
+    border:1px solid #46516B;
+    border-radius:14px;
+    padding:18px;
+    margin-top:15px;
+}
+.terminal-title {
+    color:#A78BFA;
+    font-size:12px;
+    font-weight:bold;
+    letter-spacing:1px;
+    margin-bottom:12px;
+}
+.simulator select,.simulator input,.simulator textarea {
+    width:100%;
+    padding:12px;
+    border:1px solid #596780;
+    border-radius:8px;
+    background:#202B3F;
+    color:#fff;
+    font:14px Consolas,monospace;
+    margin:7px 0 12px;
+}
+.simulator textarea {min-height:100px;resize:vertical}
+.simulator button {
+    background:#49366F;
+    color:white;
+    border:1px solid #A78BFA;
+}
+.simulator label {
+    color:#CBD5E1;
+    font-size:13px;
+    font-weight:bold;
+}
+.output {
+    background:#080D17;
+    border:1px solid #34415D;
+    border-radius:9px;
+    padding:14px;
+    min-height:65px;
+    color:#86EFAC;
+    font:14px/1.7 Consolas,monospace;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    margin-top:12px;
+}
+.hint {color:#AAB3C5;font-size:12px}
+.feedback {
+    padding:12px;
+    border-radius:9px;
+    margin-top:12px;
+    display:none;
+}
+.feedback.show {display:block}
+.feedback.good {background:#123B2D;color:#86EFAC}
+.feedback.bad {background:#45232B;color:#FCA5A5}
+.quiz-option {
+    display:block;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    margin:8px 0;
+    cursor:pointer;
+    color:var(--muted);
+}
+.quiz-option:has(input:checked) {border-color:var(--accent)}
+.quiz-option input {margin-right:8px}
+.flow {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:20px 0;
+}
+.flow-step {
+    background:var(--hero1);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px;
+    text-align:center;
+    flex:1;
+    min-width:120px;
+}
+.flow-arrow {color:var(--accent);font-size:22px;font-weight:bold}
+details {
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:13px;
+    margin-top:12px;
+}
+summary {cursor:pointer;color:var(--accent);font-weight:bold}
+.footer {
+    text-align:center;
+    color:var(--muted);
+    border-top:1px solid var(--line);
+    margin-top:38px;
+    padding:20px;
+    font-size:13px;
+}
+@media(max-width:650px) {
+    .grid {grid-template-columns:1fr}
+    .hero {padding:22px}
+    .top {align-items:flex-start;flex-direction:column}
+    .flow-arrow {transform:rotate(90deg)}
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 14 #2 · TOPIC 06</p>
+    <h1>Async JavaScript & Error Handling</h1>
+    <p>
+        Understand asynchronous programming in Node.js, work with
+        callbacks and Promises, use async/await, and handle errors
+        safely in real applications.
+    </p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<section class="section">
+    <p class="eyebrow">01 · LEARNING OBJECTIVES</p>
+    <h2>What You Will Learn</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>Callbacks</h3>
+            <p>Understand how functions can execute after an operation completes.</p>
+        </article>
+        <article class="card">
+            <h3>Promises</h3>
+            <p>Handle future results using then(), catch(), and finally().</p>
+        </article>
+        <article class="card">
+            <h3>Async / Await</h3>
+            <p>Write asynchronous code in a readable, sequential style.</p>
+        </article>
+        <article class="card">
+            <h3>Error Handling</h3>
+            <p>Use try/catch and handle filesystem and Promise errors.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · INTRODUCTION</p>
+    <h2>What Is Asynchronous Programming?</h2>
+    <div class="card">
+        <p>
+            Asynchronous programming allows JavaScript to start an
+            operation and continue executing other code while waiting
+            for that operation to finish.
+        </p>
+        <p>
+            This is especially important for operations that take time,
+            such as reading files, accessing databases, and communicating
+            with external services.
+        </p>
+
+        <div class="flow">
+            <div class="flow-step"><strong>Start operation</strong><br><small>Read a file</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>Continue execution</strong><br><small>Other code runs</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>Complete operation</strong><br><small>Handle result</small></div>
+        </div>
+
+        <div class="note">
+            Asynchronous programming helps applications remain responsive
+            while waiting for slower operations.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · CALLBACKS</p>
+    <h2>Understanding Callbacks</h2>
+    <div class="card">
+        <p>
+            A callback is a function passed as an argument to another
+            function. It can be executed later when an operation
+            completes.
+        </p>
+
+        <pre><code>function greet(name, callback) {
+    console.log("Hello, " + name);
+
+    callback();
+}
+
+function finish() {
+    console.log("Greeting completed!");
+}
+
+greet("Anar", finish);</code></pre>
+
+        <h3>Node.js error-first callbacks</h3>
+        <p>
+            Many Node.js callback APIs use an error-first pattern.
+            The first argument represents an error, if one occurred.
+        </p>
+
+        <pre><code>const fs = require("node:fs");
+
+fs.readFile("notes.txt", "utf8", (err, data) => {
+    if (err) {
+        console.error("Reading failed:", err.message);
+        return;
+    }
+
+    console.log(data);
+});</code></pre>
+
+        <div class="note">
+            Always check the error argument before using the returned data.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · CALLBACK HELL</p>
+    <h2>Nested Callbacks</h2>
+    <div class="card">
+        <p>
+            When many asynchronous operations depend on one another,
+            callbacks can become deeply nested.
+        </p>
+
+        <pre><code>getUser(userId, (err, user) => {
+    if (err) return handleError(err);
+
+    getOrders(user.id, (err, orders) => {
+        if (err) return handleError(err);
+
+        getPayment(orders[0].id, (err, payment) => {
+            if (err) return handleError(err);
+
+            console.log(payment);
+        });
+    });
+});</code></pre>
+
+        <p>
+            This structure can become difficult to read, maintain,
+            and debug.
+        </p>
+
+        <div class="note">
+            Promises and async/await provide cleaner ways to organize
+            dependent asynchronous operations.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · INTERACTIVE DEMONSTRATION</p>
+    <h2>Callback Playground</h2>
+    <div class="card">
+        <p>
+            Follow the order of execution in a simple callback example.
+        </p>
+
+        <div class="simulator">
+            <div class="terminal-title">CALLBACK SIMULATOR</div>
+
+            <button type="button" id="runCallback">Run callback example</button>
+            <button type="button" id="resetCallback">Reset</button>
+
+            <div class="output" id="callbackOutput">> Waiting to run...</div>
+            <p class="hint">
+                This simulator demonstrates callback execution order.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · PROMISES</p>
+    <h2>Understanding Promises</h2>
+    <div class="card">
+        <p>
+            A Promise represents the eventual completion or failure
+            of an asynchronous operation.
+        </p>
+
+        <h3>Three Promise states</h3>
+        <div class="grid">
+            <article class="card">
+                <h3>Pending</h3>
+                <p>The operation has not completed yet.</p>
+            </article>
+            <article class="card">
+                <h3>Fulfilled</h3>
+                <p>The operation completed successfully.</p>
+            </article>
+            <article class="card">
+                <h3>Rejected</h3>
+                <p>The operation failed.</p>
+            </article>
+            <article class="card">
+                <h3>Settled</h3>
+                <p>The Promise is fulfilled or rejected.</p>
+            </article>
+        </div>
+
+        <h3>Creating a Promise</h3>
+        <pre><code>const myPromise = new Promise((resolve, reject) => {
+    const success = true;
+
+    if (success) {
+        resolve("Operation successful!");
+    } else {
+        reject(new Error("Operation failed."));
+    }
+});
+
+myPromise
+    .then(result => console.log(result))
+    .catch(error => console.error(error.message));</code></pre>
+
+        <h3>Promise methods</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Method</th><th>Purpose</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>then()</td><td>Handles a fulfilled result.</td></tr>
+                    <tr><td>catch()</td><td>Handles a rejection.</td></tr>
+                    <tr><td>finally()</td><td>Runs after settlement, regardless of outcome.</td></tr>
+                    <tr><td>Promise.all()</td><td>Waits for all input Promises to fulfill, or rejects if one rejects.</td></tr>
+                    <tr><td>Promise.race()</td><td>Settles with the first input Promise to settle.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · INTERACTIVE DEMONSTRATION</p>
+    <h2>Promise Playground</h2>
+    <div class="card">
+        <p>
+            Choose whether the simulated asynchronous operation
+            succeeds or fails.
+        </p>
+
+        <div class="simulator">
+            <div class="terminal-title">PROMISE SIMULATOR</div>
+
+            <label for="promiseResult">Operation result</label>
+            <select id="promiseResult">
+                <option value="success">Fulfilled — success</option>
+                <option value="failure">Rejected — error</option>
+            </select>
+
+            <button type="button" id="runPromise">Run Promise</button>
+
+            <div class="output" id="promiseOutput">> Promise is pending.</div>
+            <p class="hint">
+                The simulator uses a browser timer to illustrate Promise states.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · ASYNC / AWAIT</p>
+    <h2>Writing Cleaner Asynchronous Code</h2>
+    <div class="card">
+        <p>
+            The <code>async</code> keyword defines an asynchronous
+            function. An async function always returns a Promise.
+        </p>
+        <p>
+            The <code>await</code> keyword pauses execution inside
+            the async function until a Promise settles.
+        </p>
+
+        <pre><code>function getData() {
+    return new Promise(resolve => {
+        setTimeout(() => {
+            resolve("Data loaded!");
+        }, 1000);
+    });
+}
+
+async function displayData() {
+    const result = await getData();
+
+    console.log(result);
+}
+
+displayData();</code></pre>
+
+        <div class="note">
+            <code>await</code> does not block the entire Node.js process.
+            It suspends the current async function while other work
+            can continue.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">09 · INTERACTIVE DEMONSTRATION</p>
+    <h2>Async / Await Playground</h2>
+    <div class="card">
+        <p>
+            Simulate an asynchronous task and observe when the
+            result becomes available.
+        </p>
+
+        <div class="simulator">
+            <div class="terminal-title">ASYNC / AWAIT SIMULATOR</div>
+
+            <label for="taskDuration">Simulated task duration</label>
+            <select id="taskDuration">
+                <option value="500">0.5 seconds</option>
+                <option value="1000">1 second</option>
+                <option value="2000">2 seconds</option>
+            </select>
+
+            <button type="button" id="runAsync">Start async task</button>
+            <div class="output" id="asyncOutput">> Ready.</div>
+            <p class="hint">
+                This browser demonstration uses a timer to illustrate
+                asynchronous waiting.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">10 · PROMISE.ALL</p>
+    <h2>Running Multiple Operations</h2>
+    <div class="card">
+        <p>
+            <code>Promise.all()</code> is useful when multiple
+            independent asynchronous operations can run concurrently.
+        </p>
+
+        <pre><code>async function loadDashboard() {
+    const [user, posts, notifications] = await Promise.all([
+        getUser(),
+        getPosts(),
+        getNotifications()
+    ]);
+
+    console.log(user);
+    console.log(posts);
+    console.log(notifications);
+}
+
+loadDashboard();</code></pre>
+
+        <h3>How Promise.all works</h3>
+        <div class="flow">
+            <div class="flow-step"><strong>getUser()</strong><br><small>Task 1</small></div>
+            <div class="flow-step"><strong>getPosts()</strong><br><small>Task 2</small></div>
+            <div class="flow-step"><strong>getNotifications()</strong><br><small>Task 3</small></div>
+        </div>
+        <div class="flow">
+            <div class="flow-arrow">↓</div>
+        </div>
+        <div class="flow">
+            <div class="flow-step"><strong>Promise.all()</strong><br><small>Wait for all results</small></div>
+        </div>
+        <div class="flow">
+            <div class="flow-arrow">↓</div>
+        </div>
+        <div class="flow">
+            <div class="flow-step"><strong>Dashboard</strong><br><small>Use combined data</small></div>
+        </div>
+
+        <div class="note">
+            If any input Promise rejects, Promise.all() rejects immediately
+            with that rejection. The other operations are not automatically
+            cancelled.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">11 · INTERACTIVE DEMONSTRATION</p>
+    <h2>Promise.all Playground</h2>
+    <div class="card">
+        <p>
+            Simulate three independent tasks and compare their completion times.
+        </p>
+
+        <div class="simulator">
+            <div class="terminal-title">PROMISE.ALL SIMULATOR</div>
+
+            <label for="taskOne">User task duration (ms)</label>
+            <input id="taskOne" type="number" min="100" max="5000" value="800">
+
+            <label for="taskTwo">Posts task duration (ms)</label>
+            <input id="taskTwo" type="number" min="100" max="5000" value="1200">
+
+            <label for="taskThree">Notifications task duration (ms)</label>
+            <input id="taskThree" type="number" min="100" max="5000" value="600">
+
+            <button type="button" id="runAll">Run all tasks</button>
+            <div class="output" id="allOutput">> Ready to run tasks.</div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">12 · ERROR HANDLING</p>
+    <h2>Using try / catch</h2>
+    <div class="card">
+        <p>
+            Errors can happen during asynchronous operations.
+            Use <code>try/catch</code> with async/await to handle
+            rejected Promises.
+        </p>
+
+        <pre><code>async function readNotes() {
+    try {
+        const data = await fs.readFile(
+            "notes.txt",
+            "utf8"
+        );
+
+        console.log(data);
+    } catch (error) {
+        console.error("Could not read file:", error.message);
+    }
+}</code></pre>
+
+        <h3>Why is error handling important?</h3>
+        <ul>
+            <li>Prevents unexpected application failures.</li>
+            <li>Provides useful error messages.</li>
+            <li>Helps developers identify problems.</li>
+            <li>Allows applications to respond gracefully.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">13 · COMMON NODE.JS ERRORS</p>
+    <h2>Understanding Common Errors</h2>
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Error</th><th>Meaning</th><th>Typical solution</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>ENOENT</td>
+                        <td>File or directory does not exist.</td>
+                        <td>Check the path and filename.</td>
+                    </tr>
+                    <tr>
+                        <td>EACCES</td>
+                        <td>Permission denied.</td>
+                        <td>Check file permissions.</td>
+                    </tr>
+                    <tr>
+                        <td>EISDIR</td>
+                        <td>Expected a file but received a directory.</td>
+                        <td>Check the target path.</td>
+                    </tr>
+                    <tr>
+                        <td>ERR_MODULE_NOT_FOUND</td>
+                        <td>Module could not be resolved.</td>
+                        <td>Check the import and package installation.</td>
+                    </tr>
+                    <tr>
+                        <td>ERR_HTTP_HEADERS_SENT</td>
+                        <td>Attempted to send headers after they were already sent.</td>
+                        <td>Send one response per request.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">14 · INTERACTIVE DEMONSTRATION</p>
+    <h2>Error Handling Simulator</h2>
+    <div class="card">
+        <p>
+            Select a common Node.js error to understand its cause
+            and a possible solution.
+        </p>
+
+        <div class="simulator">
+            <div class="terminal-title">ERROR DEBUGGING SIMULATOR</div>
+
+            <label for="errorType">Choose an error</label>
+            <select id="errorType">
+                <option value="ENOENT">ENOENT</option>
+                <option value="EACCES">EACCES</option>
+                <option value="MODULE">ERR_MODULE_NOT_FOUND</option>
+                <option value="HEADERS">ERR_HTTP_HEADERS_SENT</option>
+                <option value="REJECTION">Unhandled Promise rejection</option>
+            </select>
+
+            <button type="button" id="showError">Inspect error</button>
+            <div class="output" id="errorOutput">> Select an error.</div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">15 · ERROR-FIRST CALLBACKS</p>
+    <h2>Handling Callback Errors Correctly</h2>
+    <div class="card">
+        <p>
+            In traditional Node.js callback APIs, the first callback
+            argument is generally reserved for an error.
+        </p>
+
+        <pre><code>const fs = require("node:fs");
+
+fs.readFile("data.txt", "utf8", (err, data) => {
+    if (err) {
+        console.error("Error:", err.message);
+        return;
+    }
+
+    console.log("File contents:", data);
+});</code></pre>
+
+        <h3>Incorrect approach</h3>
+        <pre><code>fs.readFile("data.txt", "utf8", (err, data) => {
+    console.log(data);
+});</code></pre>
+
+        <p>
+            The incorrect approach ignores the error. If the file
+            does not exist, the operation fails and the data value
+            will not contain the expected content.
+        </p>
+
+        <div class="note">
+            Check the error first, return when an error exists,
+            and only then use the successful result.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">16 · PRACTICAL TERMINAL EXERCISE</p>
+    <h2>Build an Async File Reader</h2>
+    <div class="card">
+        <h3>Step 1 — Create a project folder</h3>
+        <pre><code>mkdir async-practice
+cd async-practice</code></pre>
+
+        <h3>Step 2 — Create notes.txt</h3>
+        <pre><code>Hello from my asynchronous Node.js project!</code></pre>
+
+        <h3>Step 3 — Create index.js</h3>
+        <pre><code>const fs = require("node:fs/promises");
+
+async function readNotes() {
+    try {
+        const data = await fs.readFile(
+            "notes.txt",
+            "utf8"
+        );
+
+        console.log("File contents:");
+        console.log(data);
+
+    } catch (error) {
+        if (error.code === "ENOENT") {
+            console.error("The file does not exist.");
+        } else {
+            console.error("Unexpected error:", error.message);
+        }
+    }
+}
+
+readNotes();</code></pre>
+
+        <h3>Step 4 — Run the program</h3>
+        <pre><code>node index.js</code></pre>
+
+        <h3>Step 5 — Test error handling</h3>
+        <p>
+            Rename <code>notes.txt</code> to another name and run
+            the program again.
+        </p>
+
+        <details>
+            <summary>Expected behavior</summary>
+            <ul>
+                <li>When the file exists, its content is displayed.</li>
+                <li>When the file is missing, the program displays a useful message.</li>
+                <li>The application handles the rejected operation using catch.</li>
+            </ul>
+        </details>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">17 · DEBUGGING BEST PRACTICES</p>
+    <h2>How to Debug Node.js Applications</h2>
+    <div class="card">
+        <ul>
+            <li>Read the complete error message.</li>
+            <li>Check the filename and line number.</li>
+            <li>Verify file paths and imported modules.</li>
+            <li>Use console.log() to inspect values.</li>
+            <li>Handle rejected Promises with catch or try/catch.</li>
+            <li>Use meaningful error messages.</li>
+            <li>Do not ignore callback error arguments.</li>
+            <li>Avoid sending multiple HTTP responses for one request.</li>
+        </ul>
+
+        <h3>Example: useful debugging output</h3>
+        <pre><code>try {
+    const result = await performTask();
+    console.log("Task result:", result);
+} catch (error) {
+    console.error("Task failed:", error.message);
+    console.error("Error code:", error.code);
+}</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">18 · KNOWLEDGE CHECK</p>
+    <h2>Test Your Understanding</h2>
+
+    <div class="card" data-answer="b">
+        <h3>Question 1</h3>
+        <p>What does a Promise represent?</p>
+        <label class="quiz-option"><input type="radio" name="q1" value="a"> A filesystem directory</label>
+        <label class="quiz-option"><input type="radio" name="q1" value="b"> The eventual result of an asynchronous operation</label>
+        <label class="quiz-option"><input type="radio" name="q1" value="c"> A JavaScript variable type</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="a">
+        <h3>Question 2</h3>
+        <p>Which keyword is used to wait for a Promise inside an async function?</p>
+        <label class="quiz-option"><input type="radio" name="q2" value="a"> await</label>
+        <label class="quiz-option"><input type="radio" name="q2" value="b"> require</label>
+        <label class="quiz-option"><input type="radio" name="q2" value="c"> export</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="c">
+        <h3>Question 3</h3>
+        <p>Which block handles errors from an awaited rejected Promise?</p>
+        <label class="quiz-option"><input type="radio" name="q3" value="a"> if/else</label>
+        <label class="quiz-option"><input type="radio" name="q3" value="b"> switch</label>
+        <label class="quiz-option"><input type="radio" name="q3" value="c"> try/catch</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="b">
+        <h3>Question 4</h3>
+        <p>What does ENOENT usually indicate?</p>
+        <label class="quiz-option"><input type="radio" name="q4" value="a"> Successful file operation</label>
+        <label class="quiz-option"><input type="radio" name="q4" value="b"> A file or directory does not exist</label>
+        <label class="quiz-option"><input type="radio" name="q4" value="c"> An HTTP request succeeded</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="a">
+        <h3>Question 5</h3>
+        <p>What does Promise.all() do?</p>
+        <label class="quiz-option"><input type="radio" name="q5" value="a"> Waits for all input Promises to fulfill, or rejects if one rejects</label>
+        <label class="quiz-option"><input type="radio" name="q5" value="b"> Runs only one Promise</label>
+        <label class="quiz-option"><input type="radio" name="q5" value="c"> Converts a Promise into a callback</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">19 · FINAL SUMMARY</p>
+    <h2>What You Should Remember</h2>
+    <div class="card">
+        <ul>
+            <li>Callbacks execute when another function invokes them.</li>
+            <li>Promises represent the eventual result of asynchronous operations.</li>
+            <li><code>then()</code> handles fulfilled results.</li>
+            <li><code>catch()</code> handles rejected Promises.</li>
+            <li><code>async/await</code> makes asynchronous code easier to read.</li>
+            <li><code>Promise.all()</code> combines independent asynchronous operations.</li>
+            <li><code>try/catch</code> handles errors from awaited operations.</li>
+            <li>Always handle errors from filesystem operations.</li>
+            <li>Useful error messages make debugging easier.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">20 · WEEK 14 #2 COMPLETED</p>
+    <h2>Introduction to Node.js — Learning Complete</h2>
+    <div class="card">
+        <p>
+            You have now covered the six main topics of the
+            Introduction to Node.js unit.
+        </p>
+        <div class="grid">
+            <article class="card">
+                <h3>01 · Fundamentals</h3>
+                <p>Node.js runtime and environment.</p>
+            </article>
+            <article class="card">
+                <h3>02 · Event Loop</h3>
+                <p>Non-blocking I/O and execution order.</p>
+            </article>
+            <article class="card">
+                <h3>03 · Modules</h3>
+                <p>CommonJS and ES Modules.</p>
+            </article>
+            <article class="card">
+                <h3>04 · Built-in Modules</h3>
+                <p>fs, path, http, and os.</p>
+            </article>
+            <article class="card">
+                <h3>05 · npm</h3>
+                <p>Packages and dependencies.</p>
+            </article>
+            <article class="card">
+                <h3>06 · Async & Errors</h3>
+                <p>Promises and error handling.</p>
+            </article>
+        </div>
+
+        <div class="note">
+            Next, apply these concepts by completing the practical
+            exercises and building the final Node.js server project.
+        </div>
+    </div>
+</section>
+
+<div class="actions">
+    <a class="btn" href="topic_05_npm_dependencies.html">← Previous topic</a>
+    <a class="btn" href="index.html">Section home</a>
+    <a class="btn" href="exercise_01_file_operations.html">Start exercises →</a>
+</div>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING · WEEK 14 #2
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+syncThemeButton();
+
+// Callback simulator
+document.getElementById('runCallback').addEventListener('click', () => {
+    const output = document.getElementById('callbackOutput');
+
+    output.textContent =
+        '> Starting program...\n\n' +
+        '1. Program started\n' +
+        '2. Calling greet()\n' +
+        '3. Hello, Anar!\n' +
+        '4. Greeting completed!\n' +
+        '5. Program finished';
+});
+
+document.getElementById('resetCallback').addEventListener('click', () => {
+    document.getElementById('callbackOutput').textContent =
+        '> Waiting to run...';
+});
+
+// Promise simulator
+document.getElementById('runPromise').addEventListener('click', () => {
+    const result = document.getElementById('promiseResult').value;
+    const output = document.getElementById('promiseOutput');
+
+    output.textContent = '> Promise state: Pending\nWaiting for operation...';
+
+    setTimeout(() => {
+        if (result === 'success') {
+            output.textContent =
+                '> Promise state: Fulfilled\n\n' +
+                'then() executed\n' +
+                'Result: Operation successful!\n' +
+                'finally() executed';
+        } else {
+            output.textContent =
+                '> Promise state: Rejected\n\n' +
+                'catch() executed\n' +
+                'Error: Operation failed!\n' +
+                'finally() executed';
+        }
+    }, 1000);
+});
+
+// Async/await simulator
+document.getElementById('runAsync').addEventListener('click', async () => {
+    const duration = Number(document.getElementById('taskDuration').value);
+    const output = document.getElementById('asyncOutput');
+    const button = document.getElementById('runAsync');
+
+    if (button.disabled) return;
+
+    button.disabled = true;
+    output.textContent =
+        '> Calling async function...\n' +
+        'Task started...\n' +
+        'await: waiting for result...';
+
+    const start = performance.now();
+
+    await new Promise(resolve => setTimeout(resolve, duration));
+
+    const elapsed = Math.round(performance.now() - start);
+
+    output.textContent =
+        '> Async function completed!\n\n' +
+        'Result: Data loaded successfully!\n' +
+        'Elapsed time: ' + elapsed + ' ms\n' +
+        'Execution continued after await.';
+
+    button.disabled = false;
+});
+
+// Promise.all simulator
+document.getElementById('runAll').addEventListener('click', async () => {
+    const output = document.getElementById('allOutput');
+    const button = document.getElementById('runAll');
+
+    if (button.disabled) return;
+
+    const durations = [
+        Number(document.getElementById('taskOne').value),
+        Number(document.getElementById('taskTwo').value),
+        Number(document.getElementById('taskThree').value)
+    ];
+
+    if (durations.some(value =>
+        !Number.isFinite(value) || value < 100 || value > 5000
+    )) {
+        output.textContent = '> Enter durations between 100 and 5000 ms.';
+        return;
+    }
+
+    button.disabled = true;
+
+    output.textContent =
+        '> Starting three independent tasks...\n\n' +
+        'User task started\n' +
+        'Posts task started\n' +
+        'Notifications task started';
+
+    const start = performance.now();
+
+    const tasks = durations.map((duration, index) =>
+        new Promise(resolve => {
+            setTimeout(() => {
+                resolve({
+                    name: ['User', 'Posts', 'Notifications'][index],
+                    duration
+                });
+            }, duration);
+        })
+    );
+
+    const results = await Promise.all(tasks);
+    const elapsed = Math.round(performance.now() - start);
+
+    output.textContent =
+        '> All tasks completed!\n\n' +
+        results.map(item =>
+            item.name + ' task completed (' + item.duration + ' ms)'
+        ).join('\n') +
+        '\n\nPromise.all() returned all results.' +
+        '\nTotal elapsed time: ' + elapsed + ' ms';
+
+    button.disabled = false;
+});
+
+// Error simulator
+const errorExamples = {
+    ENOENT: {
+        title: 'ENOENT: no such file or directory',
+        cause: 'The application tried to access a file or folder that does not exist.',
+        solution: 'Check the filename, directory, and relative path. Handle the error with try/catch.'
+    },
+    EACCES: {
+        title: 'EACCES: permission denied',
+        cause: 'The current process does not have permission to access the requested resource.',
+        solution: 'Check file permissions and ensure the application has the required access.'
+    },
+    MODULE: {
+        title: 'ERR_MODULE_NOT_FOUND',
+        cause: 'Node.js could not find the requested module or package.',
+        solution: 'Check the import path and install the package if it is an external dependency.'
+    },
+    HEADERS: {
+        title: 'ERR_HTTP_HEADERS_SENT',
+        cause: 'The server attempted to send response headers after they had already been sent.',
+        solution: 'Send only one response for each request. Return after sending a response in route handlers.'
+    },
+    REJECTION: {
+        title: 'Unhandled Promise rejection',
+        cause: 'A Promise was rejected without a suitable rejection handler.',
+        solution: 'Use .catch() or try/catch around awaited operations.'
+    }
+};
+
+document.getElementById('showError').addEventListener('click', () => {
+    const key = document.getElementById('errorType').value;
+    const error = errorExamples[key];
+
+    document.getElementById('errorOutput').textContent =
+        '> ' + error.title + '\n\n' +
+        'CAUSE:\n' + error.cause + '\n\n' +
+        'SOLUTION:\n' + error.solution;
+});
+
+// Quiz checking
+document.querySelectorAll('.checkQuiz').forEach(button => {
+    button.addEventListener('click', () => {
+        const card = button.closest('.card');
+        const correct = card.dataset.answer;
+        const selected = card.querySelector('input[type="radio"]:checked');
+        const feedback = card.querySelector('.feedback');
+
+        feedback.className = 'feedback show';
+
+        if (!selected) {
+            feedback.classList.add('bad');
+            feedback.textContent = 'Please select an answer first.';
+        } else if (selected.value === correct) {
+            feedback.classList.add('good');
+            feedback.textContent = 'Correct! Well done.';
+        } else {
+            feedback.classList.add('bad');
+            feedback.textContent = 'Not quite. Review the topic and try again.';
+        }
+    });
+});
+</script>
+
+</body>
+</html>

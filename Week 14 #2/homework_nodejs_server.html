@@ -1,0 +1,417 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Batsuren Anar's Node.js Student Information API final project at Gachon University.">
+<title>Final Project — Node.js HTTP Server | Anar</title>
+
+<style>
+:root{
+--bg:#171D2E;--text:#EDF0FF;--muted:#C3C9E8;--card:#222D43;
+--accent:#B7A2FF;--border:#8791C2;--line:#34415D;
+--shadow:rgba(0,0,0,.4);--hero1:#251D40;--hero2:#49366F;
+}
+body.light{
+--bg:#F0EBFF;--text:#292344;--muted:#655B80;--card:#fff;
+--accent:#7957D5;--border:#B0A3D9;--line:#DED5F1;
+--shadow:rgba(41,35,68,.13);--hero1:#E6DCFF;--hero2:#CDBCF5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 Arial,sans-serif}
+main{max-width:1050px;width:calc(100% - 36px);margin:auto;padding-bottom:45px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:24px 2px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn,button{display:inline-block;padding:9px 15px;border:2px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:700 14px Arial;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.hero{margin:28px 0;padding:28px 32px;border:1px solid var(--border);border-radius:26px;background:linear-gradient(120deg,var(--hero1),var(--hero2));box-shadow:7px 7px 0 var(--shadow)}
+.eyebrow{font-size:12px;letter-spacing:2px;font-weight:900;color:var(--muted)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.15;margin:10px 0}
+h2{line-height:1.25;margin-top:0}
+h3{margin-top:0}
+.student{font-size:13px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.section{margin:32px 0}
+.card{padding:22px;margin:15px 0;border:2px solid var(--border);border-radius:19px;background:var(--card);box-shadow:4px 5px 0 var(--shadow)}
+.card p,.card li{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid .card{margin:0}
+.demo{background:#111827;color:#E5E7EB;border:1px solid #46516B;border-radius:16px;padding:20px}
+.demo-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.terminal-title{color:#A78BFA;font-size:12px;font-weight:bold;letter-spacing:1px}
+.status{font-size:12px;font-weight:bold;padding:5px 10px;border-radius:20px;background:#374151;color:#E5E7EB}
+.status.online{background:#14532D;color:#BBF7D0}
+.status.offline{background:#7F1D1D;color:#FECACA}
+.controls{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+.demo label{display:block;color:#CBD5E1;font-size:13px;font-weight:bold;margin-bottom:5px}
+.demo input,.demo select{width:100%;padding:12px;border:1px solid #596780;border-radius:8px;background:#202B3F;color:#fff;font:14px Consolas,monospace;margin-bottom:13px}
+.demo button{background:#49366F;color:white;border:1px solid #A78BFA}
+.demo-actions{display:flex;gap:10px;flex-wrap:wrap}
+.demo-actions a{color:#C4B5FD;font-size:14px}
+#postFields{display:grid;grid-template-columns:2fr 2fr 1fr;gap:12px}
+#postFields[hidden]{display:none}
+.response-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px;color:#C4B5FD;font-size:12px;font-weight:bold}
+.output{background:#080D17;border:1px solid #34415D;border-radius:9px;padding:15px;min-height:150px;color:#86EFAC;font:13px/1.7 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}
+.note{padding:15px 18px;border-left:4px solid var(--accent);background:var(--hero1);border-radius:8px}
+.endpoint{display:inline-block;padding:3px 9px;border-radius:6px;background:var(--hero1);color:var(--accent);font:700 13px Consolas,monospace}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+th{color:var(--accent)}
+td{color:var(--muted)}
+pre{overflow-x:auto;padding:16px;border:1px solid var(--line);border-radius:13px;background:#111827;color:#E5E7EB;font:13px/1.6 Consolas,monospace}
+code{font-family:Consolas,monospace;color:var(--accent)}
+pre code{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);margin-top:38px;padding:20px;font-size:13px}
+@media(max-width:650px){
+.grid,.controls,#postFields{grid-template-columns:1fr}
+.hero{padding:22px}
+.top{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header class="top">
+  <div class="brand">ANAR · WEB PROGRAMMING</div>
+  <nav class="actions" aria-label="Main navigation">
+    <a class="btn" href="index.html">← Section home</a>
+    <a class="btn" href="../index.html">Main portfolio</a>
+    <button id="themeButton" type="button">☀️ Light mode</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">WEEK 14 #2 · FINAL PROJECT</div>
+  <h1>Node.js HTTP Server</h1>
+  <p>A working Student Information API built with Node.js, HTTP routing, asynchronous file operations, and JSON storage.</p>
+  <div class="student">BATSUREN ANAR · STUDENT ID: 202637018</div>
+</section>
+
+<!-- LIVE DEMONSTRATION -->
+<section class="section" id="demonstration">
+  <div class="eyebrow">01 · LIVE DEMONSTRATION</div>
+  <h2>Test the Real Node.js Server</h2>
+  <div class="card">
+    <p>These controls send real HTTP requests to your Node.js server running on your computer. GET requests retrieve data; POST creates and saves a student record.</p>
+
+    <div class="demo">
+      <div class="demo-top">
+        <div class="terminal-title">ANAR API · LIVE REQUEST CONSOLE</div>
+        <span class="status" id="connectionStatus">Checking server...</span>
+      </div>
+
+      <div class="controls">
+        <div>
+          <label for="method">HTTP Method</label>
+          <select id="method">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+          </select>
+        </div>
+        <div>
+          <label for="endpoint">API Endpoint</label>
+          <select id="endpoint">
+            <option value="/">/ — Welcome</option>
+            <option value="/time">/time — Current time</option>
+            <option value="/health">/health — Server health</option>
+            <option value="/students" selected>/students — All students</option>
+            <option value="/students/1">/students/1 — Student details</option>
+            <option value="/about">/about — Project information</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="postFields" hidden>
+        <div>
+          <label for="studentName">Student name</label>
+          <input id="studentName" value="Alex Kim" maxlength="60">
+        </div>
+        <div>
+          <label for="studentMajor">Major</label>
+          <input id="studentMajor" value="Computer Science" maxlength="80">
+        </div>
+        <div>
+          <label for="studentYear">Year (1–6)</label>
+          <input id="studentYear" type="number" min="1" max="6" value="2">
+        </div>
+      </div>
+
+      <div class="demo-actions">
+        <button type="button" id="sendButton">Send real request</button>
+        <button type="button" id="checkButton">Check connection</button>
+        <a href="http://localhost:3000/" target="_blank" rel="noopener">Open API directly ↗</a>
+      </div>
+
+      <div class="response-head">
+        <span>SERVER RESPONSE</span>
+        <span id="responseStatus">Waiting for request</span>
+      </div>
+      <div class="output" id="apiOutput" role="status" aria-live="polite">Ready. Make sure your Node.js server is running, then send a request.</div>
+    </div>
+
+    <div class="note" style="margin-top:15px">
+      <strong>How to use:</strong> Start the Node.js server in the project folder with <code>npm.cmd start</code>. Then use the controls above. A successful POST request saves the new student to <code>data/students.json</code>.
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="eyebrow">02 · PROJECT OVERVIEW</div>
+  <h2>Student Information API</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Backend</h3>
+      <p>Node.js HTTP server handles real incoming requests and sends responses.</p>
+    </div>
+    <div class="card">
+      <h3>Data storage</h3>
+      <p>Student records are stored in a JSON file using asynchronous file operations.</p>
+    </div>
+    <div class="card">
+      <h3>Modules</h3>
+      <p>CommonJS separates response formatting, student data, and server logic.</p>
+    </div>
+    <div class="card">
+      <h3>Validation</h3>
+      <p>Checks submitted student data and returns appropriate HTTP status codes.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="eyebrow">03 · API REFERENCE</div>
+  <h2>Available Endpoints</h2>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Endpoint</th><th>Function</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>GET</td><td><span class="endpoint">/</span></td><td>Welcome message and API information</td></tr>
+          <tr><td>GET</td><td><span class="endpoint">/time</span></td><td>Current server time</td></tr>
+          <tr><td>GET</td><td><span class="endpoint">/health</span></td><td>Server status and uptime</td></tr>
+          <tr><td>GET</td><td><span class="endpoint">/students</span></td><td>Retrieve all student records</td></tr>
+          <tr><td>GET</td><td><span class="endpoint">/students/:id</span></td><td>Retrieve one student by ID</td></tr>
+          <tr><td>POST</td><td><span class="endpoint">/students</span></td><td>Create and save a student</td></tr>
+          <tr><td>GET</td><td><span class="endpoint">/about</span></td><td>Read project information</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Unknown routes return HTTP 404. Unsupported methods return HTTP 405. Invalid student data returns HTTP 400.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="eyebrow">04 · PROJECT STRUCTURE</div>
+  <h2>Application Files</h2>
+  <div class="card">
+    <pre><code>anar-nodejs-server/
+│
+├── data/
+│   └── students.json
+│
+├── modules/
+│   ├── response.js
+│   └── studentStore.js
+│
+├── public/
+│   └── about.txt
+│
+├── .env
+├── .gitignore
+├── package.json
+└── server.js</code></pre>
+    <p><code>server.js</code> handles HTTP requests. <code>response.js</code> formats responses. <code>studentStore.js</code> reads and writes student data. The JSON file stores the records.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="eyebrow">05 · RUN THE PROJECT</div>
+  <h2>Start the Server Locally</h2>
+  <div class="card">
+    <p>Open a terminal inside the <code>anar-nodejs-server</code> folder and run:</p>
+    <pre><code>node --version
+npm.cmd start</code></pre>
+    <p>When the server starts, open <code>http://localhost:3000</code> or return to the live demonstration at the top of this page.</p>
+    <div class="note">
+      The server must remain running while you use the live demonstration. Press <code>Ctrl + C</code> in the server terminal to stop it.
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="eyebrow">06 · CONCEPTS DEMONSTRATED</div>
+  <h2>Node.js Concepts</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Node.js HTTP</h3>
+      <p>Creates a server and handles HTTP requests and responses.</p>
+    </div>
+    <div class="card">
+      <h3>CommonJS</h3>
+      <p>Organizes code using <code>require()</code> and <code>module.exports</code>.</p>
+    </div>
+    <div class="card">
+      <h3>File System</h3>
+      <p>Uses <code>fs/promises</code> for asynchronous JSON file operations.</p>
+    </div>
+    <div class="card">
+      <h3>Async/Await</h3>
+      <p>Handles asynchronous tasks without blocking the main event loop.</p>
+    </div>
+    <div class="card">
+      <h3>Routing</h3>
+      <p>Processes different URL paths and HTTP methods.</p>
+    </div>
+    <div class="card">
+      <h3>Error Handling</h3>
+      <p>Validates input and handles errors with suitable status codes.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="eyebrow">07 · DEPLOYMENT</div>
+  <h2>Publishing the Project</h2>
+  <div class="card">
+    <p>This HTML coursework page can be published on GitHub Pages. The Node.js server itself must run locally or on a Node.js hosting platform because GitHub Pages only hosts static websites.</p>
+    <p>The live demonstration on this page connects to the server at <code>localhost:3000</code> on the computer running the browser. Other visitors cannot access your local server through their own browsers.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="eyebrow">08 · CONCLUSION</div>
+  <h2>Project Summary</h2>
+  <div class="card">
+    <p>This project applies the Week 14 Node.js concepts in a working Student Information API. It demonstrates HTTP routing, modular JavaScript, asynchronous file operations, JSON storage, request validation, and error handling.</p>
+    <p><strong>Developer:</strong> Batsuren Anar</p>
+    <p><strong>Student ID:</strong> 202637018</p>
+    <p><strong>University:</strong> Gachon University · Computer Engineering</p>
+  </div>
+</section>
+
+<footer class="footer">
+  BATSUREN ANAR · 202637018<br>
+  GACHON UNIVERSITY · COMPUTER ENGINEERING<br>
+  WEEK 14 #2 · NODE.JS FINAL PROJECT
+</footer>
+
+</main>
+
+<script>
+const API_BASE = "http://localhost:3000";
+
+const themeButton = document.getElementById("themeButton");
+const methodSelect = document.getElementById("method");
+const endpointSelect = document.getElementById("endpoint");
+const postFields = document.getElementById("postFields");
+const output = document.getElementById("apiOutput");
+const responseStatus = document.getElementById("responseStatus");
+const connectionStatus = document.getElementById("connectionStatus");
+const sendButton = document.getElementById("sendButton");
+
+themeButton.addEventListener("click", () => {
+  document.body.classList.toggle("light");
+  themeButton.textContent = document.body.classList.contains("light")
+    ? "🌙 Dark mode"
+    : "☀️ Light mode";
+});
+
+function updateForm() {
+  postFields.hidden = methodSelect.value !== "POST";
+}
+
+methodSelect.addEventListener("change", updateForm);
+
+function showOutput(status, data) {
+  responseStatus.textContent = `HTTP ${status}`;
+  output.textContent = typeof data === "string"
+    ? data
+    : JSON.stringify(data, null, 2);
+}
+
+function setConnection(online) {
+  connectionStatus.textContent = online ? "SERVER ONLINE" : "SERVER OFFLINE";
+  connectionStatus.className = online ? "status online" : "status offline";
+}
+
+async function sendRequest(method, endpoint, body) {
+  sendButton.disabled = true;
+  output.textContent = "Sending request to the Node.js server...";
+  responseStatus.textContent = "Request in progress";
+
+  try {
+    const options = { method, headers: {} };
+
+    if (method === "POST") {
+      options.headers["Content-Type"] = "application/json";
+      options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(API_BASE + endpoint, options);
+    const contentType = response.headers.get("content-type") || "";
+
+    const data = contentType.includes("application/json")
+      ? await response.json()
+      : await response.text();
+
+    showOutput(response.status, data);
+    setConnection(true);
+  } catch (error) {
+    setConnection(false);
+    responseStatus.textContent = "CONNECTION ERROR";
+    output.textContent =
+      "Could not connect to http://localhost:3000.\n\n" +
+      "Check that:\n" +
+      "1. The Node.js server is running.\n" +
+      "2. The server has the required CORS headers enabled.\n" +
+      "3. You are testing this page on the same computer as the server.\n\n" +
+      "Details: " + error.message;
+  } finally {
+    sendButton.disabled = false;
+  }
+}
+
+sendButton.addEventListener("click", () => {
+  const method = methodSelect.value;
+  const endpoint = endpointSelect.value;
+
+  if (method === "POST" && endpoint !== "/students") {
+    showOutput(0, "POST is available only for the /students endpoint.");
+    return;
+  }
+
+  let body;
+
+  if (method === "POST") {
+    const name = document.getElementById("studentName").value.trim();
+    const major = document.getElementById("studentMajor").value.trim();
+    const year = Number(document.getElementById("studentYear").value);
+
+    if (!name || !major || !Number.isInteger(year) || year < 1 || year > 6) {
+      showOutput(0, "Enter a name, major, and a valid year from 1 to 6.");
+      return;
+    }
+
+    body = { name, major, year };
+  }
+
+  sendRequest(method, endpoint, body);
+});
+
+document.getElementById("checkButton").addEventListener("click", () => {
+  sendRequest("GET", "/health");
+});
+
+updateForm();
+sendRequest("GET", "/health");
+</script>
+
+</body>
+</html>

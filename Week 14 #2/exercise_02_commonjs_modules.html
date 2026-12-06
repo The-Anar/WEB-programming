@@ -1,0 +1,752 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Exercise 02 · CommonJS Modules · Anar</title>
+<style>
+:root{
+--bg:#171D2E;--text:#EDF0FF;--muted:#C3C9E8;--card:#222D43;
+--accent:#B7A2FF;--border:#8791C2;--line:#34415D;
+--shadow:rgba(0,0,0,.4);--hero1:#251D40;--hero2:#49366F;
+}
+body.light{
+--bg:#F0EBFF;--text:#292344;--muted:#655B80;--card:#fff;
+--accent:#7957D5;--border:#B0A3D9;--line:#DED5F1;
+--shadow:rgba(41,35,68,.13);--hero1:#E6DCFF;--hero2:#CDBCF5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 Arial,sans-serif}
+main{max-width:1050px;width:calc(100% - 36px);margin:auto;padding-bottom:45px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:24px 2px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn,button{display:inline-block;padding:9px 15px;border:2px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:700 14px Arial;text-decoration:none;cursor:pointer}
+.hero{margin:28px 0;padding:28px 32px;border:1px solid var(--border);border-radius:26px;background:linear-gradient(120deg,var(--hero1),var(--hero2));box-shadow:7px 7px 0 var(--shadow)}
+.eyebrow{font-size:12px;letter-spacing:2px;font-weight:900;color:var(--muted)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.15;margin:10px 0}
+h2{line-height:1.25;margin-top:0}
+h3{margin-top:0}
+.student{font-size:13px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.section{margin:32px 0}
+.card{padding:22px;margin:15px 0;border:2px solid var(--border);border-radius:19px;background:var(--card);box-shadow:4px 5px 0 var(--shadow)}
+.card p,.card li{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid .card{margin:0}
+pre{overflow-x:auto;padding:18px;border:1px solid var(--line);border-radius:13px;background:#111827;color:#E5E7EB;font:14px/1.65 Consolas,monospace}
+code{font-family:Consolas,monospace;color:var(--accent)}
+pre code{color:inherit}
+.note{padding:15px 18px;border-left:4px solid var(--accent);background:var(--hero1);border-radius:8px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+th{color:var(--accent)}
+td{color:var(--muted)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.simulator{background:#111827;color:#E5E7EB;border:1px solid #46516B;border-radius:14px;padding:18px;margin-top:15px}
+.terminal-title{color:#A78BFA;font-size:12px;font-weight:bold;letter-spacing:1px;margin-bottom:12px}
+.simulator input,.simulator select{width:100%;padding:12px;border:1px solid #596780;border-radius:8px;background:#202B3F;color:#fff;font:14px Consolas,monospace;margin:7px 0 12px}
+.simulator button{background:#49366F;color:white;border:1px solid #A78BFA}
+.simulator label{color:#CBD5E1;font-size:13px;font-weight:bold}
+.output{background:#080D17;border:1px solid #34415D;border-radius:9px;padding:14px;min-height:65px;color:#86EFAC;font:14px/1.7 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px}
+.status{color:var(--accent);font-size:13px;font-weight:bold}
+.footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);margin-top:38px;padding:20px;font-size:13px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.hero{padding:22px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 14 #2 · EXERCISE 02</p>
+    <h1>CommonJS Modules</h1>
+    <p>
+        A completed modular Student Management application
+        built with Node.js. Separate the application into reusable
+        modules and connect them with require() and module.exports.
+    </p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<section class="section">
+    <p class="eyebrow">01 · PROJECT OVERVIEW</p>
+    <h2>Student Management System</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>Application Features</h3>
+            <p>This application manages student records using a modular Node.js structure.</p>
+            <ul>
+                <li>Add new students.</li>
+                <li>Find students by ID.</li>
+                <li>Display all student records.</li>
+                <li>Calculate average grades.</li>
+                <li>Update student grades.</li>
+                <li>Remove student records.</li>
+            </ul>
+        </article>
+        <article class="card">
+            <h3>Core Concepts</h3>
+            <p><code>require()</code> imports another CommonJS module.</p>
+            <p><code>module.exports</code> exposes functions and values.</p>
+            <p><code>exports</code> provides a shortcut for adding exported properties.</p>
+            <p>Each JavaScript file can have its own module scope.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · PROJECT STRUCTURE</p>
+    <h2>Modular Application Architecture</h2>
+    <div class="card">
+        <pre><code>student-management/
+│
+├── package.json
+├── index.js
+│
+├── data/
+│   └── students.js
+│
+├── modules/
+│   ├── studentManager.js
+│   └── gradeCalculator.js
+│
+└── utils/
+    └── display.js</code></pre>
+        <p>
+            Each file has a specific responsibility. The main
+            application imports the required functions instead
+            of placing every operation inside one large file.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · EXPORTING MODULES</p>
+    <h2>module.exports</h2>
+    <div class="card">
+        <p>
+            CommonJS uses <code>module.exports</code> to make
+            functions, objects, or values available to other files.
+        </p>
+        <pre><code>// modules/gradeCalculator.js
+
+function calculateAverage(grades) {
+    if (grades.length === 0) {
+        return 0;
+    }
+
+    const total = grades.reduce(
+        (sum, grade) => sum + grade,
+        0
+    );
+
+    return total / grades.length;
+}
+
+function getLetterGrade(average) {
+    if (average >= 90) return "A";
+    if (average >= 80) return "B";
+    if (average >= 70) return "C";
+    if (average >= 60) return "D";
+    return "F";
+}
+
+module.exports = {
+    calculateAverage,
+    getLetterGrade
+};</code></pre>
+        <div class="note">
+            Exporting an object allows another file to access
+            multiple functions through one module import.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · IMPORTING MODULES</p>
+    <h2>require()</h2>
+    <div class="card">
+        <p>
+            The <code>require()</code> function loads an exported
+            module and returns its <code>module.exports</code> value.
+        </p>
+        <pre><code>// index.js
+
+const gradeCalculator =
+    require("./modules/gradeCalculator");
+
+const grades = [92, 85, 88, 95];
+
+const average =
+    gradeCalculator.calculateAverage(grades);
+
+const letter =
+    gradeCalculator.getLetterGrade(average);
+
+console.log("Average:", average);
+console.log("Grade:", letter);</code></pre>
+        <p>Output:</p>
+        <pre><code>Average: 90
+Grade: A</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · STUDENT DATA MODULE</p>
+    <h2>data/students.js</h2>
+    <div class="card">
+        <p>
+            This module stores the initial student records.
+            The application imports the array and uses it as
+            its data source.
+        </p>
+        <pre><code>const students = [
+    {
+        id: 1,
+        name: "Anar Batsuren",
+        grades: [92, 85, 88]
+    },
+    {
+        id: 2,
+        name: "Kim Minjun",
+        grades: [78, 82, 80]
+    },
+    {
+        id: 3,
+        name: "Lee Jisoo",
+        grades: [95, 91, 94]
+    }
+];
+
+module.exports = students;</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · STUDENT MANAGEMENT MODULE</p>
+    <h2>modules/studentManager.js</h2>
+    <div class="card">
+        <p>
+            The student manager contains the main operations
+            for creating, searching, updating, and deleting
+            student records.
+        </p>
+        <pre><code>const students = require("../data/students");
+
+function getAllStudents() {
+    return students;
+}
+
+function findStudent(id) {
+    return students.find(
+        student => student.id === Number(id)
+    );
+}
+
+function addStudent(name, grades = []) {
+    const nextId = students.length
+        ? Math.max(...students.map(s => s.id)) + 1
+        : 1;
+
+    const student = {
+        id: nextId,
+        name,
+        grades
+    };
+
+    students.push(student);
+    return student;
+}
+
+function updateGrades(id, grades) {
+    const student = findStudent(id);
+
+    if (!student) {
+        return null;
+    }
+
+    student.grades = grades;
+    return student;
+}
+
+function removeStudent(id) {
+    const index = students.findIndex(
+        student => student.id === Number(id)
+    );
+
+    if (index === -1) {
+        return false;
+    }
+
+    students.splice(index, 1);
+    return true;
+}
+
+module.exports = {
+    getAllStudents,
+    findStudent,
+    addStudent,
+    updateGrades,
+    removeStudent
+};</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · DISPLAY MODULE</p>
+    <h2>utils/display.js</h2>
+    <div class="card">
+        <p>
+            The display module formats student records and
+            prints them in a readable way.
+        </p>
+        <pre><code>const {
+    calculateAverage,
+    getLetterGrade
+} = require("../modules/gradeCalculator");
+
+function displayStudent(student) {
+    const average =
+        calculateAverage(student.grades);
+
+    const letter = getLetterGrade(average);
+
+    console.log("--------------------------");
+    console.log("ID:", student.id);
+    console.log("Name:", student.name);
+    console.log("Grades:", student.grades.join(", "));
+    console.log("Average:", average.toFixed(2));
+    console.log("Letter grade:", letter);
+}
+
+function displayAllStudents(students) {
+    console.log("\nSTUDENT RECORDS");
+
+    students.forEach(displayStudent);
+
+    console.log("--------------------------");
+}
+
+module.exports = {
+    displayStudent,
+    displayAllStudents
+};</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · MAIN APPLICATION</p>
+    <h2>index.js</h2>
+    <div class="card">
+        <p>
+            The main entry point connects all modules and
+            demonstrates the complete student management workflow.
+        </p>
+        <pre><code>const studentManager =
+    require("./modules/studentManager");
+
+const {
+    displayAllStudents,
+    displayStudent
+} = require("./utils/display");
+
+const {
+    calculateAverage
+} = require("./modules/gradeCalculator");
+
+console.log("STUDENT MANAGEMENT SYSTEM");
+
+// Display initial records
+displayAllStudents(
+    studentManager.getAllStudents()
+);
+
+// Add a student
+console.log("\nADDING A STUDENT");
+
+const newStudent = studentManager.addStudent(
+    "Anar Batsuren",
+    [95, 90, 92]
+);
+
+displayStudent(newStudent);
+
+// Find a student
+console.log("\nSEARCHING FOR STUDENT ID 2");
+
+const found = studentManager.findStudent(2);
+
+if (found) {
+    displayStudent(found);
+}
+
+// Update grades
+console.log("\nUPDATING STUDENT GRADES");
+
+const updated = studentManager.updateGrades(
+    2,
+    [90, 88, 94]
+);
+
+if (updated) {
+    displayStudent(updated);
+}
+
+// Calculate average
+console.log("\nCALCULATING CLASS AVERAGE");
+
+const allStudents =
+    studentManager.getAllStudents();
+
+const classAverages = allStudents.map(student =>
+    calculateAverage(student.grades)
+);
+
+const classAverage =
+    calculateAverage(classAverages);
+
+console.log("Class average:", classAverage.toFixed(2));
+
+// Remove a student
+console.log("\nREMOVING STUDENT ID 3");
+
+const removed = studentManager.removeStudent(3);
+
+console.log("Removed:", removed);
+
+// Display final records
+console.log("\nFINAL STUDENT RECORDS");
+
+displayAllStudents(
+    studentManager.getAllStudents()
+);</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">09 · PACKAGE CONFIGURATION</p>
+    <h2>package.json</h2>
+    <div class="card">
+        <pre><code>{
+    "name": "student-management",
+    "version": "1.0.0",
+    "description": "Modular Node.js Student Management System",
+    "main": "index.js",
+    "scripts": {
+        "start": "node index.js"
+    }
+}</code></pre>
+        <h3>Run the project</h3>
+        <pre><code>mkdir student-management
+cd student-management
+npm init -y
+
+# Create the folders and JavaScript files
+# using the project structure above.
+
+npm start</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">10 · INTERACTIVE APPLICATION</p>
+    <h2>Student Management Preview</h2>
+    <div class="card">
+        <p>
+            This browser preview demonstrates the same
+            student-management operations using JavaScript.
+            The actual Node.js project above runs locally
+            through the Node.js runtime.
+        </p>
+
+        <div class="simulator">
+            <div class="terminal-title">ANAR STUDENT MANAGER · PREVIEW</div>
+
+            <label for="studentName">Student name</label>
+            <input id="studentName" type="text" value="Anar Batsuren">
+
+            <label for="studentGrades">Grades (comma-separated)</label>
+            <input id="studentGrades" type="text" value="95,90,92">
+
+            <label for="studentId">Student ID</label>
+            <input id="studentId" type="number" min="1" value="1">
+
+            <div class="actions">
+                <button type="button" id="addStudent">Add student</button>
+                <button type="button" id="findStudent">Find student</button>
+                <button type="button" id="updateStudent">Update grades</button>
+                <button type="button" id="removeStudent">Remove student</button>
+                <button type="button" id="showStudents">Show all</button>
+            </div>
+
+            <p class="status" id="status" aria-live="polite">Application initialized.</p>
+            <div class="output" id="output">STUDENT MANAGEMENT SYSTEM
+Ready.</div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">11 · COMMONJS VS ES MODULES</p>
+    <h2>Module System Comparison</h2>
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Feature</th><th>CommonJS</th><th>ES Modules</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Import</td><td>require()</td><td>import</td></tr>
+                    <tr><td>Export</td><td>module.exports</td><td>export</td></tr>
+                    <tr><td>Loading</td><td>Traditionally synchronous</td><td>Static module imports</td></tr>
+                    <tr><td>File extension</td><td>.js / .cjs</td><td>.js / .mjs</td></tr>
+                    <tr><td>Node support</td><td>Supported</td><td>Supported</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <h3>ES Module example</h3>
+        <pre><code>// gradeCalculator.js
+
+export function calculateAverage(grades) {
+    return grades.reduce((a, b) => a + b, 0)
+        / grades.length;
+}
+
+// index.js
+
+import { calculateAverage }
+    from "./gradeCalculator.js";
+
+console.log(calculateAverage([90, 80, 100]));</code></pre>
+        <div class="note">
+            This project uses CommonJS. In a Node.js project,
+            ES Modules can be enabled with the .mjs extension
+            or by setting "type": "module" in package.json.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">12 · FINAL RESULT</p>
+    <h2>Application Output</h2>
+    <div class="card">
+        <pre><code>STUDENT MANAGEMENT SYSTEM
+
+STUDENT RECORDS
+--------------------------
+ID: 1
+Name: Anar Batsuren
+Grades: 92, 85, 88
+Average: 88.33
+Letter grade: B
+--------------------------
+
+ADDING A STUDENT
+ID: 4
+Name: Anar Batsuren
+Grades: 95, 90, 92
+Average: 92.33
+Letter grade: A
+
+SEARCHING FOR STUDENT ID 2
+ID: 2
+Name: Kim Minjun
+
+UPDATING STUDENT GRADES
+ID: 2
+Grades: 90, 88, 94
+
+CALCULATING CLASS AVERAGE
+Class average: 91.44
+
+REMOVING STUDENT ID 3
+Removed: true</code></pre>
+        <p>
+            The output demonstrates how separate modules
+            cooperate to perform operations in one application.
+        </p>
+    </div>
+</section>
+
+<div class="actions">
+    <a class="btn" href="exercise_01_file_operations.html">← Previous exercise</a>
+    <a class="btn" href="index.html">Section home</a>
+    <a class="btn" href="exercise_03_directory_listing.html">Next exercise →</a>
+</div>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING · WEEK 14 #2
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById("theme");
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains("light")
+        ? "🌙 Dark mode"
+        : "☀️ Light mode";
+}
+
+themeButton.addEventListener("click", () => {
+    document.body.classList.toggle("light");
+    syncThemeButton();
+});
+syncThemeButton();
+
+// Browser-only preview data.
+let students = [
+    {id:1,name:"Anar Batsuren",grades:[92,85,88]},
+    {id:2,name:"Kim Minjun",grades:[78,82,80]},
+    {id:3,name:"Lee Jisoo",grades:[95,91,94]}
+];
+
+function average(grades) {
+    if (!grades.length) return 0;
+    return grades.reduce((sum, grade) => sum + grade, 0)
+        / grades.length;
+}
+
+function letterGrade(value) {
+    if (value >= 90) return "A";
+    if (value >= 80) return "B";
+    if (value >= 70) return "C";
+    if (value >= 60) return "D";
+    return "F";
+}
+
+function studentDetails(student) {
+    const avg = average(student.grades);
+
+    return [
+        `ID: ${student.id}`,
+        `Name: ${student.name}`,
+        `Grades: ${student.grades.join(", ")}`,
+        `Average: ${avg.toFixed(2)}`,
+        `Letter grade: ${letterGrade(avg)}`
+    ].join("\n");
+}
+
+function parseGrades() {
+    const raw = document.getElementById("studentGrades").value;
+    const grades = raw.split(",").map(value => value.trim());
+
+    if (!grades.length || grades.some(value =>
+        value === "" || !Number.isFinite(Number(value)) ||
+        Number(value) < 0 || Number(value) > 100
+    )) {
+        throw new Error("Enter valid grades between 0 and 100.");
+    }
+
+    return grades.map(Number);
+}
+
+function show(message, state = "Operation completed.") {
+    document.getElementById("output").textContent = message;
+    document.getElementById("status").textContent = state;
+}
+
+function selectedStudent() {
+    const id = Number(document.getElementById("studentId").value);
+
+    if (!Number.isInteger(id) || id < 1) {
+        throw new Error("Enter a valid student ID.");
+    }
+
+    return students.find(student => student.id === id);
+}
+
+document.getElementById("addStudent").addEventListener("click", () => {
+    try {
+        const name = document.getElementById("studentName").value.trim();
+        if (!name) throw new Error("Student name cannot be empty.");
+
+        const grades = parseGrades();
+        const id = students.length
+            ? Math.max(...students.map(student => student.id)) + 1
+            : 1;
+
+        const student = {id,name,grades};
+        students.push(student);
+
+        document.getElementById("studentId").value = id;
+        show(studentDetails(student), `Student ${id} added.`);
+    } catch (error) {
+        show(error.message, "Could not add student.");
+    }
+});
+
+document.getElementById("findStudent").addEventListener("click", () => {
+    try {
+        const student = selectedStudent();
+
+        if (!student) {
+            show("No student found with that ID.", "Search completed.");
+            return;
+        }
+
+        show(studentDetails(student), "Student found.");
+    } catch (error) {
+        show(error.message, "Search failed.");
+    }
+});
+
+document.getElementById("updateStudent").addEventListener("click", () => {
+    try {
+        const student = selectedStudent();
+
+        if (!student) {
+            show("No student found with that ID.", "Update failed.");
+            return;
+        }
+
+        student.grades = parseGrades();
+        show(studentDetails(student), "Grades updated.");
+    } catch (error) {
+        show(error.message, "Update failed.");
+    }
+});
+
+document.getElementById("removeStudent").addEventListener("click", () => {
+    try {
+        const id = Number(document.getElementById("studentId").value);
+        const index = students.findIndex(student => student.id === id);
+
+        if (index === -1) {
+            show("No student found with that ID.", "Removal failed.");
+            return;
+        }
+
+        const removed = students.splice(index, 1)[0];
+        show(`Removed student:\n${studentDetails(removed)}`, "Student removed.");
+    } catch (error) {
+        show(error.message, "Removal failed.");
+    }
+});
+
+document.getElementById("showStudents").addEventListener("click", () => {
+    if (!students.length) {
+        show("No student records available.", "Directory is empty.");
+        return;
+    }
+
+    const result = students.map(studentDetails).join("\n\n");
+    show(result, `${students.length} student records displayed.`);
+});
+</script>
+</body>
+</html>

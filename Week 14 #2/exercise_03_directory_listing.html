@@ -1,0 +1,637 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Exercise 03 · Directory Inspector · Anar</title>
+<style>
+:root{
+--bg:#171D2E;--text:#EDF0FF;--muted:#C3C9E8;--card:#222D43;
+--accent:#B7A2FF;--border:#8791C2;--line:#34415D;
+--shadow:rgba(0,0,0,.4);--hero1:#251D40;--hero2:#49366F;
+}
+body.light{
+--bg:#F0EBFF;--text:#292344;--muted:#655B80;--card:#fff;
+--accent:#7957D5;--border:#B0A3D9;--line:#DED5F1;
+--shadow:rgba(41,35,68,.13);--hero1:#E6DCFF;--hero2:#CDBCF5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 Arial,sans-serif}
+main{max-width:1050px;width:calc(100% - 36px);margin:auto;padding-bottom:45px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:24px 2px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn,button{display:inline-block;padding:9px 15px;border:2px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:700 14px Arial;text-decoration:none;cursor:pointer}
+.hero{margin:28px 0;padding:28px 32px;border:1px solid var(--border);border-radius:26px;background:linear-gradient(120deg,var(--hero1),var(--hero2));box-shadow:7px 7px 0 var(--shadow)}
+.eyebrow{font-size:12px;letter-spacing:2px;font-weight:900;color:var(--muted)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.15;margin:10px 0}
+h2{line-height:1.25;margin-top:0}
+h3{margin-top:0}
+.student{font-size:13px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.section{margin:32px 0}
+.card{padding:22px;margin:15px 0;border:2px solid var(--border);border-radius:19px;background:var(--card);box-shadow:4px 5px 0 var(--shadow)}
+.card p,.card li{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid .card{margin:0}
+pre{overflow-x:auto;padding:18px;border:1px solid var(--line);border-radius:13px;background:#111827;color:#E5E7EB;font:14px/1.65 Consolas,monospace}
+code{font-family:Consolas,monospace;color:var(--accent)}
+pre code{color:inherit}
+.note{padding:15px 18px;border-left:4px solid var(--accent);background:var(--hero1);border-radius:8px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+th{color:var(--accent)}
+td{color:var(--muted)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.simulator{background:#111827;color:#E5E7EB;border:1px solid #46516B;border-radius:14px;padding:18px;margin-top:15px}
+.terminal-title{color:#A78BFA;font-size:12px;font-weight:bold;letter-spacing:1px;margin-bottom:12px}
+.simulator input,.simulator select{width:100%;padding:12px;border:1px solid #596780;border-radius:8px;background:#202B3F;color:#fff;font:14px Consolas,monospace;margin:7px 0 12px}
+.simulator button{background:#49366F;color:white;border:1px solid #A78BFA}
+.simulator label{color:#CBD5E1;font-size:13px;font-weight:bold}
+.output{background:#080D17;border:1px solid #34415D;border-radius:9px;padding:14px;min-height:65px;color:#86EFAC;font:14px/1.7 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px}
+.status{color:var(--accent);font-size:13px;font-weight:bold}
+.footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);margin-top:38px;padding:20px;font-size:13px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.hero{padding:22px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 14 #2 · EXERCISE 03</p>
+    <h1>Directory Inspector</h1>
+    <p>
+        A completed Node.js directory inspection application.
+        Explore folders, identify file types, calculate file sizes,
+        and generate organized directory reports.
+    </p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<section class="section">
+    <p class="eyebrow">01 · PROJECT OVERVIEW</p>
+    <h2>Directory Inspector Application</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>Application Features</h3>
+            <p>The Directory Inspector analyzes the contents of a directory and produces useful information about its files.</p>
+            <ul>
+                <li>Read directory entries.</li>
+                <li>Distinguish files from folders.</li>
+                <li>Display file extensions.</li>
+                <li>Calculate file sizes.</li>
+                <li>Count files by extension.</li>
+                <li>Generate a directory summary.</li>
+            </ul>
+        </article>
+        <article class="card">
+            <h3>Node.js Modules</h3>
+            <p><code>node:fs/promises</code> reads directory contents and file metadata.</p>
+            <p><code>node:path</code> extracts filenames, extensions, and paths.</p>
+            <p><code>async/await</code> handles asynchronous filesystem operations.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · PROJECT STRUCTURE</p>
+    <h2>Directory Example</h2>
+    <div class="card">
+        <pre><code>directory-inspector/
+│
+├── package.json
+├── index.js
+│
+└── sample-files/
+    ├── report.pdf
+    ├── notes.txt
+    ├── photo.jpg
+    ├── app.js
+    └── documents/
+        ├── invoice.pdf
+        └── readme.txt</code></pre>
+        <p>
+            The application scans the selected directory and
+            produces a report about its contents. The sample-files
+            folder is used as the default inspection target.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · READING DIRECTORIES</p>
+    <h2>Using fs.readdir()</h2>
+    <div class="card">
+        <p>
+            The <code>readdir()</code> method reads the contents
+            of a directory and returns its entries.
+        </p>
+        <pre><code>const fs = require("node:fs/promises");
+
+async function listDirectory(directory) {
+    const entries = await fs.readdir(directory);
+
+    console.log(entries);
+}
+
+listDirectory("./sample-files");</code></pre>
+        <p>Example output:</p>
+        <pre><code>[
+  "app.js",
+  "documents",
+  "notes.txt",
+  "photo.jpg",
+  "report.pdf"
+]</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · DIRECTORY ENTRY TYPES</p>
+    <h2>Using withFileTypes</h2>
+    <div class="card">
+        <p>
+            By default, <code>readdir()</code> returns entry names.
+            Passing <code>withFileTypes: true</code> returns
+            Dirent objects with methods for identifying entry types.
+        </p>
+        <pre><code>const entries = await fs.readdir(directory, {
+    withFileTypes: true
+});
+
+for (const entry of entries) {
+    if (entry.isFile()) {
+        console.log("FILE:", entry.name);
+    }
+
+    if (entry.isDirectory()) {
+        console.log("DIR:", entry.name);
+    }
+}</code></pre>
+        <p>Example output:</p>
+        <pre><code>FILE: app.js
+DIR: documents
+FILE: notes.txt
+FILE: photo.jpg
+FILE: report.pdf</code></pre>
+        <div class="note">
+            Dirent objects make it possible to distinguish
+            files and directories without calling stat() on every entry.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · PATH MODULE</p>
+    <h2>Working with File Paths</h2>
+    <div class="card">
+        <p>The path module provides methods for handling file and directory names across operating systems.</p>
+        <pre><code>const path = require("node:path");
+
+const filePath = "/project/files/report.pdf";
+
+console.log(path.basename(filePath));
+console.log(path.dirname(filePath));
+console.log(path.extname(filePath));</code></pre>
+        <p>Output:</p>
+        <pre><code>report.pdf
+/project/files
+.pdf</code></pre>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Method</th><th>Purpose</th></tr></thead>
+                <tbody>
+                    <tr><td>path.basename()</td><td>Returns the final part of a path.</td></tr>
+                    <tr><td>path.dirname()</td><td>Returns the parent directory.</td></tr>
+                    <tr><td>path.extname()</td><td>Returns the file extension.</td></tr>
+                    <tr><td>path.join()</td><td>Combines path segments.</td></tr>
+                    <tr><td>path.resolve()</td><td>Creates an absolute path.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · FILE METADATA</p>
+    <h2>Inspecting File Sizes</h2>
+    <div class="card">
+        <p>
+            The <code>stat()</code> method returns metadata about a
+            file. Its <code>size</code> property represents the
+            file size in bytes.
+        </p>
+        <pre><code>async function inspectFile(filePath) {
+    const stats = await fs.stat(filePath);
+
+    return {
+        size: stats.size,
+        isFile: stats.isFile(),
+        isDirectory: stats.isDirectory(),
+        modified: stats.mtime
+    };
+}</code></pre>
+        <p>File size can be converted into kilobytes:</p>
+        <pre><code>const sizeInKB = stats.size / 1024;
+
+console.log(`${sizeInKB.toFixed(2)} KB`);</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · COMPLETE IMPLEMENTATION</p>
+    <h2>index.js</h2>
+    <div class="card">
+        <p>
+            This complete application scans a directory,
+            analyzes each file, and generates a summary grouped
+            by file extension.
+        </p>
+        <pre><code>const fs = require("node:fs/promises");
+const path = require("node:path");
+
+const TARGET_DIR = path.join(__dirname, "sample-files");
+
+function formatSize(bytes) {
+    if (bytes < 1024) {
+        return `${bytes} B`;
+    }
+
+    if (bytes < 1024 * 1024) {
+        return `${(bytes / 1024).toFixed(2)} KB`;
+    }
+
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+async function inspectDirectory(directory) {
+    const entries = await fs.readdir(directory, {
+        withFileTypes: true
+    });
+
+    const report = [];
+
+    for (const entry of entries) {
+        const fullPath = path.join(directory, entry.name);
+
+        if (entry.isDirectory()) {
+            report.push({
+                name: entry.name,
+                type: "Directory",
+                extension: "-",
+                size: "-"
+            });
+
+            continue;
+        }
+
+        if (entry.isFile()) {
+            const stats = await fs.stat(fullPath);
+
+            report.push({
+                name: entry.name,
+                type: "File",
+                extension: path.extname(entry.name) || "(none)",
+                size: formatSize(stats.size)
+            });
+        }
+    }
+
+    return report;
+}
+
+function createSummary(report) {
+    const summary = {
+        totalFiles: 0,
+        totalDirectories: 0,
+        totalBytes: 0,
+        extensions: {}
+    };
+
+    for (const item of report) {
+        if (item.type === "Directory") {
+            summary.totalDirectories++;
+            continue;
+        }
+
+        summary.totalFiles++;
+
+        const extension = item.extension;
+
+        summary.extensions[extension] =
+            (summary.extensions[extension] || 0) + 1;
+    }
+
+    return summary;
+}
+
+async function main() {
+    try {
+        const report = await inspectDirectory(TARGET_DIR);
+
+        console.log("\nDIRECTORY INSPECTOR");
+        console.log("===================");
+
+        for (const item of report) {
+            console.log(
+                `${item.type.padEnd(10)} ` +
+                `${item.name.padEnd(20)} ` +
+                `${item.extension.padEnd(10)} ` +
+                `${item.size}`
+            );
+        }
+
+        const summary = createSummary(report);
+
+        console.log("\nSUMMARY");
+        console.log("===================");
+        console.log("Files:", summary.totalFiles);
+        console.log("Directories:", summary.totalDirectories);
+        console.log("Extensions:", summary.extensions);
+
+    } catch (error) {
+        console.error("Inspection failed:", error.message);
+        process.exitCode = 1;
+    }
+}
+
+main();</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · APPLICATION CONFIGURATION</p>
+    <h2>package.json</h2>
+    <div class="card">
+        <pre><code>{
+    "name": "directory-inspector",
+    "version": "1.0.0",
+    "description": "Node.js Directory Inspector",
+    "main": "index.js",
+    "scripts": {
+        "start": "node index.js"
+    }
+}</code></pre>
+        <h3>Run the application</h3>
+        <pre><code>mkdir directory-inspector
+cd directory-inspector
+npm init -y
+
+# Create index.js and sample-files/
+
+npm start</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">09 · INTERACTIVE APPLICATION</p>
+    <h2>Directory Inspector Preview</h2>
+    <div class="card">
+        <p>
+            Explore a simulated directory containing different
+            file types. Select a file to inspect its metadata,
+            or generate a summary of the directory.
+        </p>
+        <div class="simulator">
+            <div class="terminal-title">ANAR DIRECTORY INSPECTOR · PREVIEW</div>
+            <label for="directorySelect">Directory</label>
+            <select id="directorySelect">
+                <option value="root">sample-files/</option>
+                <option value="documents">sample-files/documents/</option>
+                <option value="images">sample-files/images/</option>
+            </select>
+
+            <label for="entrySelect">Select file or directory entry</label>
+            <select id="entrySelect">
+                <option value="report.pdf">report.pdf</option>
+            </select>
+
+            <div class="actions">
+                <button type="button" id="inspect">Inspect entry</button>
+                <button type="button" id="summary">Directory summary</button>
+                <button type="button" id="tree">Show directory tree</button>
+            </div>
+
+            <p class="status" id="status" aria-live="polite">Ready.</p>
+            <div class="output" id="output">Directory Inspector initialized.</div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">10 · EXPECTED RESULT</p>
+    <h2>Terminal Output</h2>
+    <div class="card">
+        <pre><code>DIRECTORY INSPECTOR
+===================
+File       app.js               .js        1.20 KB
+Directory  documents            -          -
+File       notes.txt            .txt       0.45 KB
+File       photo.jpg            .jpg       2.10 MB
+File       report.pdf           .pdf       450.00 KB
+
+SUMMARY
+===================
+Files: 4
+Directories: 1
+Extensions: {
+  '.js': 1,
+  '.txt': 1,
+  '.jpg': 1,
+  '.pdf': 1
+}</code></pre>
+        <p>
+            The displayed names and sizes are example output.
+            Actual results depend on the contents of the directory.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">11 · TECHNICAL NOTES</p>
+    <h2>Important Implementation Details</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>path.join()</h3>
+            <p>Builds filesystem paths using the correct separator for the current operating system.</p>
+        </article>
+        <article class="card">
+            <h3>path.extname()</h3>
+            <p>Extracts the extension, making it useful for grouping files by type.</p>
+        </article>
+        <article class="card">
+            <h3>fs.readdir()</h3>
+            <p>Reads directory entries asynchronously and returns a Promise.</p>
+        </article>
+        <article class="card">
+            <h3>fs.stat()</h3>
+            <p>Provides metadata such as file size and modification time.</p>
+        </article>
+    </div>
+</section>
+
+<div class="actions">
+    <a class="btn" href="exercise_02_commonjs_modules.html">← Previous exercise</a>
+    <a class="btn" href="index.html">Section home</a>
+    <a class="btn" href="exercise_04_npm_project.html">Next exercise →</a>
+</div>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING · WEEK 14 #2
+</footer>
+</main>
+
+<script>
+const themeButton = document.getElementById("theme");
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains("light")
+        ? "🌙 Dark mode"
+        : "☀️ Light mode";
+}
+
+themeButton.addEventListener("click", () => {
+    document.body.classList.toggle("light");
+    syncThemeButton();
+});
+syncThemeButton();
+
+// Browser demonstration data. These are sample entries,
+// not actual files on the user's computer.
+const directories = {
+    root: [
+        {name:"app.js",type:"File",extension:".js",size:1229,modified:"2026-12-01"},
+        {name:"documents",type:"Directory",extension:"-",size:0,modified:"2026-11-30"},
+        {name:"notes.txt",type:"File",extension:".txt",size:461,modified:"2026-12-02"},
+        {name:"photo.jpg",type:"File",extension:".jpg",size:2150400,modified:"2026-11-29"},
+        {name:"report.pdf",type:"File",extension:".pdf",size:460800,modified:"2026-12-03"}
+    ],
+    documents: [
+        {name:"invoice.pdf",type:"File",extension:".pdf",size:327680,modified:"2026-12-01"},
+        {name:"readme.txt",type:"File",extension:".txt",size:512,modified:"2026-12-02"}
+    ],
+    images: [
+        {name:"banner.png",type:"File",extension:".png",size:1024000,modified:"2026-11-27"},
+        {name:"profile.jpg",type:"File",extension:".jpg",size:204800,modified:"2026-11-28"}
+    ]
+};
+
+const directorySelect = document.getElementById("directorySelect");
+const entrySelect = document.getElementById("entrySelect");
+const output = document.getElementById("output");
+const status = document.getElementById("status");
+
+function formatSize(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function getCurrentEntries() {
+    return directories[directorySelect.value];
+}
+
+function updateEntries() {
+    const entries = getCurrentEntries();
+    entrySelect.replaceChildren();
+
+    entries.forEach(entry => {
+        const option = document.createElement("option");
+        option.value = entry.name;
+        option.textContent = `${entry.type}: ${entry.name}`;
+        entrySelect.appendChild(option);
+    });
+
+    status.textContent = `${entries.length} entries loaded.`;
+    output.textContent = `Directory: ${directorySelect.options[directorySelect.selectedIndex].text}\n${entries.map(entry => entry.name).join("\n")}`;
+}
+
+directorySelect.addEventListener("change", updateEntries);
+
+document.getElementById("inspect").addEventListener("click", () => {
+    const entry = getCurrentEntries().find(
+        item => item.name === entrySelect.value
+    );
+
+    if (!entry) {
+        status.textContent = "Entry not found.";
+        return;
+    }
+
+    const details = [
+        `Name: ${entry.name}`,
+        `Type: ${entry.type}`,
+        `Extension: ${entry.extension}`,
+        `Size: ${entry.type === "File" ? formatSize(entry.size) : "N/A"}`,
+        `Modified: ${entry.modified}`
+    ];
+
+    status.textContent = `Inspecting ${entry.name}`;
+    output.textContent = details.join("\n");
+});
+
+document.getElementById("summary").addEventListener("click", () => {
+    const entries = getCurrentEntries();
+    const files = entries.filter(entry => entry.type === "File");
+    const folders = entries.filter(entry => entry.type === "Directory");
+
+    const totalBytes = files.reduce(
+        (total, file) => total + file.size,
+        0
+    );
+
+    const extensions = {};
+
+    files.forEach(file => {
+        extensions[file.extension] =
+            (extensions[file.extension] || 0) + 1;
+    });
+
+    status.textContent = "Directory summary generated.";
+    output.textContent =
+        `TOTAL FILES: ${files.length}\n` +
+        `TOTAL DIRECTORIES: ${folders.length}\n` +
+        `TOTAL SIZE: ${formatSize(totalBytes)}\n\n` +
+        `FILES BY EXTENSION:\n` +
+        Object.entries(extensions)
+            .map(([extension, count]) => `${extension}: ${count}`)
+            .join("\n");
+});
+
+document.getElementById("tree").addEventListener("click", () => {
+    const key = directorySelect.value;
+    const entries = getCurrentEntries();
+    const folderName = directorySelect.options[
+        directorySelect.selectedIndex
+    ].text;
+
+    const lines = [folderName];
+
+    entries.forEach((entry, index) => {
+        const last = index === entries.length - 1;
+        const prefix = last ? "└── " : "├── ";
+        const suffix = entry.type === "Directory" ? "/" : "";
+        lines.push(prefix + entry.name + suffix);
+    });
+
+    status.textContent = "Directory tree displayed.";
+    output.textContent = lines.join("\n");
+});
+
+updateEntries();
+</script>
+</body>
+</html>

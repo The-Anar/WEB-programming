@@ -1,0 +1,14 @@
+ANAR NODE.JS HTTP SERVER
+
+Project: Student Information API
+Developer: Batsuren Anar
+University: Gachon University
+Department: Computer Engineering
+
+Features:
+- Node.js HTTP server
+- GET and POST routes
+- JSON file persistence
+- CommonJS modules
+- Asynchronous file operations
+- Request validation and error handling

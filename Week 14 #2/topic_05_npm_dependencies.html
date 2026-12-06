@@ -1,0 +1,1108 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Topic 05 · npm & Dependencies · Anar</title>
+
+<style>
+:root {
+    color-scheme:dark;
+    --bg:#171D2E;
+    --text:#EDF0FF;
+    --muted:#C3C9E8;
+    --card:#222D43;
+    --accent:#B7A2FF;
+    --border:#8791C2;
+    --line:#34415D;
+    --shadow:rgba(0,0,0,.4);
+    --hero1:#251D40;
+    --hero2:#49366F;
+}
+body.light {
+    color-scheme:light;
+    --bg:#F0EBFF;
+    --text:#292344;
+    --muted:#655B80;
+    --card:#fff;
+    --accent:#7957D5;
+    --border:#B0A3D9;
+    --line:#DED5F1;
+    --shadow:rgba(41,35,68,.13);
+    --hero1:#E6DCFF;
+    --hero2:#CDBCF5;
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font:16px/1.7 Arial,sans-serif;
+}
+main {
+    max-width:1050px;
+    width:calc(100% - 36px);
+    margin:auto;
+    padding-bottom:45px;
+}
+.top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    padding:24px 2px 18px;
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+}
+.brand {font-weight:900;letter-spacing:1px}
+.actions {display:flex;gap:10px;flex-wrap:wrap}
+.btn,button {
+    display:inline-block;
+    padding:9px 15px;
+    border:2px solid var(--border);
+    border-radius:14px;
+    background:var(--card);
+    color:var(--text);
+    font:700 14px Arial;
+    text-decoration:none;
+    cursor:pointer;
+}
+.hero {
+    margin:28px 0;
+    padding:28px 32px;
+    border:1px solid var(--border);
+    border-radius:26px;
+    background:linear-gradient(120deg,var(--hero1),var(--hero2));
+    box-shadow:7px 7px 0 var(--shadow);
+}
+.eyebrow {
+    font-size:12px;
+    letter-spacing:2px;
+    font-weight:900;
+    color:var(--muted);
+}
+h1 {font-size:clamp(32px,5vw,46px);line-height:1.15;margin:10px 0}
+h2 {line-height:1.25;margin-top:0}
+h3 {margin-top:0}
+.student {
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:1px;
+    color:var(--muted);
+}
+.section {margin:32px 0}
+.card {
+    padding:22px;
+    margin:15px 0;
+    border:2px solid var(--border);
+    border-radius:19px;
+    background:var(--card);
+    box-shadow:4px 5px 0 var(--shadow);
+}
+.card p,.card li {color:var(--muted)}
+.grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+}
+.grid .card {margin:0}
+pre {
+    overflow-x:auto;
+    padding:18px;
+    border:1px solid var(--line);
+    border-radius:13px;
+    background:#111827;
+    color:#E5E7EB;
+    font:14px/1.65 Consolas,monospace;
+}
+code {font-family:Consolas,monospace;color:var(--accent)}
+pre code {color:inherit}
+.note {
+    padding:15px 18px;
+    border-left:4px solid var(--accent);
+    background:var(--hero1);
+    border-radius:8px;
+}
+.table-wrap {overflow-x:auto}
+table {width:100%;border-collapse:collapse;min-width:500px}
+th,td {text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+th {color:var(--accent)}
+td {color:var(--muted)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible {
+    outline:3px solid var(--accent);
+    outline-offset:3px;
+}
+.simulator {
+    background:#111827;
+    color:#E5E7EB;
+    border:1px solid #46516B;
+    border-radius:14px;
+    padding:18px;
+    margin-top:15px;
+}
+.terminal-title {
+    color:#A78BFA;
+    font-size:12px;
+    font-weight:bold;
+    letter-spacing:1px;
+    margin-bottom:12px;
+}
+.simulator select,.simulator input,.simulator textarea {
+    width:100%;
+    padding:12px;
+    border:1px solid #596780;
+    border-radius:8px;
+    background:#202B3F;
+    color:#fff;
+    font:14px Consolas,monospace;
+    margin:7px 0 12px;
+}
+.simulator textarea {min-height:100px;resize:vertical}
+.simulator button {
+    background:#49366F;
+    color:white;
+    border:1px solid #A78BFA;
+}
+.simulator label {
+    color:#CBD5E1;
+    font-size:13px;
+    font-weight:bold;
+}
+.output {
+    background:#080D17;
+    border:1px solid #34415D;
+    border-radius:9px;
+    padding:14px;
+    min-height:65px;
+    color:#86EFAC;
+    font:14px/1.7 Consolas,monospace;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    margin-top:12px;
+}
+.hint {color:#AAB3C5;font-size:12px}
+.feedback {
+    padding:12px;
+    border-radius:9px;
+    margin-top:12px;
+    display:none;
+}
+.feedback.show {display:block}
+.feedback.good {background:#123B2D;color:#86EFAC}
+.feedback.bad {background:#45232B;color:#FCA5A5}
+.quiz-option {
+    display:block;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    margin:8px 0;
+    cursor:pointer;
+    color:var(--muted);
+}
+.quiz-option:has(input:checked) {border-color:var(--accent)}
+.quiz-option input {margin-right:8px}
+.flow {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:20px 0;
+}
+.flow-step {
+    background:var(--hero1);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px;
+    text-align:center;
+    flex:1;
+    min-width:120px;
+}
+.flow-arrow {color:var(--accent);font-size:22px;font-weight:bold}
+details {
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:13px;
+    margin-top:12px;
+}
+summary {cursor:pointer;color:var(--accent);font-weight:bold}
+.footer {
+    text-align:center;
+    color:var(--muted);
+    border-top:1px solid var(--line);
+    margin-top:38px;
+    padding:20px;
+    font-size:13px;
+}
+@media(max-width:650px) {
+    .grid {grid-template-columns:1fr}
+    .hero {padding:22px}
+    .top {align-items:flex-start;flex-direction:column}
+    .flow-arrow {transform:rotate(90deg)}
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 14 #2 · TOPIC 05</p>
+    <h1>npm & Project Dependencies</h1>
+    <p>
+        Learn how Node.js projects manage packages, install external
+        libraries, configure scripts, and organize dependencies.
+    </p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<section class="section">
+    <p class="eyebrow">01 · LEARNING OBJECTIVES</p>
+    <h2>What You Will Learn</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>npm Basics</h3>
+            <p>Understand npm and package management in Node.js.</p>
+        </article>
+        <article class="card">
+            <h3>package.json</h3>
+            <p>Configure project metadata, scripts, and dependencies.</p>
+        </article>
+        <article class="card">
+            <h3>Dependencies</h3>
+            <p>Install and manage production and development packages.</p>
+        </article>
+        <article class="card">
+            <h3>Version Control</h3>
+            <p>Understand semantic versioning and the purpose of package-lock.json.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · INTRODUCTION</p>
+    <h2>What Is npm?</h2>
+    <div class="card">
+        <p>
+            npm stands for Node Package Manager. It is the standard
+            package manager commonly used with Node.js.
+        </p>
+        <p>
+            Developers use npm to install, update, remove, and manage
+            reusable JavaScript packages.
+        </p>
+        <div class="note">
+            A package is reusable code that can be added to a project.
+            Instead of building everything from scratch, developers
+            can use existing packages.
+        </div>
+
+        <h3>Check your installed versions</h3>
+        <pre><code>node --version
+npm --version</code></pre>
+        <p>
+            These commands display the installed Node.js and npm versions.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · PROJECT INITIALIZATION</p>
+    <h2>Creating a Node.js Project</h2>
+    <div class="card">
+        <p>
+            Before installing packages, initialize your project.
+            npm can generate a <code>package.json</code> file.
+        </p>
+
+        <h3>Step 1 — Create a project folder</h3>
+        <pre><code>mkdir my-node-project
+cd my-node-project</code></pre>
+
+        <h3>Step 2 — Initialize npm</h3>
+        <pre><code>npm init -y</code></pre>
+
+        <p>
+            The <code>-y</code> option accepts the default answers
+            and creates the configuration file automatically.
+        </p>
+
+        <h3>Step 3 — Inspect the project</h3>
+        <pre><code>dir</code></pre>
+
+        <div class="note">
+            After initialization, your project contains a
+            <code>package.json</code> file.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · PACKAGE.JSON</p>
+    <h2>Understanding package.json</h2>
+    <div class="card">
+        <p>
+            <code>package.json</code> is the main configuration file
+            for an npm project.
+        </p>
+
+        <pre><code>{
+  "name": "my-node-project",
+  "version": "1.0.0",
+  "description": "My first Node.js project",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}</code></pre>
+
+        <h3>Important fields</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Field</th><th>Purpose</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>name</td><td>Project name.</td></tr>
+                    <tr><td>version</td><td>Current project version.</td></tr>
+                    <tr><td>description</td><td>Short project explanation.</td></tr>
+                    <tr><td>main</td><td>Package entry point.</td></tr>
+                    <tr><td>scripts</td><td>Reusable command shortcuts.</td></tr>
+                    <tr><td>dependencies</td><td>Packages needed by the application.</td></tr>
+                    <tr><td>devDependencies</td><td>Packages used during development.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · INTERACTIVE DEMONSTRATION</p>
+    <h2>package.json Playground</h2>
+    <div class="card">
+        <p>
+            Change the project name and version to see how
+            package.json configuration is structured.
+        </p>
+
+        <div class="simulator">
+            <div class="terminal-title">PACKAGE.JSON SIMULATOR</div>
+
+            <label for="projectName">Project name</label>
+            <input id="projectName" value="my-node-project">
+
+            <label for="projectVersion">Project version</label>
+            <input id="projectVersion" value="1.0.0">
+
+            <label for="projectDescription">Description</label>
+            <input id="projectDescription" value="My Node.js application">
+
+            <button type="button" id="generatePackage">Generate package.json</button>
+
+            <div class="output" id="packageOutput">> Configure your project.</div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · INSTALLING PACKAGES</p>
+    <h2>Installing Dependencies</h2>
+    <div class="card">
+        <p>
+            npm downloads packages and records them in your project
+            configuration.
+        </p>
+
+        <h3>Install a production dependency</h3>
+        <pre><code>npm install express</code></pre>
+        <p>
+            Express becomes a production dependency because the
+            application may need it when running.
+        </p>
+
+        <h3>Install a development dependency</h3>
+        <pre><code>npm install --save-dev nodemon</code></pre>
+        <p>
+            Nodemon is commonly used during development to restart
+            a Node.js application when files change.
+        </p>
+
+        <h3>Install all project dependencies</h3>
+        <pre><code>npm install</code></pre>
+
+        <h3>Remove a package</h3>
+        <pre><code>npm uninstall express</code></pre>
+
+        <h3>List installed packages</h3>
+        <pre><code>npm list</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · DEPENDENCIES</p>
+    <h2>dependencies vs devDependencies</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>dependencies</h3>
+            <p>
+                Packages required by the application in its normal
+                production environment.
+            </p>
+            <pre><code>"dependencies": {
+  "express": "^5.0.0"
+}</code></pre>
+        </article>
+        <article class="card">
+            <h3>devDependencies</h3>
+            <p>
+                Packages used for development, testing, and code
+                quality workflows.
+            </p>
+            <pre><code>"devDependencies": {
+  "nodemon": "^3.0.0"
+}</code></pre>
+        </article>
+    </div>
+
+    <div class="card">
+        <h3>Example project structure</h3>
+        <pre><code>my-node-project/
+│
+├── node_modules/
+├── package.json
+├── package-lock.json
+├── .gitignore
+└── index.js</code></pre>
+
+        <p>
+            <code>node_modules/</code> contains installed package files.
+            <code>package-lock.json</code> records the resolved
+            dependency versions for reproducible installations.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · INTERACTIVE DEMONSTRATION</p>
+    <h2>Dependency Classification</h2>
+    <div class="card">
+        <p>
+            Decide whether each package belongs in dependencies
+            or devDependencies.
+        </p>
+
+        <div class="simulator">
+            <div class="terminal-title">DEPENDENCY CLASSIFICATION</div>
+
+            <label for="packageChoice">Choose a package</label>
+            <select id="packageChoice">
+                <option value="express">Express</option>
+                <option value="nodemon">Nodemon</option>
+                <option value="jest">Jest</option>
+                <option value="dotenv">dotenv</option>
+                <option value="eslint">ESLint</option>
+            </select>
+
+            <label for="dependencyType">Choose its category</label>
+            <select id="dependencyType">
+                <option value="dependencies">dependencies</option>
+                <option value="devDependencies">devDependencies</option>
+            </select>
+
+            <button type="button" id="checkDependency">Check classification</button>
+            <div class="output" id="dependencyOutput">> Make your selection.</div>
+        </div>
+        <p class="hint">
+            Note: Package classification depends on how a project uses
+            the package. This exercise uses common examples.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">09 · SEMANTIC VERSIONING</p>
+    <h2>Understanding Package Versions</h2>
+    <div class="card">
+        <p>
+            npm packages commonly use semantic versioning.
+            A version has three main parts:
+        </p>
+
+        <pre><code>MAJOR.MINOR.PATCH
+
+5.2.3</code></pre>
+
+        <div class="grid">
+            <article class="card">
+                <h3>MAJOR</h3>
+                <p>Introduces incompatible changes.</p>
+            </article>
+            <article class="card">
+                <h3>MINOR</h3>
+                <p>Adds backward-compatible functionality.</p>
+            </article>
+            <article class="card">
+                <h3>PATCH</h3>
+                <p>Contains backward-compatible bug fixes.</p>
+            </article>
+            <article class="card">
+                <h3>Example</h3>
+                <p>Version 5.2.3 means major 5, minor 2, patch 3.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">10 · VERSION RANGES</p>
+    <h2>What Do ^ and ~ Mean?</h2>
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Range</th><th>Meaning</th><th>Example</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>5.2.3</td>
+                        <td>Exact version.</td>
+                        <td>Only 5.2.3</td>
+                    </tr>
+                    <tr>
+                        <td>^5.2.3</td>
+                        <td>Allows compatible updates without changing the major version.</td>
+                        <td>5.3.0, 5.9.1</td>
+                    </tr>
+                    <tr>
+                        <td>~5.2.3</td>
+                        <td>Allows patch updates within the same minor version.</td>
+                        <td>5.2.4, 5.2.9</td>
+                    </tr>
+                    <tr>
+                        <td>&gt;=5.2.3</td>
+                        <td>Allows versions greater than or equal to the specified version.</td>
+                        <td>5.2.3, 6.0.0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="note">
+            The caret and tilde have different meanings. For example,
+            <code>^5.2.3</code> can accept compatible minor updates,
+            while <code>~5.2.3</code> stays within the 5.2 patch line.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">11 · INTERACTIVE DEMONSTRATION</p>
+    <h2>Semantic Versioning Playground</h2>
+    <div class="card">
+        <p>
+            Select a version range and inspect which example versions
+            satisfy it.
+        </p>
+
+        <div class="simulator">
+            <div class="terminal-title">SEMVER SIMULATOR</div>
+
+            <label for="versionRange">Version range</label>
+            <select id="versionRange">
+                <option value="exact">5.2.3 — exact version</option>
+                <option value="caret">^5.2.3 — compatible updates</option>
+                <option value="tilde">~5.2.3 — patch updates</option>
+            </select>
+
+            <button type="button" id="checkVersions">Check versions</button>
+            <div class="output" id="versionOutput">> Choose a version range.</div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">12 · NPM SCRIPTS</p>
+    <h2>Running Project Commands</h2>
+    <div class="card">
+        <p>
+            npm scripts allow developers to define reusable commands
+            inside <code>package.json</code>.
+        </p>
+
+        <pre><code>{
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test": "node --test"
+  }
+}</code></pre>
+
+        <h3>Run a script</h3>
+        <pre><code>npm run start
+npm run dev
+npm test</code></pre>
+
+        <div class="note">
+            <code>npm start</code> and <code>npm test</code> are
+            special script shortcuts. For other custom scripts,
+            use <code>npm run script-name</code>.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">13 · NODE_MODULES & GIT</p>
+    <h2>Why Should node_modules Be Ignored?</h2>
+    <div class="card">
+        <p>
+            The <code>node_modules/</code> folder can contain thousands
+            of files and can become very large.
+        </p>
+        <p>
+            Developers generally do not upload this folder to GitHub.
+            Instead, they share <code>package.json</code> and
+            <code>package-lock.json</code>.
+        </p>
+
+        <h3>Create a .gitignore file</h3>
+        <pre><code>node_modules/
+.env
+.DS_Store</code></pre>
+
+        <h3>Restore packages on another computer</h3>
+        <pre><code>git clone YOUR_REPOSITORY_URL
+cd YOUR_PROJECT
+npm install</code></pre>
+
+        <div class="flow">
+            <div class="flow-step"><strong>GitHub</strong><br><small>Source code + lockfile</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>npm install</strong><br><small>Install packages</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>node_modules</strong><br><small>Restored locally</small></div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">14 · ENVIRONMENT VARIABLES</p>
+    <h2>Using .env Files</h2>
+    <div class="card">
+        <p>
+            Environment variables store configuration values outside
+            the main source code. They can be used for ports,
+            database settings, and secret credentials.
+        </p>
+
+        <h3>Install dotenv</h3>
+        <pre><code>npm install dotenv</code></pre>
+
+        <h3>Create a .env file</h3>
+        <pre><code>PORT=3000
+APP_NAME=MyNodeApp
+API_KEY=your_secret_key</code></pre>
+
+        <h3>Read environment variables</h3>
+        <pre><code>require("dotenv").config();
+
+const port = process.env.PORT || 3000;
+const appName = process.env.APP_NAME;
+
+console.log(appName);
+console.log(port);</code></pre>
+
+        <div class="note">
+            Never commit real passwords, API keys, or private credentials
+            to a public repository. Add <code>.env</code> to
+            <code>.gitignore</code>.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">15 · INTERACTIVE DEMONSTRATION</p>
+    <h2>npm Command Simulator</h2>
+    <div class="card">
+        <p>
+            Select an npm command and see what it normally does.
+        </p>
+
+        <div class="simulator">
+            <div class="terminal-title">NPM TERMINAL SIMULATOR</div>
+
+            <label for="npmCommand">Choose a command</label>
+            <select id="npmCommand">
+                <option value="init">npm init -y</option>
+                <option value="install">npm install express</option>
+                <option value="dev">npm install --save-dev nodemon</option>
+                <option value="all">npm install</option>
+                <option value="uninstall">npm uninstall express</option>
+                <option value="list">npm list</option>
+                <option value="start">npm run start</option>
+                <option value="test">npm test</option>
+            </select>
+
+            <button type="button" id="runNpm">Run command</button>
+            <div class="output" id="npmOutput">> Select a command.</div>
+            <p class="hint">
+                This is a learning simulator. Commands are not executed
+                on your computer.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">16 · PRACTICAL EXERCISE</p>
+    <h2>Create Your First npm Project</h2>
+    <div class="card">
+        <h3>Step 1 — Create a folder</h3>
+        <pre><code>mkdir npm-practice
+cd npm-practice</code></pre>
+
+        <h3>Step 2 — Initialize the project</h3>
+        <pre><code>npm init -y</code></pre>
+
+        <h3>Step 3 — Install Express</h3>
+        <pre><code>npm install express</code></pre>
+
+        <h3>Step 4 — Create index.js</h3>
+        <pre><code>const express = require("express");
+
+const app = express();
+const PORT = 3000;
+
+app.get("/", (req, res) => {
+    res.send("My first npm project!");
+});
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});</code></pre>
+
+        <h3>Step 5 — Add a start script</h3>
+        <p>
+            Open <code>package.json</code> and add this entry
+            inside its <code>scripts</code> object:
+        </p>
+        <pre><code>"start": "node index.js"</code></pre>
+
+        <h3>Step 6 — Start your application</h3>
+        <pre><code>npm run start</code></pre>
+
+        <h3>Step 7 — Open your browser</h3>
+        <pre><code>http://localhost:3000</code></pre>
+
+        <details>
+            <summary>Expected result</summary>
+            <p>
+                Your browser should display:
+                <strong>My first npm project!</strong>
+            </p>
+        </details>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">17 · KNOWLEDGE CHECK</p>
+    <h2>Test Your Understanding</h2>
+
+    <div class="card" data-answer="b">
+        <h3>Question 1</h3>
+        <p>Which command initializes a new npm project with default settings?</p>
+        <label class="quiz-option"><input type="radio" name="q1" value="a"> npm install</label>
+        <label class="quiz-option"><input type="radio" name="q1" value="b"> npm init -y</label>
+        <label class="quiz-option"><input type="radio" name="q1" value="c"> node init</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="a">
+        <h3>Question 2</h3>
+        <p>Which file contains npm project configuration?</p>
+        <label class="quiz-option"><input type="radio" name="q2" value="a"> package.json</label>
+        <label class="quiz-option"><input type="radio" name="q2" value="b"> index.html</label>
+        <label class="quiz-option"><input type="radio" name="q2" value="c"> server.exe</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="c">
+        <h3>Question 3</h3>
+        <p>Which command installs a development dependency?</p>
+        <label class="quiz-option"><input type="radio" name="q3" value="a"> npm install package</label>
+        <label class="quiz-option"><input type="radio" name="q3" value="b"> npm remove package</label>
+        <label class="quiz-option"><input type="radio" name="q3" value="c"> npm install --save-dev package</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="b">
+        <h3>Question 4</h3>
+        <p>What does the caret symbol in ^5.2.3 generally allow?</p>
+        <label class="quiz-option"><input type="radio" name="q4" value="a"> Only version 5.2.3</label>
+        <label class="quiz-option"><input type="radio" name="q4" value="b"> Compatible updates without changing the major version</label>
+        <label class="quiz-option"><input type="radio" name="q4" value="c"> Only major version updates</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="a">
+        <h3>Question 5</h3>
+        <p>Why is node_modules usually excluded from Git?</p>
+        <label class="quiz-option"><input type="radio" name="q5" value="a"> It can be recreated using npm install</label>
+        <label class="quiz-option"><input type="radio" name="q5" value="b"> Node.js cannot read it</label>
+        <label class="quiz-option"><input type="radio" name="q5" value="c"> It contains only HTML files</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">18 · SUMMARY</p>
+    <h2>What You Should Remember</h2>
+    <div class="card">
+        <ul>
+            <li>npm manages packages and project dependencies.</li>
+            <li><code>npm init -y</code> creates a default package.json.</li>
+            <li><code>npm install</code> installs packages.</li>
+            <li><code>dependencies</code> are used by the application.</li>
+            <li><code>devDependencies</code> are used during development.</li>
+            <li><code>package-lock.json</code> records resolved package versions.</li>
+            <li><code>node_modules</code> is usually excluded from Git.</li>
+            <li><code>.env</code> stores configuration and should not expose secrets.</li>
+            <li>npm scripts make common commands easier to run.</li>
+        </ul>
+    </div>
+</section>
+
+<div class="actions">
+    <a class="btn" href="topic_04_builtin_modules.html">← Previous topic</a>
+    <a class="btn" href="index.html">Section home</a>
+    <a class="btn" href="topic_06_async_errors.html">Next topic →</a>
+</div>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING · WEEK 14 #2
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+syncThemeButton();
+
+// package.json playground
+document.getElementById('generatePackage').addEventListener('click', () => {
+    const name = document.getElementById('projectName').value.trim();
+    const version = document.getElementById('projectVersion').value.trim();
+    const description = document.getElementById('projectDescription').value.trim();
+    const output = document.getElementById('packageOutput');
+
+    if (!name || !version) {
+        output.textContent = '> Error: Project name and version are required.';
+        return;
+    }
+
+    const packageData = {
+        name,
+        version,
+        description,
+        main: 'index.js',
+        scripts: {
+            start: 'node index.js'
+        },
+        dependencies: {},
+        devDependencies: {}
+    };
+
+    output.textContent = '> Generated package.json\n\n' +
+        JSON.stringify(packageData, null, 2);
+});
+
+// Dependency classification
+const dependencyAnswers = {
+    express: {
+        type: 'dependencies',
+        explanation: 'Express is commonly required when the application runs.'
+    },
+    nodemon: {
+        type: 'devDependencies',
+        explanation: 'Nodemon is commonly used as a development tool.'
+    },
+    jest: {
+        type: 'devDependencies',
+        explanation: 'Jest is commonly used for testing during development and CI.'
+    },
+    dotenv: {
+        type: 'dependencies',
+        explanation: 'This example assumes the application loads dotenv at runtime.'
+    },
+    eslint: {
+        type: 'devDependencies',
+        explanation: 'ESLint is commonly used as a development and code-quality tool.'
+    }
+};
+
+document.getElementById('checkDependency').addEventListener('click', () => {
+    const name = document.getElementById('packageChoice').value;
+    const selected = document.getElementById('dependencyType').value;
+    const correct = dependencyAnswers[name];
+
+    const output = document.getElementById('dependencyOutput');
+
+    if (selected === correct.type) {
+        output.textContent =
+            '> Correct!\n\n' + name + ' → ' + correct.type +
+            '\n\n' + correct.explanation;
+    } else {
+        output.textContent =
+            '> Try again.\n\n' + name +
+            ' is commonly placed in ' + correct.type +
+            '.\n\n' + correct.explanation;
+    }
+});
+
+// Semantic versioning playground
+document.getElementById('checkVersions').addEventListener('click', () => {
+    const range = document.getElementById('versionRange').value;
+    const versions = [
+        '5.2.3',
+        '5.2.4',
+        '5.3.0',
+        '5.9.1',
+        '6.0.0',
+        '4.9.9'
+    ];
+
+    let accepted;
+    let explanation;
+
+    if (range === 'exact') {
+        accepted = ['5.2.3'];
+        explanation = 'Exact version: only 5.2.3 is accepted.';
+    } else if (range === 'caret') {
+        accepted = versions.filter(v => {
+            const [major, minor, patch] = v.split('.').map(Number);
+            return major === 5 &&
+                (minor > 2 || (minor === 2 && patch >= 3));
+        });
+        explanation = 'Caret: accepts compatible versions with major version 5.';
+    } else {
+        accepted = versions.filter(v => {
+            const [major, minor, patch] = v.split('.').map(Number);
+            return major === 5 &&
+                minor === 2 &&
+                patch >= 3;
+        });
+        explanation = 'Tilde: accepts patch updates within minor version 5.2.';
+    }
+
+    document.getElementById('versionOutput').textContent =
+        '> Version range: ' +
+        (range === 'exact' ? '5.2.3' : range === 'caret' ? '^5.2.3' : '~5.2.3') +
+        '\n\nAccepted example versions:\n' +
+        accepted.map(v => '✓ ' + v).join('\n') +
+        '\n\nRejected example versions:\n' +
+        versions.filter(v => !accepted.includes(v)).map(v => '✗ ' + v).join('\n') +
+        '\n\n' + explanation;
+});
+
+// npm command simulator
+const npmCommands = {
+    init: {
+        command: 'npm init -y',
+        result: 'Created package.json with default project settings.'
+    },
+    install: {
+        command: 'npm install express',
+        result: 'Installed Express and added it to dependencies.'
+    },
+    dev: {
+        command: 'npm install --save-dev nodemon',
+        result: 'Installed Nodemon and added it to devDependencies.'
+    },
+    all: {
+        command: 'npm install',
+        result: 'Installed packages listed in package.json and package-lock.json.'
+    },
+    uninstall: {
+        command: 'npm uninstall express',
+        result: 'Removed Express and updated project dependencies.'
+    },
+    list: {
+        command: 'npm list',
+        result: 'Displayed the installed dependency tree.'
+    },
+    start: {
+        command: 'npm run start',
+        result: 'Executed the start script defined in package.json.'
+    },
+    test: {
+        command: 'npm test',
+        result: 'Executed the test script defined in package.json.'
+    }
+};
+
+document.getElementById('runNpm').addEventListener('click', () => {
+    const key = document.getElementById('npmCommand').value;
+    const item = npmCommands[key];
+
+    document.getElementById('npmOutput').textContent =
+        '> ' + item.command + '\n\n' +
+        item.result;
+});
+
+// Quiz checking
+document.querySelectorAll('.checkQuiz').forEach(button => {
+    button.addEventListener('click', () => {
+        const card = button.closest('.card');
+        const correct = card.dataset.answer;
+        const selected = card.querySelector('input[type="radio"]:checked');
+        const feedback = card.querySelector('.feedback');
+
+        feedback.className = 'feedback show';
+
+        if (!selected) {
+            feedback.classList.add('bad');
+            feedback.textContent = 'Please select an answer first.';
+        } else if (selected.value === correct) {
+            feedback.classList.add('good');
+            feedback.textContent = 'Correct! Well done.';
+        } else {
+            feedback.classList.add('bad');
+            feedback.textContent = 'Not quite. Review the topic and try again.';
+        }
+    });
+});
+</script>
+
+</body>
+</html>

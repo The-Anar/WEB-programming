@@ -1,0 +1,984 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Topic 04 · Built-in Node.js Modules · Anar</title>
+
+<style>
+:root {
+    color-scheme:dark;
+    --bg:#171D2E;
+    --text:#EDF0FF;
+    --muted:#C3C9E8;
+    --card:#222D43;
+    --accent:#B7A2FF;
+    --border:#8791C2;
+    --line:#34415D;
+    --shadow:rgba(0,0,0,.4);
+    --hero1:#251D40;
+    --hero2:#49366F;
+}
+body.light {
+    color-scheme:light;
+    --bg:#F0EBFF;
+    --text:#292344;
+    --muted:#655B80;
+    --card:#fff;
+    --accent:#7957D5;
+    --border:#B0A3D9;
+    --line:#DED5F1;
+    --shadow:rgba(41,35,68,.13);
+    --hero1:#E6DCFF;
+    --hero2:#CDBCF5;
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font:16px/1.7 Arial,sans-serif;
+}
+main {
+    max-width:1050px;
+    width:calc(100% - 36px);
+    margin:auto;
+    padding-bottom:45px;
+}
+.top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    padding:24px 2px 18px;
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+}
+.brand {font-weight:900;letter-spacing:1px}
+.actions {display:flex;gap:10px;flex-wrap:wrap}
+.btn,button {
+    display:inline-block;
+    padding:9px 15px;
+    border:2px solid var(--border);
+    border-radius:14px;
+    background:var(--card);
+    color:var(--text);
+    font:700 14px Arial;
+    text-decoration:none;
+    cursor:pointer;
+}
+.hero {
+    margin:28px 0;
+    padding:28px 32px;
+    border:1px solid var(--border);
+    border-radius:26px;
+    background:linear-gradient(120deg,var(--hero1),var(--hero2));
+    box-shadow:7px 7px 0 var(--shadow);
+}
+.eyebrow {
+    font-size:12px;
+    letter-spacing:2px;
+    font-weight:900;
+    color:var(--muted);
+}
+h1 {font-size:clamp(32px,5vw,46px);line-height:1.15;margin:10px 0}
+h2 {line-height:1.25;margin-top:0}
+h3 {margin-top:0}
+.student {
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:1px;
+    color:var(--muted);
+}
+.section {margin:32px 0}
+.card {
+    padding:22px;
+    margin:15px 0;
+    border:2px solid var(--border);
+    border-radius:19px;
+    background:var(--card);
+    box-shadow:4px 5px 0 var(--shadow);
+}
+.card p,.card li {color:var(--muted)}
+.grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+}
+.grid .card {margin:0}
+pre {
+    overflow-x:auto;
+    padding:18px;
+    border:1px solid var(--line);
+    border-radius:13px;
+    background:#111827;
+    color:#E5E7EB;
+    font:14px/1.65 Consolas,monospace;
+}
+code {font-family:Consolas,monospace;color:var(--accent)}
+pre code {color:inherit}
+.note {
+    padding:15px 18px;
+    border-left:4px solid var(--accent);
+    background:var(--hero1);
+    border-radius:8px;
+}
+.table-wrap {overflow-x:auto}
+table {width:100%;border-collapse:collapse;min-width:500px}
+th,td {text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+th {color:var(--accent)}
+td {color:var(--muted)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible {
+    outline:3px solid var(--accent);
+    outline-offset:3px;
+}
+.simulator {
+    background:#111827;
+    color:#E5E7EB;
+    border:1px solid #46516B;
+    border-radius:14px;
+    padding:18px;
+    margin-top:15px;
+}
+.terminal-title {
+    color:#A78BFA;
+    font-size:12px;
+    font-weight:bold;
+    letter-spacing:1px;
+    margin-bottom:12px;
+}
+.simulator select,.simulator input,.simulator textarea {
+    width:100%;
+    padding:12px;
+    border:1px solid #596780;
+    border-radius:8px;
+    background:#202B3F;
+    color:#fff;
+    font:14px Consolas,monospace;
+    margin:7px 0 12px;
+}
+.simulator textarea {min-height:100px;resize:vertical}
+.simulator button {
+    background:#49366F;
+    color:white;
+    border:1px solid #A78BFA;
+}
+.simulator label {
+    color:#CBD5E1;
+    font-size:13px;
+    font-weight:bold;
+}
+.output {
+    background:#080D17;
+    border:1px solid #34415D;
+    border-radius:9px;
+    padding:14px;
+    min-height:65px;
+    color:#86EFAC;
+    font:14px/1.7 Consolas,monospace;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    margin-top:12px;
+}
+.hint {color:#AAB3C5;font-size:12px}
+.feedback {
+    padding:12px;
+    border-radius:9px;
+    margin-top:12px;
+    display:none;
+}
+.feedback.show {display:block}
+.feedback.good {background:#123B2D;color:#86EFAC}
+.feedback.bad {background:#45232B;color:#FCA5A5}
+.quiz-option {
+    display:block;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    margin:8px 0;
+    cursor:pointer;
+    color:var(--muted);
+}
+.quiz-option:has(input:checked) {border-color:var(--accent)}
+.quiz-option input {margin-right:8px}
+.flow {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:20px 0;
+}
+.flow-step {
+    background:var(--hero1);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px;
+    text-align:center;
+    flex:1;
+    min-width:120px;
+}
+.flow-arrow {color:var(--accent);font-size:22px;font-weight:bold}
+details {
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:13px;
+    margin-top:12px;
+}
+summary {cursor:pointer;color:var(--accent);font-weight:bold}
+.footer {
+    text-align:center;
+    color:var(--muted);
+    border-top:1px solid var(--line);
+    margin-top:38px;
+    padding:20px;
+    font-size:13px;
+}
+@media(max-width:650px) {
+    .grid {grid-template-columns:1fr}
+    .hero {padding:22px}
+    .top {align-items:flex-start;flex-direction:column}
+    .flow-arrow {transform:rotate(90deg)}
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 14 #2 · TOPIC 04</p>
+    <h1>Built-in Node.js Modules</h1>
+    <p>
+        Explore the built-in Node.js modules that allow applications
+        to work with files, directories, operating system information,
+        and HTTP servers.
+    </p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<section class="section">
+    <p class="eyebrow">01 · LEARNING OBJECTIVES</p>
+    <h2>What You Will Learn</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>fs Module</h3>
+            <p>Read, write, append, and inspect files using Node.js.</p>
+        </article>
+        <article class="card">
+            <h3>path Module</h3>
+            <p>Work with file paths in a platform-independent way.</p>
+        </article>
+        <article class="card">
+            <h3>http Module</h3>
+            <p>Create basic HTTP servers and handle incoming requests.</p>
+        </article>
+        <article class="card">
+            <h3>os Module</h3>
+            <p>Retrieve information about the computer and operating system.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · CORE CONCEPT</p>
+    <h2>What Are Built-in Modules?</h2>
+    <div class="card">
+        <p>
+            Node.js provides several built-in modules that developers
+            can use without installing additional npm packages.
+        </p>
+        <p>
+            These modules provide functionality for filesystem access,
+            path handling, networking, operating system information,
+            and other common programming tasks.
+        </p>
+        <div class="note">
+            Built-in modules can be imported directly using
+            <code>require()</code> or ES Module <code>import</code>.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · MODULE OVERVIEW</p>
+    <h2>Four Important Node.js Modules</h2>
+    <div class="grid">
+        <article class="card">
+            <h3><code>fs</code></h3>
+            <p>Filesystem operations.</p>
+            <pre><code>const fs = require("node:fs");</code></pre>
+        </article>
+        <article class="card">
+            <h3><code>path</code></h3>
+            <p>File and directory paths.</p>
+            <pre><code>const path = require("node:path");</code></pre>
+        </article>
+        <article class="card">
+            <h3><code>http</code></h3>
+            <p>HTTP server and client functionality.</p>
+            <pre><code>const http = require("node:http");</code></pre>
+        </article>
+        <article class="card">
+            <h3><code>os</code></h3>
+            <p>Operating system information.</p>
+            <pre><code>const os = require("node:os");</code></pre>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · FILESYSTEM MODULE</p>
+    <h2>Working with Files: fs</h2>
+    <div class="card">
+        <p>
+            The <code>fs</code> module provides methods for interacting
+            with files and directories.
+        </p>
+
+        <h3>Read a file</h3>
+        <pre><code>const fs = require("node:fs");
+
+fs.readFile("notes.txt", "utf8", (err, data) => {
+    if (err) {
+        console.error(err);
+        return;
+    }
+
+    console.log(data);
+});</code></pre>
+
+        <h3>Write a file</h3>
+        <pre><code>fs.writeFile("notes.txt", "Hello Node.js!", (err) => {
+    if (err) throw err;
+
+    console.log("File saved!");
+});</code></pre>
+
+        <h3>Append to a file</h3>
+        <pre><code>fs.appendFile("notes.txt", "\nNew line", (err) => {
+    if (err) throw err;
+
+    console.log("Content added!");
+});</code></pre>
+
+        <div class="note">
+            <code>writeFile()</code> replaces existing file contents.
+            <code>appendFile()</code> adds content to the end of a file.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · INTERACTIVE DEMONSTRATION</p>
+    <h2>Filesystem Playground</h2>
+    <div class="card">
+        <p>
+            Simulate creating, reading, and appending content to a file.
+            Try changing the text and observe the result.
+        </p>
+
+        <div class="simulator">
+            <div class="terminal-title">FS MODULE SIMULATOR</div>
+
+            <label for="fsFilename">Filename</label>
+            <input id="fsFilename" value="notes.txt">
+
+            <label for="fsContent">File content</label>
+            <textarea id="fsContent">Hello from Node.js!</textarea>
+
+            <button type="button" id="fsWrite">writeFile()</button>
+            <button type="button" id="fsAppend">appendFile()</button>
+            <button type="button" id="fsRead">readFile()</button>
+            <button type="button" id="fsReset">Reset file</button>
+
+            <div class="output" id="fsOutput">> Simulated file has not been created.</div>
+            <p class="hint">
+                This playground stores a simulated file in browser memory.
+                It does not access your computer's filesystem.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · PATH MODULE</p>
+    <h2>Working with File Paths</h2>
+    <div class="card">
+        <p>
+            The <code>path</code> module provides utilities for
+            handling file and directory paths.
+        </p>
+        <pre><code>const path = require("node:path");
+
+console.log(path.basename("/home/anar/app.js"));
+console.log(path.dirname("/home/anar/app.js"));
+console.log(path.extname("/home/anar/app.js"));
+
+console.log(path.join("users", "anar", "notes.txt"));</code></pre>
+
+        <h3>Important path methods</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Method</th><th>Purpose</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>path.join()</td><td>Joins path segments.</td></tr>
+                    <tr><td>path.resolve()</td><td>Creates an absolute path.</td></tr>
+                    <tr><td>path.basename()</td><td>Returns the final path component.</td></tr>
+                    <tr><td>path.dirname()</td><td>Returns the directory portion.</td></tr>
+                    <tr><td>path.extname()</td><td>Returns the file extension.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · INTERACTIVE DEMONSTRATION</p>
+    <h2>Path Module Playground</h2>
+    <div class="card">
+        <p>
+            Enter a file path and inspect its filename, directory,
+            extension, and other components.
+        </p>
+        <div class="simulator">
+            <div class="terminal-title">PATH MODULE SIMULATOR</div>
+
+            <label for="pathInput">Enter a file path</label>
+            <input id="pathInput" value="C:\Users\Anar\Documents\project\app.js">
+
+            <button type="button" id="runPath">Analyze path</button>
+            <div class="output" id="pathOutput">> Enter a path to begin.</div>
+            <p class="hint">
+                The playground demonstrates common path operations.
+                Actual path behavior can differ by operating system.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · OPERATING SYSTEM MODULE</p>
+    <h2>Understanding os</h2>
+    <div class="card">
+        <p>
+            The <code>os</code> module provides information about
+            the operating system and the machine running Node.js.
+        </p>
+        <pre><code>const os = require("node:os");
+
+console.log(os.platform());
+console.log(os.arch());
+console.log(os.cpus().length);
+console.log(os.totalmem());
+console.log(os.freemem());
+console.log(os.hostname());</code></pre>
+
+        <h3>Common methods</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Method</th><th>Information</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>os.platform()</td><td>Operating system platform.</td></tr>
+                    <tr><td>os.arch()</td><td>CPU architecture.</td></tr>
+                    <tr><td>os.cpus()</td><td>CPU information.</td></tr>
+                    <tr><td>os.totalmem()</td><td>Total system memory in bytes.</td></tr>
+                    <tr><td>os.freemem()</td><td>Available memory in bytes.</td></tr>
+                    <tr><td>os.hostname()</td><td>Machine hostname.</td></tr>
+                    <tr><td>os.uptime()</td><td>System uptime in seconds.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">09 · INTERACTIVE DEMONSTRATION</p>
+    <h2>Operating System Information Simulator</h2>
+    <div class="card">
+        <p>
+            Select a system property to see an example of information
+            returned by the Node.js os module.
+        </p>
+        <div class="simulator">
+            <div class="terminal-title">OS MODULE SIMULATOR</div>
+
+            <label for="osProperty">Choose a method</label>
+            <select id="osProperty">
+                <option value="platform">os.platform()</option>
+                <option value="arch">os.arch()</option>
+                <option value="cpus">os.cpus().length</option>
+                <option value="totalmem">os.totalmem()</option>
+                <option value="freemem">os.freemem()</option>
+                <option value="hostname">os.hostname()</option>
+                <option value="uptime">os.uptime()</option>
+            </select>
+
+            <button type="button" id="runOS">Run method</button>
+            <div class="output" id="osOutput">> Choose a method.</div>
+            <p class="hint">Illustrative values only. Actual output depends on your computer.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">10 · HTTP MODULE</p>
+    <h2>Creating an HTTP Server</h2>
+    <div class="card">
+        <p>
+            The <code>http</code> module allows Node.js to create
+            web servers and respond to HTTP requests.
+        </p>
+
+        <h3>Basic HTTP server</h3>
+        <pre><code>const http = require("node:http");
+
+const server = http.createServer((req, res) => {
+    res.writeHead(200, {
+        "Content-Type": "text/plain"
+    });
+
+    res.end("Hello from Node.js server!");
+});
+
+server.listen(3000, () => {
+    console.log("Server running on port 3000");
+});</code></pre>
+
+        <h3>How it works</h3>
+        <div class="flow">
+            <div class="flow-step"><strong>Browser</strong><br><small>HTTP request</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>Node.js</strong><br><small>Handles request</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>Response</strong><br><small>HTTP response</small></div>
+        </div>
+
+        <p>Open this address after starting your server:</p>
+        <pre><code>http://localhost:3000</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">11 · INTERACTIVE DEMONSTRATION</p>
+    <h2>HTTP Request Simulator</h2>
+    <div class="card">
+        <p>
+            Choose a route and simulate how a simple Node.js server
+            responds to a browser request.
+        </p>
+        <div class="simulator">
+            <div class="terminal-title">HTTP SERVER SIMULATOR</div>
+
+            <label for="httpMethod">HTTP method</label>
+            <select id="httpMethod">
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+            </select>
+
+            <label for="httpRoute">Request route</label>
+            <select id="httpRoute">
+                <option value="/">/</option>
+                <option value="/about">/about</option>
+                <option value="/time">/time</option>
+                <option value="/data">/data</option>
+                <option value="/unknown">/unknown</option>
+            </select>
+
+            <button type="button" id="runHTTP">Send request</button>
+            <div class="output" id="httpOutput">> Waiting for request...</div>
+            <p class="hint">
+                This simulates HTTP responses in the browser.
+                It does not start a real server or send a network request.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">12 · PRACTICAL TERMINAL EXERCISE</p>
+    <h2>Build Your Own HTTP Server</h2>
+    <div class="card">
+        <h3>Step 1 — Create server.js</h3>
+        <pre><code>const http = require("node:http");
+
+const server = http.createServer((req, res) => {
+    if (req.url === "/") {
+        res.writeHead(200, {
+            "Content-Type": "text/plain"
+        });
+        res.end("Welcome to my Node.js server!");
+    } else if (req.url === "/about") {
+        res.writeHead(200, {
+            "Content-Type": "text/plain"
+        });
+        res.end("This is the about page.");
+    } else {
+        res.writeHead(404, {
+            "Content-Type": "text/plain"
+        });
+        res.end("404 - Page not found");
+    }
+});
+
+server.listen(3000, () => {
+    console.log("Server running at http://localhost:3000");
+});</code></pre>
+
+        <h3>Step 2 — Run the server</h3>
+        <pre><code>node server.js</code></pre>
+
+        <h3>Step 3 — Test in your browser</h3>
+        <pre><code>http://localhost:3000
+http://localhost:3000/about
+http://localhost:3000/unknown</code></pre>
+
+        <h3>Step 4 — Stop the server</h3>
+        <pre><code>Ctrl + C</code></pre>
+
+        <details>
+            <summary>What is the expected behavior?</summary>
+            <ul>
+                <li><code>/</code> returns a welcome message with status 200.</li>
+                <li><code>/about</code> returns the about page with status 200.</li>
+                <li>Unknown routes return a 404 response.</li>
+            </ul>
+        </details>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">13 · KNOWLEDGE CHECK</p>
+    <h2>Test Your Understanding</h2>
+
+    <div class="card" data-answer="a">
+        <h3>Question 1</h3>
+        <p>Which built-in module is used to read and write files?</p>
+        <label class="quiz-option"><input type="radio" name="q1" value="a"> fs</label>
+        <label class="quiz-option"><input type="radio" name="q1" value="b"> http</label>
+        <label class="quiz-option"><input type="radio" name="q1" value="c"> os</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="c">
+        <h3>Question 2</h3>
+        <p>Which method returns a file extension?</p>
+        <label class="quiz-option"><input type="radio" name="q2" value="a"> path.dirname()</label>
+        <label class="quiz-option"><input type="radio" name="q2" value="b"> path.basename()</label>
+        <label class="quiz-option"><input type="radio" name="q2" value="c"> path.extname()</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="b">
+        <h3>Question 3</h3>
+        <p>Which module is used to create an HTTP server?</p>
+        <label class="quiz-option"><input type="radio" name="q3" value="a"> fs</label>
+        <label class="quiz-option"><input type="radio" name="q3" value="b"> http</label>
+        <label class="quiz-option"><input type="radio" name="q3" value="c"> path</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="a">
+        <h3>Question 4</h3>
+        <p>Which method returns total system memory in bytes?</p>
+        <label class="quiz-option"><input type="radio" name="q4" value="a"> os.totalmem()</label>
+        <label class="quiz-option"><input type="radio" name="q4" value="b"> os.hostname()</label>
+        <label class="quiz-option"><input type="radio" name="q4" value="c"> os.platform()</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="c">
+        <h3>Question 5</h3>
+        <p>What HTTP status code means that a resource was not found?</p>
+        <label class="quiz-option"><input type="radio" name="q5" value="a"> 200</label>
+        <label class="quiz-option"><input type="radio" name="q5" value="b"> 500</label>
+        <label class="quiz-option"><input type="radio" name="q5" value="c"> 404</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">14 · SUMMARY</p>
+    <h2>What You Should Remember</h2>
+    <div class="card">
+        <ul>
+            <li><code>fs</code> works with files and directories.</li>
+            <li><code>path</code> provides safe path manipulation utilities.</li>
+            <li><code>http</code> allows Node.js to create HTTP servers.</li>
+            <li><code>os</code> provides operating system information.</li>
+            <li>Built-in modules do not need to be installed with npm.</li>
+            <li>Use asynchronous filesystem operations in server applications.</li>
+            <li>HTTP responses should have an appropriate status code and headers.</li>
+        </ul>
+    </div>
+</section>
+
+<div class="actions">
+    <a class="btn" href="topic_03_module_systems.html">← Previous topic</a>
+    <a class="btn" href="index.html">Section home</a>
+    <a class="btn" href="topic_05_npm_dependencies.html">Next topic →</a>
+</div>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING · WEEK 14 #2
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+syncThemeButton();
+
+// Filesystem simulator
+let simulatedFile = null;
+
+const fsOutput = document.getElementById('fsOutput');
+
+function getFilename() {
+    const filename = document.getElementById('fsFilename').value.trim();
+
+    if (!filename) {
+        fsOutput.textContent = '> Error: Enter a filename.';
+        return null;
+    }
+
+    return filename;
+}
+
+document.getElementById('fsWrite').addEventListener('click', () => {
+    const filename = getFilename();
+    if (!filename) return;
+
+    simulatedFile = document.getElementById('fsContent').value;
+
+    fsOutput.textContent =
+        '> fs.writeFile("' + filename + '", content)\n\n' +
+        'File created or overwritten successfully.\n' +
+        'Stored content:\n' + simulatedFile;
+});
+
+document.getElementById('fsAppend').addEventListener('click', () => {
+    const filename = getFilename();
+    if (!filename) return;
+
+    if (simulatedFile === null) {
+        simulatedFile = '';
+    }
+
+    const content = document.getElementById('fsContent').value;
+    simulatedFile += (simulatedFile ? '\n' : '') + content;
+
+    fsOutput.textContent =
+        '> fs.appendFile("' + filename + '", content)\n\n' +
+        'Content appended successfully.\n' +
+        'Current file content:\n' + simulatedFile;
+});
+
+document.getElementById('fsRead').addEventListener('click', () => {
+    const filename = getFilename();
+    if (!filename) return;
+
+    if (simulatedFile === null) {
+        fsOutput.textContent =
+            '> Error: ENOENT: no such file or directory, open ' + filename;
+        return;
+    }
+
+    fsOutput.textContent =
+        '> fs.readFile("' + filename + '", "utf8")\n\n' +
+        simulatedFile;
+});
+
+document.getElementById('fsReset').addEventListener('click', () => {
+    simulatedFile = null;
+    fsOutput.textContent = '> Simulated file has been reset.';
+});
+
+// Path simulator
+function analyzePath(input) {
+    const normalized = input.replace(/\\/g, '/');
+    const parts = normalized.split('/');
+    const basename = parts[parts.length - 1] || '';
+    const lastDot = basename.lastIndexOf('.');
+    const extension = lastDot > 0 ? basename.slice(lastDot) : '';
+    const filename = extension ? basename.slice(0, lastDot) : basename;
+    const directory = parts.slice(0, -1).join('/') || '/';
+
+    return {
+        basename,
+        filename,
+        extension,
+        directory,
+        segments: parts.filter(Boolean)
+    };
+}
+
+document.getElementById('runPath').addEventListener('click', () => {
+    const input = document.getElementById('pathInput').value.trim();
+    const output = document.getElementById('pathOutput');
+
+    if (!input) {
+        output.textContent = '> Please enter a file path.';
+        return;
+    }
+
+    const result = analyzePath(input);
+
+    output.textContent =
+        '> Analyzing: ' + input + '\n\n' +
+        'basename: ' + result.basename + '\n' +
+        'filename: ' + result.filename + '\n' +
+        'extension: ' + (result.extension || '(none)') + '\n' +
+        'dirname: ' + result.directory + '\n' +
+        'segments: ' + JSON.stringify(result.segments);
+});
+
+// OS simulator
+const osExamples = {
+    platform: {
+        value: 'win32',
+        explanation: 'The platform identifier for Windows.'
+    },
+    arch: {
+        value: 'x64',
+        explanation: 'The example CPU architecture.'
+    },
+    cpus: {
+        value: '8',
+        explanation: 'Example number of logical CPU cores.'
+    },
+    totalmem: {
+        value: '17179869184 bytes (16 GB)',
+        explanation: 'Example total system memory.'
+    },
+    freemem: {
+        value: '8589934592 bytes (8 GB)',
+        explanation: 'Example available system memory.'
+    },
+    hostname: {
+        value: 'ANAR-PC',
+        explanation: 'Example computer hostname.'
+    },
+    uptime: {
+        value: '36000 seconds (10 hours)',
+        explanation: 'Example system uptime.'
+    }
+};
+
+document.getElementById('runOS').addEventListener('click', () => {
+    const key = document.getElementById('osProperty').value;
+    const item = osExamples[key];
+
+    document.getElementById('osOutput').textContent =
+        '> os.' + key + '()\n\n' +
+        item.value + '\n\n' +
+        '// ' + item.explanation;
+});
+
+// HTTP simulator
+document.getElementById('runHTTP').addEventListener('click', () => {
+    const method = document.getElementById('httpMethod').value;
+    const route = document.getElementById('httpRoute').value;
+    const output = document.getElementById('httpOutput');
+
+    if (method !== 'GET') {
+        output.textContent =
+            '> ' + method + ' ' + route + '\n\n' +
+            'HTTP/1.1 405 Method Not Allowed\n' +
+            'Content-Type: text/plain\n\n' +
+            'Method not allowed';
+        return;
+    }
+
+    const routes = {
+        '/': {
+            status: 200,
+            body: 'Welcome to my Node.js server!'
+        },
+        '/about': {
+            status: 200,
+            body: 'This is the about page.'
+        },
+        '/time': {
+            status: 200,
+            body: 'Example server time: 12:00:00'
+        },
+        '/data': {
+            status: 200,
+            body: '{"name":"Anar","course":"Computer Engineering"}'
+        }
+    };
+
+    const response = routes[route] || {
+        status: 404,
+        body: '404 - Page not found'
+    };
+
+    output.textContent =
+        '> ' + method + ' ' + route + '\n\n' +
+        'HTTP/1.1 ' + response.status + ' ' +
+        (response.status === 200 ? 'OK' : 'Not Found') + '\n' +
+        'Content-Type: ' +
+        (route === '/data' ? 'application/json' : 'text/plain') +
+        '\n\n' + response.body;
+});
+
+// Quiz checking
+document.querySelectorAll('.checkQuiz').forEach(button => {
+    button.addEventListener('click', () => {
+        const card = button.closest('.card');
+        const correct = card.dataset.answer;
+        const selected = card.querySelector('input[type="radio"]:checked');
+        const feedback = card.querySelector('.feedback');
+
+        feedback.className = 'feedback show';
+
+        if (!selected) {
+            feedback.classList.add('bad');
+            feedback.textContent = 'Please select an answer first.';
+        } else if (selected.value === correct) {
+            feedback.classList.add('good');
+            feedback.textContent = 'Correct! Well done.';
+        } else {
+            feedback.classList.add('bad');
+            feedback.textContent = 'Not quite. Review the topic and try again.';
+        }
+    });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,550 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<meta name="description" content="Week 14 #2 - Introduction to Node.js coursework by Anar Batsuren at Gachon University.">
+<title>Week 14 #2 · Introduction to Node.js · Anar</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #171D2E;
+    --text: #EDF0FF;
+    --muted: #C3C9E8;
+    --card: #222D43;
+    --accent: #B7A2FF;
+    --border: #8791C2;
+    --line: #34415D;
+    --shadow: rgba(0,0,0,.4);
+    --hero1: #251D40;
+    --hero2: #49366F;
+}
+
+body.light {
+    color-scheme: light;
+    --bg: #F0EBFF;
+    --text: #292344;
+    --muted: #655B80;
+    --card: #fff;
+    --accent: #7957D5;
+    --border: #B0A3D9;
+    --line: #DED5F1;
+    --shadow: rgba(41,35,68,.13);
+    --hero1: #E6DCFF;
+    --hero2: #CDBCF5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 Arial, sans-serif;
+    transition: .2s;
+}
+
+main {
+    max-width: 1180px;
+    width: calc(100% - 36px);
+    margin: auto;
+    padding-bottom: 45px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 24px 2px 18px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+}
+
+.brand {
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn, button {
+    display: inline-block;
+    padding: 9px 15px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--text);
+    font: 700 14px Arial;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.hero {
+    margin: 28px 0;
+    padding: 28px 32px;
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    background: linear-gradient(120deg, var(--hero1), var(--hero2));
+    box-shadow: 7px 7px 0 var(--shadow);
+}
+
+.eyebrow {
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: 900;
+    color: var(--muted);
+}
+
+h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1.15;
+    margin: 10px 0;
+}
+
+h2 {
+    line-height: 1.25;
+}
+
+.student {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--muted);
+}
+
+.section {
+    margin: 28px 0;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.card {
+    padding: 18px;
+    border: 2px solid var(--border);
+    border-radius: 19px;
+    background: var(--card);
+    box-shadow: 4px 5px 0 var(--shadow);
+}
+
+.card h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+
+.card p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.card .btn {
+    margin-top: 5px;
+}
+
+.card .btn:hover,
+.actions .btn:hover,
+button:hover {
+    border-color: var(--accent);
+}
+
+.footer {
+    text-align: center;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    margin-top: 38px;
+    padding: 20px;
+    font-size: 13px;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.homework {
+    border-color: var(--accent);
+    background: linear-gradient(120deg, var(--hero1), var(--card));
+}
+
+.tag {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+@media(max-width: 800px) {
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 520px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 22px;
+    }
+
+    .top {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+
+    <div class="actions">
+        <a class="btn" href="../index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">GACHON UNIVERSITY · WEB PROGRAMMING</p>
+
+    <h1>Week 14 #2 · Introduction to Node.js</h1>
+
+    <p>
+        Explore server-side JavaScript, the Node.js runtime, asynchronous
+        programming, built-in modules, npm, and the fundamentals of
+        building web servers.
+    </p>
+
+    <p class="student">
+        BATSUREN ANAR · STUDENT ID: 202637018
+    </p>
+</header>
+
+<div id="main-content">
+
+<section class="section">
+    <p class="eyebrow">WHAT I LEARNED</p>
+    <h2>Learning Objectives</h2>
+
+    <div class="grid">
+
+        <article class="card">
+            <h3>Node.js Runtime</h3>
+            <p>
+                Understand Node.js, the Chrome V8 engine,
+                and the differences between browser and server-side JavaScript.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>Event Loop &amp; Non-blocking I/O</h3>
+            <p>
+                Explain how the event loop works and why
+                asynchronous operations are important in Node.js.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>CommonJS &amp; ES Modules</h3>
+            <p>
+                Understand module systems using require,
+                module.exports, import, and export.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>Built-in Node.js Modules</h3>
+            <p>
+                Work with fs, path, http, and os to manage
+                files, paths, servers, and operating-system information.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>npm &amp; Project Management</h3>
+            <p>
+                Initialize Node.js projects, manage dependencies,
+                and understand package.json and semantic versioning.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>Asynchronous Programming</h3>
+            <p>
+                Use callbacks, Promises, async/await,
+                error handling, and environment variables.
+            </p>
+        </article>
+
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">CONCEPTS &amp; EXPLANATIONS</p>
+    <h2>Learning Topics</h2>
+
+    <div class="grid">
+
+        <article class="card">
+            <span class="tag">TOPIC 01</span>
+            <h3>Node.js Fundamentals</h3>
+            <p>
+                Learn what Node.js is, how the V8 engine works,
+                and how JavaScript runs outside the browser.
+            </p>
+            <a class="btn" href="topic_01_nodejs_fundamentals.html">
+                Open topic ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">TOPIC 02</span>
+            <h3>Event Loop &amp; Non-blocking I/O</h3>
+            <p>
+                Explore the event loop, asynchronous execution,
+                callbacks, Promises, and non-blocking operations.
+            </p>
+            <a class="btn" href="topic_02_event_loop_io.html">
+                Open topic ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">TOPIC 03</span>
+            <h3>CommonJS &amp; ES Modules</h3>
+            <p>
+                Compare module systems and learn how to
+                export and import reusable JavaScript code.
+            </p>
+            <a class="btn" href="topic_03_module_systems.html">
+                Open topic ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">TOPIC 04</span>
+            <h3>Built-in Node.js Modules</h3>
+            <p>
+                Understand fs, path, http, and os through
+                practical examples and common use cases.
+            </p>
+            <a class="btn" href="topic_04_builtin_modules.html">
+                Open topic ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">TOPIC 05</span>
+            <h3>npm &amp; Dependencies</h3>
+            <p>
+                Learn npm commands, package.json,
+                dependencies, scripts, and version ranges.
+            </p>
+            <a class="btn" href="topic_05_npm_dependencies.html">
+                Open topic ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">TOPIC 06</span>
+            <h3>Async Patterns &amp; Error Handling</h3>
+            <p>
+                Practice async/await, Promise.all,
+                try/catch, environment variables, and error handling.
+            </p>
+            <a class="btn" href="topic_06_async_errors.html">
+                Open topic ↗
+            </a>
+        </article>
+
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">PRACTICE &amp; IMPLEMENTATION</p>
+    <h2>Exercises</h2>
+
+    <div class="grid">
+
+        <article class="card">
+            <span class="tag">EXERCISE 01</span>
+            <h3>Synchronous vs Asynchronous Files</h3>
+            <p>
+                Compare readFileSync and readFile.
+                Understand blocking and non-blocking file operations.
+            </p>
+            <a class="btn" href="exercise_01_file_operations.html">
+                Open exercise ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">EXERCISE 02</span>
+            <h3>CommonJS Modules</h3>
+            <p>
+                Practice module.exports, exports,
+                require, and reusable module structures.
+            </p>
+            <a class="btn" href="exercise_02_commonjs_modules.html">
+                Open exercise ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">EXERCISE 03</span>
+            <h3>Directory Listing</h3>
+            <p>
+                Build a script that lists files in the current
+                directory and displays their names and sizes.
+            </p>
+            <a class="btn" href="exercise_03_directory_listing.html">
+                Open exercise ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">EXERCISE 04</span>
+            <h3>npm Project Setup</h3>
+            <p>
+                Initialize a Node.js project, configure scripts,
+                and understand why node_modules is ignored by Git.
+            </p>
+            <a class="btn" href="exercise_04_npm_project.html">
+                Open exercise ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">EXERCISE 05</span>
+            <h3>Basic HTTP Server</h3>
+            <p>
+                Create a Node.js HTTP server with routes,
+                response headers, and appropriate status codes.
+            </p>
+            <a class="btn" href="exercise_05_http_server.html">
+                Open exercise ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">EXERCISE 06</span>
+            <h3>Async Errors &amp; Environment Variables</h3>
+            <p>
+                Handle file errors, rejected Promises,
+                and configuration using environment variables.
+            </p>
+            <a class="btn" href="exercise_06_async_error_handling.html">
+                Open exercise ↗
+            </a>
+        </article>
+
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">FINAL IMPLEMENTATION</p>
+    <h2>Practical Project</h2>
+
+    <div class="grid">
+
+        <article class="card homework">
+            <span class="tag">NODE.JS PROJECT</span>
+            <h3>Node.js HTTP Server</h3>
+
+            <p>
+                Build a working server using Node.js built-in modules.
+                Create a home route, a current-time endpoint,
+                a data endpoint, and a custom 404 response.
+            </p>
+
+            <p>
+                Implement asynchronous file operations,
+                environment-based port configuration,
+                and proper error handling.
+            </p>
+
+            <p>
+                Learn how a basic HTTP server works before
+                exploring higher-level frameworks such as Express.
+            </p>
+
+            <a class="btn" href="homework_nodejs_server.html">
+                Open project ↗
+            </a>
+        </article>
+
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">KEY NODE.JS CONCEPTS</p>
+    <h2>Skills Practised</h2>
+
+    <div class="card">
+        <ul>
+            <li>Understanding the Node.js runtime and V8 engine.</li>
+            <li>Comparing browser JavaScript with server-side JavaScript.</li>
+            <li>Understanding the event loop and non-blocking I/O.</li>
+            <li>Using callbacks, Promises, and async/await.</li>
+            <li>Working with CommonJS and ES Modules.</li>
+            <li>Reading, writing, and listing files with the fs module.</li>
+            <li>Managing file paths with the path module.</li>
+            <li>Creating HTTP servers with the http module.</li>
+            <li>Inspecting system information with the os module.</li>
+            <li>Managing packages and dependencies with npm.</li>
+            <li>Understanding package.json and semantic versioning.</li>
+            <li>Handling errors and configuring environment variables.</li>
+        </ul>
+    </div>
+</section>
+
+</div>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING · WEEK 14 #2
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+
+syncThemeButton();
+</script>
+
+</body>
+</html>

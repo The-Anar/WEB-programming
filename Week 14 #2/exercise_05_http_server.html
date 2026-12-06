@@ -1,0 +1,687 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Exercise 05 · HTTP Server · Anar</title>
+<style>
+:root{
+--bg:#171D2E;--text:#EDF0FF;--muted:#C3C9E8;--card:#222D43;
+--accent:#B7A2FF;--border:#8791C2;--line:#34415D;
+--shadow:rgba(0,0,0,.4);--hero1:#251D40;--hero2:#49366F;
+}
+body.light{
+--bg:#F0EBFF;--text:#292344;--muted:#655B80;--card:#fff;
+--accent:#7957D5;--border:#B0A3D9;--line:#DED5F1;
+--shadow:rgba(41,35,68,.13);--hero1:#E6DCFF;--hero2:#CDBCF5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 Arial,sans-serif}
+main{max-width:1050px;width:calc(100% - 36px);margin:auto;padding-bottom:45px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:24px 2px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn,button{display:inline-block;padding:9px 15px;border:2px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:700 14px Arial;text-decoration:none;cursor:pointer}
+.hero{margin:28px 0;padding:28px 32px;border:1px solid var(--border);border-radius:26px;background:linear-gradient(120deg,var(--hero1),var(--hero2));box-shadow:7px 7px 0 var(--shadow)}
+.eyebrow{font-size:12px;letter-spacing:2px;font-weight:900;color:var(--muted)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.15;margin:10px 0}
+h2{line-height:1.25;margin-top:0}
+h3{margin-top:0}
+.student{font-size:13px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.section{margin:32px 0}
+.card{padding:22px;margin:15px 0;border:2px solid var(--border);border-radius:19px;background:var(--card);box-shadow:4px 5px 0 var(--shadow)}
+.card p,.card li{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid .card{margin:0}
+pre{overflow-x:auto;padding:18px;border:1px solid var(--line);border-radius:13px;background:#111827;color:#E5E7EB;font:14px/1.65 Consolas,monospace}
+code{font-family:Consolas,monospace;color:var(--accent)}
+pre code{color:inherit}
+.note{padding:15px 18px;border-left:4px solid var(--accent);background:var(--hero1);border-radius:8px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+th{color:var(--accent)}
+td{color:var(--muted)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.simulator{background:#111827;color:#E5E7EB;border:1px solid #46516B;border-radius:14px;padding:18px;margin-top:15px}
+.terminal-title{color:#A78BFA;font-size:12px;font-weight:bold;letter-spacing:1px;margin-bottom:12px}
+.simulator input,.simulator select{width:100%;padding:12px;border:1px solid #596780;border-radius:8px;background:#202B3F;color:#fff;font:14px Consolas,monospace;margin:7px 0 12px}
+.simulator button{background:#49366F;color:white;border:1px solid #A78BFA}
+.simulator label{color:#CBD5E1;font-size:13px;font-weight:bold}
+.output{background:#080D17;border:1px solid #34415D;border-radius:9px;padding:14px;min-height:65px;color:#86EFAC;font:14px/1.7 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px}
+.status{color:var(--accent);font-size:13px;font-weight:bold}
+.footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);margin-top:38px;padding:20px;font-size:13px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.hero{padding:22px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 14 #2 · EXERCISE 05</p>
+    <h1>Node.js HTTP Server</h1>
+    <p>
+        A completed HTTP server application using Node.js built-in
+        modules. Handle incoming requests, create routes, return
+        JSON data, and manage HTTP response status codes.
+    </p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<section class="section">
+    <p class="eyebrow">01 · PROJECT OVERVIEW</p>
+    <h2>Personal Information API</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>Server Features</h3>
+            <p>The server provides several endpoints through the HTTP protocol.</p>
+            <ul>
+                <li>Homepage at <code>/</code>.</li>
+                <li>Current time at <code>/time</code>.</li>
+                <li>JSON data at <code>/data</code>.</li>
+                <li>Health check at <code>/health</code>.</li>
+                <li>404 response for unknown routes.</li>
+                <li>HTTP method handling.</li>
+            </ul>
+        </article>
+        <article class="card">
+            <h3>Node.js Modules</h3>
+            <p><code>node:http</code> creates the web server.</p>
+            <p><code>node:url</code> parses incoming request URLs.</p>
+            <p><code>node:fs/promises</code> reads files asynchronously.</p>
+            <p><code>node:path</code> builds safe file paths.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · PROJECT STRUCTURE</p>
+    <h2>HTTP Server Architecture</h2>
+    <div class="card">
+        <pre><code>node-http-server/
+│
+├── package.json
+├── server.js
+│
+├── public/
+│   └── about.txt
+│
+└── data/
+    └── information.json</code></pre>
+        <p>
+            The server uses Node.js built-in modules,
+            so no external HTTP framework is required.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · CREATING A SERVER</p>
+    <h2>http.createServer()</h2>
+    <div class="card">
+        <p>
+            The <code>createServer()</code> method creates an
+            HTTP server. Its callback receives a request object
+            and a response object for every incoming request.
+        </p>
+        <pre><code>const http = require("node:http");
+
+const server = http.createServer((req, res) => {
+    res.writeHead(200, {
+        "Content-Type": "text/plain"
+    });
+
+    res.end("Hello from Node.js!");
+});
+
+server.listen(3000, () => {
+    console.log("Server running on port 3000");
+});</code></pre>
+        <p>Open the server in a browser:</p>
+        <pre><code>http://localhost:3000</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · REQUEST AND RESPONSE</p>
+    <h2>Understanding HTTP Objects</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>Request (req)</h3>
+            <p>Contains information sent by the client.</p>
+            <ul>
+                <li><code>req.method</code></li>
+                <li><code>req.url</code></li>
+                <li><code>req.headers</code></li>
+            </ul>
+        </article>
+        <article class="card">
+            <h3>Response (res)</h3>
+            <p>Controls the response returned to the client.</p>
+            <ul>
+                <li><code>res.writeHead()</code></li>
+                <li><code>res.setHeader()</code></li>
+                <li><code>res.end()</code></li>
+            </ul>
+        </article>
+    </div>
+    <div class="card">
+        <pre><code>const server = http.createServer((req, res) => {
+    console.log("Method:", req.method);
+    console.log("URL:", req.url);
+
+    res.writeHead(200, {
+        "Content-Type": "text/plain"
+    });
+
+    res.end("Request received.");
+});</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · ROUTING</p>
+    <h2>Handling Different Endpoints</h2>
+    <div class="card">
+        <p>
+            Routing allows one server to return different
+            responses depending on the requested URL.
+        </p>
+        <pre><code>const server = http.createServer((req, res) => {
+    if (req.url === "/" && req.method === "GET") {
+        res.end("Homepage");
+    } else if (
+        req.url === "/about" &&
+        req.method === "GET"
+    ) {
+        res.end("About page");
+    } else {
+        res.writeHead(404);
+        res.end("Not Found");
+    }
+});</code></pre>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Endpoint</th><th>Method</th><th>Purpose</th></tr></thead>
+                <tbody>
+                    <tr><td>/</td><td>GET</td><td>Homepage</td></tr>
+                    <tr><td>/time</td><td>GET</td><td>Current server time</td></tr>
+                    <tr><td>/data</td><td>GET</td><td>JSON information</td></tr>
+                    <tr><td>/health</td><td>GET</td><td>Server health check</td></tr>
+                    <tr><td>Unknown path</td><td>GET</td><td>404 Not Found</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · JSON RESPONSES</p>
+    <h2>Returning Structured Data</h2>
+    <div class="card">
+        <p>
+            An HTTP server can return JSON by setting the
+            <code>Content-Type</code> header to
+            <code>application/json</code>.
+        </p>
+        <pre><code>const information = {
+    name: "Anar",
+    university: "Gachon University",
+    major: "Computer Engineering",
+    language: "Node.js"
+};
+
+res.writeHead(200, {
+    "Content-Type": "application/json"
+});
+
+res.end(JSON.stringify(information));</code></pre>
+        <p>Example response:</p>
+        <pre><code>{
+  "name": "Anar",
+  "university": "Gachon University",
+  "major": "Computer Engineering",
+  "language": "Node.js"
+}</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · HTTP STATUS CODES</p>
+    <h2>Response Status Management</h2>
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Status</th><th>Name</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td>200</td><td>OK</td><td>Request succeeded.</td></tr>
+                    <tr><td>201</td><td>Created</td><td>A resource was created.</td></tr>
+                    <tr><td>400</td><td>Bad Request</td><td>Invalid client request.</td></tr>
+                    <tr><td>404</td><td>Not Found</td><td>Requested resource does not exist.</td></tr>
+                    <tr><td>405</td><td>Method Not Allowed</td><td>HTTP method is unsupported.</td></tr>
+                    <tr><td>500</td><td>Internal Server Error</td><td>Unexpected server failure.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <pre><code>res.writeHead(404, {
+    "Content-Type": "application/json"
+});
+
+res.end(JSON.stringify({
+    error: "Route not found"
+}));</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · COMPLETE IMPLEMENTATION</p>
+    <h2>server.js</h2>
+    <div class="card">
+        <p>
+            This is the complete server implementation.
+            It includes route handling, JSON responses,
+            asynchronous file reading, and error handling.
+        </p>
+        <pre><code>const http = require("node:http");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { URL } = require("node:url");
+
+const PORT = Number(process.env.PORT) || 3000;
+
+const information = {
+    name: "Anar",
+    university: "Gachon University",
+    major: "Computer Engineering",
+    project: "Node.js HTTP Server"
+};
+
+function sendJSON(res, statusCode, data) {
+    res.writeHead(statusCode, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store"
+    });
+
+    res.end(JSON.stringify(data, null, 2));
+}
+
+function sendText(res, statusCode, text) {
+    res.writeHead(statusCode, {
+        "Content-Type": "text/plain; charset=utf-8"
+    });
+
+    res.end(text);
+}
+
+const server = http.createServer(async (req, res) => {
+    const requestURL = new URL(
+        req.url,
+        `http://${req.headers.host || "localhost"}`
+    );
+
+    const route = requestURL.pathname;
+
+    try {
+        if (req.method !== "GET") {
+            res.setHeader("Allow", "GET");
+
+            return sendJSON(res, 405, {
+                error: "Method Not Allowed"
+            });
+        }
+
+        if (route === "/") {
+            return sendText(
+                res,
+                200,
+                "Welcome to the Node.js HTTP Server!"
+            );
+        }
+
+        if (route === "/time") {
+            return sendJSON(res, 200, {
+                currentTime: new Date().toISOString(),
+                timezone: "UTC"
+            });
+        }
+
+        if (route === "/data") {
+            return sendJSON(res, 200, information);
+        }
+
+        if (route === "/health") {
+            return sendJSON(res, 200, {
+                status: "OK",
+                message: "Server is running"
+            });
+        }
+
+        if (route === "/about") {
+            const filePath = path.join(
+                __dirname,
+                "public",
+                "about.txt"
+            );
+
+            const content = await fs.readFile(
+                filePath,
+                "utf8"
+            );
+
+            return sendText(res, 200, content);
+        }
+
+        return sendJSON(res, 404, {
+            error: "Not Found",
+            path: route
+        });
+
+    } catch (error) {
+        console.error("Request error:", error.message);
+
+        if (!res.headersSent) {
+            return sendJSON(res, 500, {
+                error: "Internal Server Error"
+            });
+        }
+
+        res.end();
+    }
+});
+
+server.listen(PORT, () => {
+    console.log(
+        `Server running at http://localhost:${PORT}`
+    );
+});
+
+function shutdown() {
+    console.log("\nShutting down server...");
+
+    server.close(() => {
+        console.log("Server closed.");
+        process.exit(0);
+    });
+}
+
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">09 · SERVER FILES</p>
+    <h2>about.txt and package.json</h2>
+    <div class="card">
+        <h3>public/about.txt</h3>
+        <pre><code>ABOUT THIS SERVER
+
+This application is built with Node.js.
+It uses the built-in HTTP module to handle requests.
+It demonstrates routing, JSON responses,
+HTTP status codes, and asynchronous file operations.</code></pre>
+        <h3>package.json</h3>
+        <pre><code>{
+    "name": "node-http-server",
+    "version": "1.0.0",
+    "description": "A Node.js HTTP server application",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js",
+        "dev": "node --watch server.js"
+    },
+    "engines": {
+        "node": ">=20"
+    }
+}</code></pre>
+        <h3>Start the server</h3>
+        <pre><code>npm init -y
+
+# Create server.js and public/about.txt
+
+npm start</code></pre>
+        <p>Open these endpoints in your browser:</p>
+        <pre><code>http://localhost:3000/
+http://localhost:3000/time
+http://localhost:3000/data
+http://localhost:3000/health
+http://localhost:3000/about</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">10 · INTERACTIVE APPLICATION</p>
+    <h2>HTTP Server Request Preview</h2>
+    <div class="card">
+        <p>
+            Select an endpoint and send a simulated GET request.
+            This browser preview demonstrates the expected
+            response structure. It does not start a real Node.js
+            server or make network requests.
+        </p>
+        <div class="simulator">
+            <div class="terminal-title">ANAR HTTP SERVER · REQUEST CLIENT</div>
+
+            <label for="method">HTTP Method</label>
+            <select id="method">
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="DELETE">DELETE</option>
+            </select>
+
+            <label for="endpoint">Request URL</label>
+            <select id="endpoint">
+                <option value="/">/</option>
+                <option value="/time">/time</option>
+                <option value="/data">/data</option>
+                <option value="/health">/health</option>
+                <option value="/about">/about</option>
+                <option value="/unknown">/unknown</option>
+            </select>
+
+            <button type="button" id="sendRequest">Send request</button>
+
+            <p class="status" id="status" aria-live="polite">Server preview ready.</p>
+            <div class="output" id="output">Waiting for request...</div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">11 · SERVER EXECUTION</p>
+    <h2>Example Terminal Output</h2>
+    <div class="card">
+        <pre><code>> npm start
+
+Server running at http://localhost:3000
+
+GET /
+200 OK
+
+GET /time
+200 OK
+
+GET /data
+200 OK
+
+GET /health
+200 OK
+
+GET /unknown
+404 Not Found
+
+POST /data
+405 Method Not Allowed</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">12 · IMPORTANT CONCEPT</p>
+    <h2>GitHub Pages and Node.js Servers</h2>
+    <div class="card">
+        <p>
+            GitHub Pages hosts static files such as HTML, CSS,
+            and client-side JavaScript. It does not execute a
+            persistent Node.js HTTP server.
+        </p>
+        <p>
+            This exercise's HTML documentation can be deployed
+            through GitHub Pages, but the actual Node.js server
+            must run locally or on a server platform that supports
+            Node.js applications.
+        </p>
+        <div class="note">
+            Run <code>npm start</code> in your local project
+            directory and access <code>http://localhost:3000</code>
+            to test the real server.
+        </div>
+    </div>
+</section>
+
+<div class="actions">
+    <a class="btn" href="exercise_04_npm_project.html">← Previous exercise</a>
+    <a class="btn" href="index.html">Section home</a>
+    <a class="btn" href="exercise_06_async_error_handling.html">Next exercise →</a>
+</div>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING · WEEK 14 #2
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById("theme");
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains("light")
+        ? "🌙 Dark mode"
+        : "☀️ Light mode";
+}
+
+themeButton.addEventListener("click", () => {
+    document.body.classList.toggle("light");
+    syncThemeButton();
+});
+syncThemeButton();
+
+const method = document.getElementById("method");
+const endpoint = document.getElementById("endpoint");
+const output = document.getElementById("output");
+const status = document.getElementById("status");
+
+function showResponse(code, label, body, contentType) {
+    status.textContent = `${code} ${label}`;
+
+    output.textContent =
+        `HTTP/1.1 ${code} ${label}\n` +
+        `Content-Type: ${contentType}\n\n` +
+        (typeof body === "string"
+            ? body
+            : JSON.stringify(body, null, 2));
+}
+
+document.getElementById("sendRequest").addEventListener("click", () => {
+    const selectedMethod = method.value;
+    const route = endpoint.value;
+
+    if (selectedMethod !== "GET") {
+        showResponse(
+            405,
+            "Method Not Allowed",
+            {
+                error: "Method Not Allowed"
+            },
+            "application/json"
+        );
+        return;
+    }
+
+    if (route === "/") {
+        showResponse(
+            200,
+            "OK",
+            "Welcome to the Node.js HTTP Server!",
+            "text/plain"
+        );
+        return;
+    }
+
+    if (route === "/time") {
+        showResponse(
+            200,
+            "OK",
+            {
+                currentTime: new Date().toISOString(),
+                timezone: "UTC"
+            },
+            "application/json"
+        );
+        return;
+    }
+
+    if (route === "/data") {
+        showResponse(
+            200,
+            "OK",
+            {
+                name: "Anar",
+                university: "Gachon University",
+                major: "Computer Engineering",
+                project: "Node.js HTTP Server"
+            },
+            "application/json"
+        );
+        return;
+    }
+
+    if (route === "/health") {
+        showResponse(
+            200,
+            "OK",
+            {
+                status: "OK",
+                message: "Server is running"
+            },
+            "application/json"
+        );
+        return;
+    }
+
+    if (route === "/about") {
+        showResponse(
+            200,
+            "OK",
+            "ABOUT THIS SERVER\n\nThis application is built with Node.js.\nIt demonstrates HTTP routing and asynchronous file operations.",
+            "text/plain"
+        );
+        return;
+    }
+
+    showResponse(
+        404,
+        "Not Found",
+        {
+            error: "Not Found",
+            path: route
+        },
+        "application/json"
+    );
+});
+</script>
+</body>
+</html>

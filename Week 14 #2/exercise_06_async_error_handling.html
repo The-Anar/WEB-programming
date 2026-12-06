@@ -1,0 +1,882 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Exercise 06 · Async Error Handling · Anar</title>
+<style>
+:root{
+--bg:#171D2E;--text:#EDF0FF;--muted:#C3C9E8;--card:#222D43;
+--accent:#B7A2FF;--border:#8791C2;--line:#34415D;
+--shadow:rgba(0,0,0,.4);--hero1:#251D40;--hero2:#49366F;
+}
+body.light{
+--bg:#F0EBFF;--text:#292344;--muted:#655B80;--card:#fff;
+--accent:#7957D5;--border:#B0A3D9;--line:#DED5F1;
+--shadow:rgba(41,35,68,.13);--hero1:#E6DCFF;--hero2:#CDBCF5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 Arial,sans-serif}
+main{max-width:1050px;width:calc(100% - 36px);margin:auto;padding-bottom:45px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:24px 2px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn,button{display:inline-block;padding:9px 15px;border:2px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:700 14px Arial;text-decoration:none;cursor:pointer}
+.hero{margin:28px 0;padding:28px 32px;border:1px solid var(--border);border-radius:26px;background:linear-gradient(120deg,var(--hero1),var(--hero2));box-shadow:7px 7px 0 var(--shadow)}
+.eyebrow{font-size:12px;letter-spacing:2px;font-weight:900;color:var(--muted)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.15;margin:10px 0}
+h2{line-height:1.25;margin-top:0}
+h3{margin-top:0}
+.student{font-size:13px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.section{margin:32px 0}
+.card{padding:22px;margin:15px 0;border:2px solid var(--border);border-radius:19px;background:var(--card);box-shadow:4px 5px 0 var(--shadow)}
+.card p,.card li{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid .card{margin:0}
+pre{overflow-x:auto;padding:18px;border:1px solid var(--line);border-radius:13px;background:#111827;color:#E5E7EB;font:14px/1.65 Consolas,monospace}
+code{font-family:Consolas,monospace;color:var(--accent)}
+pre code{color:inherit}
+.note{padding:15px 18px;border-left:4px solid var(--accent);background:var(--hero1);border-radius:8px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+th{color:var(--accent)}
+td{color:var(--muted)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.simulator{background:#111827;color:#E5E7EB;border:1px solid #46516B;border-radius:14px;padding:18px;margin-top:15px}
+.terminal-title{color:#A78BFA;font-size:12px;font-weight:bold;letter-spacing:1px;margin-bottom:12px}
+.simulator input,.simulator select{width:100%;padding:12px;border:1px solid #596780;border-radius:8px;background:#202B3F;color:#fff;font:14px Consolas,monospace;margin:7px 0 12px}
+.simulator button{background:#49366F;color:white;border:1px solid #A78BFA}
+.simulator label{color:#CBD5E1;font-size:13px;font-weight:bold}
+.output{background:#080D17;border:1px solid #34415D;border-radius:9px;padding:14px;min-height:65px;color:#86EFAC;font:14px/1.7 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px}
+.status{color:var(--accent);font-size:13px;font-weight:bold}
+.footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);margin-top:38px;padding:20px;font-size:13px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.hero{padding:22px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 14 #2 · EXERCISE 06</p>
+    <h1>Async Error Handling</h1>
+    <p>
+        A completed asynchronous data-processing application
+        using Node.js. Work with Promises, async/await,
+        concurrent operations, error handling, and reliable
+        filesystem access.
+    </p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<section class="section">
+    <p class="eyebrow">01 · PROJECT OVERVIEW</p>
+    <h2>Asynchronous Data Manager</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>Application Features</h3>
+            <p>This application processes multiple data files asynchronously.</p>
+            <ul>
+                <li>Read files with Promises.</li>
+                <li>Process data with async/await.</li>
+                <li>Handle missing files.</li>
+                <li>Run concurrent operations.</li>
+                <li>Catch and report errors.</li>
+                <li>Save processed results.</li>
+            </ul>
+        </article>
+        <article class="card">
+            <h3>Core Concepts</h3>
+            <p><code>Promise</code> represents a future asynchronous result.</p>
+            <p><code>async</code> declares an asynchronous function.</p>
+            <p><code>await</code> waits for a Promise to settle.</p>
+            <p><code>Promise.all()</code> runs multiple Promises concurrently.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · PROJECT STRUCTURE</p>
+    <h2>Asynchronous Data Manager Architecture</h2>
+    <div class="card">
+        <pre><code>async-data-manager/
+│
+├── package.json
+├── index.js
+│
+├── data/
+│   ├── students.json
+│   ├── courses.json
+│   └── settings.json
+│
+├── modules/
+│   ├── dataLoader.js
+│   └── dataProcessor.js
+│
+└── output/
+    └── report.json</code></pre>
+        <p>
+            The application loads several JSON files,
+            processes their contents, and writes a combined
+            report using asynchronous filesystem methods.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · PROMISES</p>
+    <h2>Understanding Promise States</h2>
+    <div class="card">
+        <p>
+            A Promise represents the eventual completion
+            or failure of an asynchronous operation.
+        </p>
+        <div class="grid">
+            <article class="card">
+                <h3>Pending</h3>
+                <p>The operation has not finished yet.</p>
+            </article>
+            <article class="card">
+                <h3>Fulfilled</h3>
+                <p>The operation completed successfully.</p>
+            </article>
+            <article class="card">
+                <h3>Rejected</h3>
+                <p>The operation failed and produced an error.</p>
+            </article>
+            <article class="card">
+                <h3>Settled</h3>
+                <p>The Promise is either fulfilled or rejected.</p>
+            </article>
+        </div>
+        <pre><code>const promise = new Promise((resolve, reject) => {
+    const success = true;
+
+    if (success) {
+        resolve("Operation completed.");
+    } else {
+        reject(new Error("Operation failed."));
+    }
+});
+
+promise
+    .then(result => console.log(result))
+    .catch(error => console.error(error.message));</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · ASYNC AND AWAIT</p>
+    <h2>Writing Asynchronous Functions</h2>
+    <div class="card">
+        <p>
+            The <code>async</code> keyword makes a function
+            return a Promise. The <code>await</code> keyword
+            pauses that function until the Promise settles.
+        </p>
+        <pre><code>async function loadData() {
+    const result = await Promise.resolve(
+        "Data loaded successfully."
+    );
+
+    console.log(result);
+}
+
+loadData();</code></pre>
+        <p>Equivalent Promise syntax:</p>
+        <pre><code>function loadData() {
+    return Promise.resolve("Data loaded successfully.")
+        .then(result => {
+            console.log(result);
+        });
+}
+
+loadData();</code></pre>
+        <div class="note">
+            await does not block the entire Node.js event loop.
+            It pauses execution inside the current async function
+            while other work can continue.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · ASYNCHRONOUS FILE OPERATIONS</p>
+    <h2>Using fs/promises</h2>
+    <div class="card">
+        <p>
+            Node.js provides asynchronous filesystem operations
+            through the <code>node:fs/promises</code> module.
+        </p>
+        <pre><code>const fs = require("node:fs/promises");
+
+async function readData() {
+    try {
+        const content = await fs.readFile(
+            "./data/students.json",
+            "utf8"
+        );
+
+        const students = JSON.parse(content);
+
+        console.log(students);
+    } catch (error) {
+        console.error("Could not read data:", error.message);
+    }
+}
+
+readData();</code></pre>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Method</th><th>Purpose</th></tr></thead>
+                <tbody>
+                    <tr><td>readFile()</td><td>Reads file contents.</td></tr>
+                    <tr><td>writeFile()</td><td>Writes or replaces file contents.</td></tr>
+                    <tr><td>appendFile()</td><td>Adds content to an existing file.</td></tr>
+                    <tr><td>mkdir()</td><td>Creates a directory.</td></tr>
+                    <tr><td>readdir()</td><td>Reads directory entries.</td></tr>
+                    <tr><td>stat()</td><td>Reads file metadata.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · ERROR HANDLING</p>
+    <h2>try, catch, and finally</h2>
+    <div class="card">
+        <p>
+            A try/catch block handles rejected Promises
+            when using async/await. The finally block runs
+            whether the operation succeeds or fails.
+        </p>
+        <pre><code>async function loadFile(filePath) {
+    try {
+        const content = await fs.readFile(
+            filePath,
+            "utf8"
+        );
+
+        return content;
+
+    } catch (error) {
+        if (error.code === "ENOENT") {
+            console.error("File does not exist.");
+        } else {
+            console.error("Unexpected error:", error.message);
+        }
+
+        throw error;
+
+    } finally {
+        console.log("File operation finished.");
+    }
+}</code></pre>
+        <div class="note">
+            Rethrowing an error with <code>throw error</code>
+            allows the calling function to handle the failure
+            at a higher level.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · CONCURRENT OPERATIONS</p>
+    <h2>Promise.all()</h2>
+    <div class="card">
+        <p>
+            Promise.all() runs multiple asynchronous operations
+            concurrently and returns their results in the
+            same order as the input Promises.
+        </p>
+        <pre><code>async function loadAllData() {
+    const [students, courses, settings] =
+        await Promise.all([
+            fs.readFile("./data/students.json", "utf8"),
+            fs.readFile("./data/courses.json", "utf8"),
+            fs.readFile("./data/settings.json", "utf8")
+        ]);
+
+    return {
+        students: JSON.parse(students),
+        courses: JSON.parse(courses),
+        settings: JSON.parse(settings)
+    };
+}</code></pre>
+        <p>Comparison:</p>
+        <pre><code>// Sequential execution
+const students = await readStudents();
+const courses = await readCourses();
+
+// Concurrent execution
+const [allStudents, allCourses] = await Promise.all([
+    readStudents(),
+    readCourses()
+]);</code></pre>
+        <div class="note">
+            Promise.all() rejects when one of its input
+            Promises rejects. Use Promise.allSettled() when
+            you need the outcome of every operation, including failures.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · COMPLETE DATA LOADER</p>
+    <h2>modules/dataLoader.js</h2>
+    <div class="card">
+        <p>
+            This module loads multiple JSON files concurrently,
+            validates their contents, and handles file errors.
+        </p>
+        <pre><code>const fs = require("node:fs/promises");
+const path = require("node:path");
+
+const DATA_DIR = path.join(__dirname, "../data");
+
+async function readJSON(filename) {
+    const filePath = path.join(DATA_DIR, filename);
+
+    try {
+        const content = await fs.readFile(
+            filePath,
+            "utf8"
+        );
+
+        return JSON.parse(content);
+
+    } catch (error) {
+        if (error.code === "ENOENT") {
+            throw new Error(
+                `Missing data file: ${filename}`
+            );
+        }
+
+        if (error instanceof SyntaxError) {
+            throw new Error(
+                `Invalid JSON in ${filename}`
+            );
+        }
+
+        throw error;
+    }
+}
+
+async function loadAllData() {
+    const [students, courses, settings] =
+        await Promise.all([
+            readJSON("students.json"),
+            readJSON("courses.json"),
+            readJSON("settings.json")
+        ]);
+
+    return {
+        students,
+        courses,
+        settings
+    };
+}
+
+module.exports = {
+    readJSON,
+    loadAllData
+};</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">09 · DATA PROCESSING</p>
+    <h2>modules/dataProcessor.js</h2>
+    <div class="card">
+        <p>
+            The processor calculates student averages,
+            assigns letter grades, and creates a report.
+        </p>
+        <pre><code>function calculateAverage(grades) {
+    if (!Array.isArray(grades) || grades.length === 0) {
+        return 0;
+    }
+
+    return grades.reduce(
+        (total, grade) => total + grade,
+        0
+    ) / grades.length;
+}
+
+function getLetterGrade(average) {
+    if (average >= 90) return "A";
+    if (average >= 80) return "B";
+    if (average >= 70) return "C";
+    if (average >= 60) return "D";
+    return "F";
+}
+
+function processStudents(students) {
+    if (!Array.isArray(students)) {
+        throw new TypeError(
+            "Students data must be an array."
+        );
+    }
+
+    return students.map(student => {
+        if (!Array.isArray(student.grades)) {
+            throw new TypeError(
+                `Invalid grades for ${student.name}`
+            );
+        }
+
+        const average = calculateAverage(
+            student.grades
+        );
+
+        return {
+            id: student.id,
+            name: student.name,
+            average: Number(average.toFixed(2)),
+            letterGrade: getLetterGrade(average)
+        };
+    });
+}
+
+function createReport(data) {
+    const processedStudents =
+        processStudents(data.students);
+
+    const classAverage = calculateAverage(
+        processedStudents.map(student => student.average)
+    );
+
+    return {
+        generatedAt: new Date().toISOString(),
+        university: data.settings.university,
+        courseCount: data.courses.length,
+        studentCount: processedStudents.length,
+        classAverage: Number(classAverage.toFixed(2)),
+        students: processedStudents
+    };
+}
+
+module.exports = {
+    calculateAverage,
+    getLetterGrade,
+    processStudents,
+    createReport
+};</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">10 · SAMPLE DATA</p>
+    <h2>JSON Data Files</h2>
+    <div class="card">
+        <h3>data/students.json</h3>
+        <pre><code>[
+    {
+        "id": 1,
+        "name": "Anar Batsuren",
+        "grades": [92, 85, 88]
+    },
+    {
+        "id": 2,
+        "name": "Kim Minjun",
+        "grades": [78, 82, 80]
+    },
+    {
+        "id": 3,
+        "name": "Lee Jisoo",
+        "grades": [95, 91, 94]
+    }
+]</code></pre>
+        <h3>data/courses.json</h3>
+        <pre><code>[
+    {
+        "id": 1,
+        "name": "Web Programming"
+    },
+    {
+        "id": 2,
+        "name": "Computer Networks"
+    },
+    {
+        "id": 3,
+        "name": "Discrete Mathematics"
+    }
+]</code></pre>
+        <h3>data/settings.json</h3>
+        <pre><code>{
+    "university": "Gachon University",
+    "semester": "2026 Fall",
+    "application": "Async Data Manager"
+}</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">11 · MAIN APPLICATION</p>
+    <h2>index.js</h2>
+    <div class="card">
+        <p>
+            The main application coordinates loading,
+            processing, and saving the final report.
+        </p>
+        <pre><code>const fs = require("node:fs/promises");
+const path = require("node:path");
+
+const { loadAllData } =
+    require("./modules/dataLoader");
+
+const { createReport } =
+    require("./modules/dataProcessor");
+
+const OUTPUT_DIR = path.join(__dirname, "output");
+const OUTPUT_FILE = path.join(
+    OUTPUT_DIR,
+    "report.json"
+);
+
+async function main() {
+    console.log("ASYNC DATA MANAGER");
+    console.log("==================");
+
+    try {
+        console.log("Loading data files...");
+
+        const data = await loadAllData();
+
+        console.log("All data loaded successfully.");
+
+        console.log("Processing student records...");
+
+        const report = createReport(data);
+
+        await fs.mkdir(OUTPUT_DIR, {
+            recursive: true
+        });
+
+        await fs.writeFile(
+            OUTPUT_FILE,
+            JSON.stringify(report, null, 2),
+            "utf8"
+        );
+
+        console.log("Report generated successfully.");
+        console.log("Students:", report.studentCount);
+        console.log("Courses:", report.courseCount);
+        console.log("Class average:", report.classAverage);
+        console.log("Output:", OUTPUT_FILE);
+
+    } catch (error) {
+        console.error(
+            "APPLICATION ERROR:",
+            error.message
+        );
+
+        process.exitCode = 1;
+    }
+}
+
+main();</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">12 · APPLICATION CONFIGURATION</p>
+    <h2>package.json</h2>
+    <div class="card">
+        <pre><code>{
+    "name": "async-data-manager",
+    "version": "1.0.0",
+    "description": "Node.js asynchronous data processing",
+    "main": "index.js",
+    "scripts": {
+        "start": "node index.js",
+        "dev": "node --watch index.js"
+    },
+    "engines": {
+        "node": ">=20"
+    }
+}</code></pre>
+        <h3>Run the application</h3>
+        <pre><code>npm init -y
+
+# Create the project files and folders.
+
+npm start</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">13 · INTERACTIVE APPLICATION</p>
+    <h2>Async Processing Preview</h2>
+    <div class="card">
+        <p>
+            Simulate asynchronous data loading, concurrent
+            processing, and error handling. This preview
+            runs in the browser and does not access your
+            actual Node.js filesystem.
+        </p>
+        <div class="simulator">
+            <div class="terminal-title">ANAR ASYNC DATA MANAGER · PREVIEW</div>
+
+            <label for="operation">Operation</label>
+            <select id="operation">
+                <option value="success">Load all data successfully</option>
+                <option value="missing">Simulate missing file</option>
+                <option value="invalid">Simulate invalid JSON</option>
+                <option value="parallel">Run concurrent operations</option>
+                <option value="allSettled">Run allSettled example</option>
+            </select>
+
+            <button type="button" id="runOperation">Run operation</button>
+
+            <p class="status" id="status" aria-live="polite">Ready.</p>
+            <div class="output" id="output">Waiting for asynchronous operation...</div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">14 · FINAL RESULT</p>
+    <h2>Generated Report</h2>
+    <div class="card">
+        <pre><code>{
+  "university": "Gachon University",
+  "courseCount": 3,
+  "studentCount": 3,
+  "classAverage": 88.33,
+  "students": [
+    {
+      "id": 1,
+      "name": "Anar Batsuren",
+      "average": 88.33,
+      "letterGrade": "B"
+    },
+    {
+      "id": 2,
+      "name": "Kim Minjun",
+      "average": 80,
+      "letterGrade": "B"
+    },
+    {
+      "id": 3,
+      "name": "Lee Jisoo",
+      "average": 93.33,
+      "letterGrade": "A"
+    }
+  ]
+}</code></pre>
+        <p>
+            The application produces a structured JSON report
+            after loading and processing the input files.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">15 · ERROR HANDLING STRATEGIES</p>
+    <h2>Reliable Asynchronous Applications</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>try / catch</h3>
+            <p>Handles rejected Promises and runtime errors in asynchronous functions.</p>
+        </article>
+        <article class="card">
+            <h3>Promise.all()</h3>
+            <p>Runs independent asynchronous operations concurrently and rejects on the first rejection.</p>
+        </article>
+        <article class="card">
+            <h3>Promise.allSettled()</h3>
+            <p>Waits for all operations and returns each fulfilled or rejected outcome.</p>
+        </article>
+        <article class="card">
+            <h3>process.exitCode</h3>
+            <p>Signals application failure without immediately terminating pending cleanup operations.</p>
+        </article>
+    </div>
+</section>
+
+<div class="actions">
+    <a class="btn" href="exercise_05_http_server.html">← Previous exercise</a>
+    <a class="btn" href="index.html">Section home</a>
+    <a class="btn" href="homework_nodejs_server.html">Final project →</a>
+</div>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING · WEEK 14 #2
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById("theme");
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains("light")
+        ? "🌙 Dark mode"
+        : "☀️ Light mode";
+}
+
+themeButton.addEventListener("click", () => {
+    document.body.classList.toggle("light");
+    syncThemeButton();
+});
+syncThemeButton();
+
+const operation = document.getElementById("operation");
+const output = document.getElementById("output");
+const status = document.getElementById("status");
+const runButton = document.getElementById("runOperation");
+
+function delay(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function simulatedRead(filename, shouldFail = false) {
+    await delay(700);
+
+    if (shouldFail) {
+        const error = new Error(`Unable to read ${filename}`);
+        error.code = "ENOENT";
+        throw error;
+    }
+
+    return {
+        filename,
+        loaded: true
+    };
+}
+
+async function runSuccess() {
+    const files = ["students.json", "courses.json", "settings.json"];
+
+    const results = await Promise.all(
+        files.map(file => simulatedRead(file))
+    );
+
+    return results.map(item =>
+        `✓ ${item.filename} loaded`
+    ).join("\n");
+}
+
+async function runMissing() {
+    try {
+        await simulatedRead("missing.json", true);
+    } catch (error) {
+        if (error.code === "ENOENT") {
+            return `CAUGHT ERROR\n${error.message}\n\nThe application handled the missing file safely.`;
+        }
+
+        throw error;
+    }
+}
+
+async function runInvalid() {
+    try {
+        await delay(500);
+        JSON.parse("{ invalid JSON }");
+    } catch (error) {
+        return `CAUGHT ERROR\n${error.name}: ${error.message}\n\nThe invalid data was rejected.`;
+    }
+}
+
+async function runParallel() {
+    const start = performance.now();
+
+    const tasks = [
+        simulatedRead("students.json"),
+        simulatedRead("courses.json"),
+        simulatedRead("settings.json")
+    ];
+
+    const results = await Promise.all(tasks);
+    const elapsed = Math.round(performance.now() - start);
+
+    return results.map(item =>
+        `✓ ${item.filename}`
+    ).join("\n") +
+    `\n\nAll operations completed concurrently.\nElapsed: approximately ${elapsed} ms`;
+}
+
+async function runAllSettled() {
+    const results = await Promise.allSettled([
+        simulatedRead("students.json"),
+        simulatedRead("missing.json", true),
+        simulatedRead("courses.json")
+    ]);
+
+    return results.map((result, index) => {
+        const names = [
+            "students.json",
+            "missing.json",
+            "courses.json"
+        ];
+
+        if (result.status === "fulfilled") {
+            return `✓ ${names[index]}: fulfilled`;
+        }
+
+        return `✗ ${names[index]}: rejected (${result.reason.message})`;
+    }).join("\n");
+}
+
+runButton.addEventListener("click", async () => {
+    runButton.disabled = true;
+    status.textContent = "Processing asynchronously...";
+    output.textContent = "Starting operation...";
+
+    try {
+        let result;
+
+        switch (operation.value) {
+            case "success":
+                result = await runSuccess();
+                break;
+
+            case "missing":
+                result = await runMissing();
+                break;
+
+            case "invalid":
+                result = await runInvalid();
+                break;
+
+            case "parallel":
+                result = await runParallel();
+                break;
+
+            case "allSettled":
+                result = await runAllSettled();
+                break;
+
+            default:
+                throw new Error("Unknown operation.");
+        }
+
+        output.textContent = result;
+        status.textContent = "Operation completed.";
+
+    } catch (error) {
+        output.textContent = `${error.name}: ${error.message}`;
+        status.textContent = "Operation failed.";
+
+    } finally {
+        runButton.disabled = false;
+    }
+});
+</script>
+</body>
+</html>

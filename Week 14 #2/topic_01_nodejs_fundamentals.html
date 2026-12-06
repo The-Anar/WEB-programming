@@ -1,0 +1,719 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<meta name="description" content="Interactive Topic 01 - Node.js Fundamentals and Runtime.">
+<title>Topic 01 · Node.js Fundamentals · Anar</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #171D2E;
+    --text: #EDF0FF;
+    --muted: #C3C9E8;
+    --card: #222D43;
+    --accent: #B7A2FF;
+    --border: #8791C2;
+    --line: #34415D;
+    --shadow: rgba(0,0,0,.4);
+    --hero1: #251D40;
+    --hero2: #49366F;
+}
+body.light {
+    color-scheme: light;
+    --bg: #F0EBFF;
+    --text: #292344;
+    --muted: #655B80;
+    --card: #fff;
+    --accent: #7957D5;
+    --border: #B0A3D9;
+    --line: #DED5F1;
+    --shadow: rgba(41,35,68,.13);
+    --hero1: #E6DCFF;
+    --hero2: #CDBCF5;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.7 Arial, sans-serif;
+    transition: .2s;
+}
+main {
+    max-width: 1050px;
+    width: calc(100% - 36px);
+    margin: auto;
+    padding-bottom: 45px;
+}
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 24px 2px 18px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+}
+.brand { font-weight: 900; letter-spacing: 1px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn, button {
+    display: inline-block;
+    padding: 9px 15px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--text);
+    font: 700 14px Arial;
+    text-decoration: none;
+    cursor: pointer;
+}
+.hero {
+    margin: 28px 0;
+    padding: 28px 32px;
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    background: linear-gradient(120deg, var(--hero1), var(--hero2));
+    box-shadow: 7px 7px 0 var(--shadow);
+}
+.eyebrow {
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: 900;
+    color: var(--muted);
+}
+h1 { font-size: clamp(32px, 5vw, 46px); line-height: 1.15; margin: 10px 0; }
+h2 { line-height: 1.25; margin-top: 0; }
+h3 { margin-top: 0; }
+.student {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--muted);
+}
+.section { margin: 32px 0; }
+.card {
+    padding: 22px;
+    margin: 15px 0;
+    border: 2px solid var(--border);
+    border-radius: 19px;
+    background: var(--card);
+    box-shadow: 4px 5px 0 var(--shadow);
+}
+.card p, .card li { color: var(--muted); }
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+.grid .card { margin: 0; }
+.tag {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+pre {
+    overflow-x: auto;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: #111827;
+    color: #E5E7EB;
+    font: 14px/1.65 Consolas, monospace;
+}
+code {
+    font-family: Consolas, monospace;
+    color: var(--accent);
+}
+pre code { color: inherit; }
+.note {
+    padding: 15px 18px;
+    border-left: 4px solid var(--accent);
+    background: var(--hero1);
+    border-radius: 8px;
+}
+.table-wrap { overflow-x: auto; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 500px;
+}
+th, td {
+    text-align: left;
+    padding: 12px;
+    border-bottom: 1px solid var(--line);
+}
+th { color: var(--accent); }
+td { color: var(--muted); }
+.actions .btn:hover, button:hover { border-color: var(--accent); }
+button:focus-visible, a:focus-visible,
+input:focus-visible, select:focus-visible,
+textarea:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+.footer {
+    text-align: center;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    margin-top: 38px;
+    padding: 20px;
+    font-size: 13px;
+}
+.simulator {
+    background: #111827;
+    color: #E5E7EB;
+    border: 1px solid #46516B;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 15px;
+}
+.terminal-title {
+    color: #A78BFA;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+.simulator select,
+.simulator input,
+.simulator textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #596780;
+    border-radius: 8px;
+    background: #202B3F;
+    color: #fff;
+    font: 14px Consolas, monospace;
+    margin: 7px 0 12px;
+}
+.simulator button {
+    background: #49366F;
+    color: white;
+    border: 1px solid #A78BFA;
+}
+.output {
+    background: #080D17;
+    border: 1px solid #34415D;
+    border-radius: 9px;
+    padding: 14px;
+    min-height: 65px;
+    color: #86EFAC;
+    font: 14px/1.7 Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-top: 12px;
+}
+.simulator label {
+    color: #CBD5E1;
+    font-size: 13px;
+    font-weight: bold;
+}
+.simulator .hint {
+    color: #AAB3C5;
+    font-size: 12px;
+}
+.challenge textarea {
+    min-height: 135px;
+    resize: vertical;
+}
+.feedback {
+    padding: 12px;
+    border-radius: 9px;
+    margin-top: 12px;
+    display: none;
+}
+.feedback.show { display: block; }
+.feedback.good {
+    background: #123B2D;
+    color: #86EFAC;
+}
+.feedback.bad {
+    background: #45232B;
+    color: #FCA5A5;
+}
+.quiz-option {
+    display: block;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    margin: 8px 0;
+    cursor: pointer;
+    color: var(--muted);
+}
+.quiz-option:has(input:checked) {
+    border-color: var(--accent);
+}
+.quiz-option input { margin-right: 8px; }
+.flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+.flow-step {
+    background: var(--hero1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    flex: 1;
+    min-width: 120px;
+}
+.flow-arrow {
+    color: var(--accent);
+    font-size: 22px;
+    font-weight: bold;
+}
+details {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 13px;
+    margin-top: 12px;
+}
+summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-weight: bold;
+}
+@media(max-width: 650px) {
+    .grid { grid-template-columns: 1fr; }
+    .hero { padding: 22px; }
+    .top { align-items: flex-start; flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 14 #2 · TOPIC 01</p>
+    <h1>Node.js Fundamentals &amp; Runtime</h1>
+    <p>
+        Understand what Node.js is, how its runtime works,
+        and how JavaScript can execute outside a web browser.
+        Explore interactive demonstrations and practical coding challenges.
+    </p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<section class="section">
+    <p class="eyebrow">01 · LEARNING OBJECTIVES</p>
+    <h2>What You Will Learn</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>Node.js Runtime</h3>
+            <p>Understand how Node.js executes JavaScript outside the browser.</p>
+        </article>
+        <article class="card">
+            <h3>V8 Engine</h3>
+            <p>Explore the JavaScript engine that compiles and executes code.</p>
+        </article>
+        <article class="card">
+            <h3>Browser vs Node.js</h3>
+            <p>Compare browser APIs with Node.js APIs and global objects.</p>
+        </article>
+        <article class="card">
+            <h3>Process Object</h3>
+            <p>Inspect runtime information, arguments, and environment details.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · CORE CONCEPT</p>
+    <h2>What is Node.js?</h2>
+    <div class="card">
+        <p>
+            <strong>Node.js</strong> is an open-source, cross-platform
+            JavaScript runtime environment. It allows developers to execute
+            JavaScript outside a web browser, especially on servers.
+        </p>
+        <p>
+            Node.js is not a programming language or a framework.
+            It provides the runtime and APIs needed to execute JavaScript
+            and interact with the operating system.
+        </p>
+        <div class="note">
+            Remember: JavaScript is the language. Node.js is one environment
+            in which that language can run.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · VISUAL DEMONSTRATION</p>
+    <h2>How Node.js Works</h2>
+    <div class="card">
+        <p>Follow the path from your JavaScript file to its execution.</p>
+        <div class="flow">
+            <div class="flow-step"><strong>JavaScript</strong><br><small>Source code</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>Node.js</strong><br><small>Runtime environment</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>V8 Engine</strong><br><small>Executes JS</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>Output</strong><br><small>Program result</small></div>
+        </div>
+        <div class="grid">
+            <article class="card">
+                <h3>V8 Engine</h3>
+                <p>Compiles and executes JavaScript code. V8 is also used in Google Chrome.</p>
+            </article>
+            <article class="card">
+                <h3>Node.js APIs</h3>
+                <p>Provide access to filesystem operations, networking, processes, and more.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · INTERACTIVE DEMONSTRATION</p>
+    <h2>Node.js Runtime Simulator</h2>
+    <div class="card">
+        <p>
+            Choose a process property and see an example of the kind
+            of information a Node.js program can access.
+        </p>
+
+        <div class="simulator">
+            <div class="terminal-title">NODE.JS TERMINAL SIMULATOR</div>
+            <label for="runtimeCommand">Select a command</label>
+            <select id="runtimeCommand">
+                <option value="version">process.version</option>
+                <option value="platform">process.platform</option>
+                <option value="cwd">process.cwd()</option>
+                <option value="argv">process.argv</option>
+                <option value="env">process.env.NODE_ENV</option>
+            </select>
+            <button type="button" id="runRuntime">Run command</button>
+            <div class="output" id="runtimeOutput">> Select a command and click Run command.</div>
+            <p class="hint">Demonstration output is illustrative. Actual values depend on your computer and Node.js setup.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · COMMAND-LINE ARGUMENTS</p>
+    <h2>Understanding process.argv</h2>
+    <div class="card">
+        <p>
+            The <code>process.argv</code> property contains an array
+            of command-line arguments passed to the Node.js process.
+        </p>
+        <pre><code>console.log(process.argv);</code></pre>
+        <p>For example, running:</p>
+        <pre><code>node app.js Anar 22</code></pre>
+        <p>Produces an argument array similar to:</p>
+        <pre><code>[
+  'C:\\Program Files\\nodejs\\node.exe',
+  'C:\\project\\app.js',
+  'Anar',
+  '22'
+]</code></pre>
+
+        <h3>Try It Yourself</h3>
+        <div class="simulator">
+            <div class="terminal-title">ARGV SIMULATOR</div>
+            <label for="argvName">Enter your name</label>
+            <input id="argvName" value="Anar">
+            <label for="argvAge">Enter your age</label>
+            <input id="argvAge" type="number" value="22">
+            <button type="button" id="runArgv">Simulate node app.js</button>
+            <div class="output" id="argvOutput">> Your simulated arguments will appear here.</div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · COMPARISON</p>
+    <h2>Browser JavaScript vs Node.js</h2>
+    <div class="card table-wrap">
+        <table>
+            <thead>
+                <tr><th>Feature</th><th>Browser</th><th>Node.js</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Environment</td><td>Web browser</td><td>Operating system</td></tr>
+                <tr><td>DOM access</td><td>Available</td><td>Not built in</td></tr>
+                <tr><td>File system</td><td>Restricted browser APIs</td><td>Node.js fs module</td></tr>
+                <tr><td>Global object</td><td>window</td><td>global</td></tr>
+                <tr><td>Common use</td><td>Frontend</td><td>Backend</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="grid">
+        <article class="card">
+            <h3>Browser Example</h3>
+            <pre><code>console.log(window.location.href);
+
+document.querySelector("h1")
+    .textContent = "Hello!";</code></pre>
+            <p>Uses browser-specific objects such as window and document.</p>
+        </article>
+        <article class="card">
+            <h3>Node.js Example</h3>
+            <pre><code>console.log(process.version);
+
+console.log(process.platform);
+
+console.log(process.cwd());</code></pre>
+            <p>Uses Node.js objects such as process to access runtime information.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · HANDS-ON PLAYGROUND</p>
+    <h2>JavaScript Output Challenge</h2>
+    <div class="card challenge">
+        <p>
+            Change the name and message below. The playground executes
+            this small JavaScript example in your browser.
+        </p>
+        <div class="simulator">
+            <div class="terminal-title">JAVASCRIPT PLAYGROUND</div>
+            <label for="playName">Your name</label>
+            <input id="playName" value="Anar">
+            <label for="playMessage">Your message</label>
+            <input id="playMessage" value="Welcome to Node.js!">
+            <button type="button" id="runPlayground">Run JavaScript</button>
+            <div class="output" id="playOutput">> Output will appear here.</div>
+            <p class="hint">This runs a safe, predefined browser-side example, not a Node.js runtime.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · PRACTICAL TERMINAL EXERCISE</p>
+    <h2>Run Your First Node.js Program</h2>
+    <div class="card">
+        <h3>Step 1 — Create hello.js</h3>
+        <pre><code>const name = "Anar";
+
+console.log("Hello, " + name + "!");
+console.log("Welcome to Node.js.");</code></pre>
+
+        <h3>Step 2 — Open PowerShell</h3>
+        <p>Navigate to the directory where your file is saved.</p>
+        <pre><code>cd "C:\Users\ental\Desktop\NodePractice"</code></pre>
+
+        <h3>Step 3 — Execute the program</h3>
+        <pre><code>node hello.js</code></pre>
+
+        <h3>Expected output</h3>
+        <pre><code>Hello, Anar!
+Welcome to Node.js.</code></pre>
+
+        <details>
+            <summary>What if PowerShell says node is not recognized?</summary>
+            <p>
+                Node.js may not be installed, or its installation directory
+                may not be available in PATH. Install the current Node.js
+                LTS version, restart PowerShell, and check:
+            </p>
+            <pre><code>node --version
+npm --version</code></pre>
+        </details>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">09 · KNOWLEDGE CHECK</p>
+    <h2>Test Your Understanding</h2>
+
+    <div class="card" data-answer="b">
+        <h3>Question 1</h3>
+        <p>What is Node.js?</p>
+        <label class="quiz-option"><input type="radio" name="q1" value="a"> A programming language</label>
+        <label class="quiz-option"><input type="radio" name="q1" value="b"> A JavaScript runtime environment</label>
+        <label class="quiz-option"><input type="radio" name="q1" value="c"> A database</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="c">
+        <h3>Question 2</h3>
+        <p>Which engine executes JavaScript in Node.js?</p>
+        <label class="quiz-option"><input type="radio" name="q2" value="a"> SpiderMonkey</label>
+        <label class="quiz-option"><input type="radio" name="q2" value="b"> Java Virtual Machine</label>
+        <label class="quiz-option"><input type="radio" name="q2" value="c"> V8</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="a">
+        <h3>Question 3</h3>
+        <p>Which command executes a JavaScript file using Node.js?</p>
+        <label class="quiz-option"><input type="radio" name="q3" value="a"> node filename.js</label>
+        <label class="quiz-option"><input type="radio" name="q3" value="b"> browser filename.js</label>
+        <label class="quiz-option"><input type="radio" name="q3" value="c"> run javascript</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="b">
+        <h3>Question 4</h3>
+        <p>Which object provides information about the running Node.js process?</p>
+        <label class="quiz-option"><input type="radio" name="q4" value="a"> window</label>
+        <label class="quiz-option"><input type="radio" name="q4" value="b"> process</label>
+        <label class="quiz-option"><input type="radio" name="q4" value="c"> document</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">10 · SUMMARY</p>
+    <h2>What You Should Remember</h2>
+    <div class="card">
+        <ul>
+            <li>Node.js is a runtime environment, not a programming language.</li>
+            <li>It uses the V8 engine to execute JavaScript.</li>
+            <li>It allows JavaScript to run outside web browsers.</li>
+            <li>Node.js provides APIs for files, networks, and system operations.</li>
+            <li>The process object provides information about the running program.</li>
+            <li>The node command executes JavaScript files.</li>
+        </ul>
+    </div>
+</section>
+
+<div class="actions">
+    <a class="btn" href="index.html">← Back to Week 14 #2</a>
+    <a class="btn" href="topic_02_event_loop_io.html">Next topic →</a>
+</div>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING · WEEK 14 #2
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+syncThemeButton();
+
+// Runtime simulator
+const runtimeExamples = {
+    version: {
+        command: 'process.version',
+        output: 'v22.14.0',
+        explanation: 'Displays the installed Node.js version.'
+    },
+    platform: {
+        command: 'process.platform',
+        output: 'win32',
+        explanation: 'Identifies the operating system platform.'
+    },
+    cwd: {
+        command: 'process.cwd()',
+        output: 'C:\\Users\\Anar\\WEB-programming',
+        explanation: 'Displays the current working directory.'
+    },
+    argv: {
+        command: 'process.argv',
+        output: "[ 'node', 'app.js' ]",
+        explanation: 'Displays the command-line arguments.'
+    },
+    env: {
+        command: 'process.env.NODE_ENV',
+        output: 'undefined',
+        explanation: 'NODE_ENV is not set in this illustrative example.'
+    }
+};
+
+document.getElementById('runRuntime').addEventListener('click', () => {
+    const key = document.getElementById('runtimeCommand').value;
+    const item = runtimeExamples[key];
+
+    document.getElementById('runtimeOutput').textContent =
+        '> ' + item.command + '\n' +
+        item.output + '\n\n' +
+        '// ' + item.explanation;
+});
+
+// argv simulator
+document.getElementById('runArgv').addEventListener('click', () => {
+    const name = document.getElementById('argvName').value || 'Guest';
+    const age = document.getElementById('argvAge').value || 'unknown';
+
+    document.getElementById('argvOutput').textContent =
+        '> node app.js ' + name + ' ' + age + '\n\n' +
+        "[ 'node', 'app.js', '" + name + "', '" + age + "' ]\n\n" +
+        'Name: ' + name + '\n' +
+        'Age: ' + age;
+});
+
+// JavaScript playground
+document.getElementById('runPlayground').addEventListener('click', () => {
+    const name = document.getElementById('playName').value;
+    const message = document.getElementById('playMessage').value;
+
+    document.getElementById('playOutput').textContent =
+        '> Running example...\n' +
+        'Hello, ' + name + '!\n' +
+        message;
+});
+
+// Quiz answer checking
+document.querySelectorAll('.checkQuiz').forEach(button => {
+    button.addEventListener('click', () => {
+        const card = button.closest('.card');
+        const correct = card.dataset.answer;
+        const selected = card.querySelector('input[type="radio"]:checked');
+        const feedback = card.querySelector('.feedback');
+
+        feedback.className = 'feedback show';
+
+        if (!selected) {
+            feedback.classList.add('bad');
+            feedback.textContent = 'Please select an answer first.';
+            return;
+        }
+
+        if (selected.value === correct) {
+            feedback.classList.add('good');
+            feedback.textContent = 'Correct! Well done.';
+        } else {
+            feedback.classList.add('bad');
+            feedback.textContent = 'Not quite. Review the explanation and try again.';
+        }
+    });
+});
+</script>
+
+</body>
+</html>

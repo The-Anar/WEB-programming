@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "name": "Anar Batsuren",
+    "major": "Computer Engineering",
+    "year": 2
+  },
+  {
+    "id": 2,
+    "name": "Kim Minjun",
+    "major": "Computer Science",
+    "year": 3
+  },
+  {
+    "id": 3,
+    "name": "Lee Jisoo",
+    "major": "Software Engineering",
+    "year": 1
+  },
+  {
+    "id": 4,
+    "name": "Anar Batsuren",
+    "major": "Computer Engineering",
+    "year": 1
+  },
+  {
+    "id": 5,
+    "name": "Alex Kiml",
+    "major": "Computer Science",
+    "year": 2
+  }
+]

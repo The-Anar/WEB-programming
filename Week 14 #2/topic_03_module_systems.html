@@ -1,0 +1,865 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Topic 03 · Node.js Module Systems · Anar</title>
+
+<style>
+:root {
+    color-scheme:dark;
+    --bg:#171D2E;
+    --text:#EDF0FF;
+    --muted:#C3C9E8;
+    --card:#222D43;
+    --accent:#B7A2FF;
+    --border:#8791C2;
+    --line:#34415D;
+    --shadow:rgba(0,0,0,.4);
+    --hero1:#251D40;
+    --hero2:#49366F;
+}
+body.light {
+    color-scheme:light;
+    --bg:#F0EBFF;
+    --text:#292344;
+    --muted:#655B80;
+    --card:#fff;
+    --accent:#7957D5;
+    --border:#B0A3D9;
+    --line:#DED5F1;
+    --shadow:rgba(41,35,68,.13);
+    --hero1:#E6DCFF;
+    --hero2:#CDBCF5;
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font:16px/1.7 Arial,sans-serif;
+}
+main {
+    max-width:1050px;
+    width:calc(100% - 36px);
+    margin:auto;
+    padding-bottom:45px;
+}
+.top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    padding:24px 2px 18px;
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+}
+.brand {font-weight:900;letter-spacing:1px}
+.actions {display:flex;gap:10px;flex-wrap:wrap}
+.btn,button {
+    display:inline-block;
+    padding:9px 15px;
+    border:2px solid var(--border);
+    border-radius:14px;
+    background:var(--card);
+    color:var(--text);
+    font:700 14px Arial;
+    text-decoration:none;
+    cursor:pointer;
+}
+.hero {
+    margin:28px 0;
+    padding:28px 32px;
+    border:1px solid var(--border);
+    border-radius:26px;
+    background:linear-gradient(120deg,var(--hero1),var(--hero2));
+    box-shadow:7px 7px 0 var(--shadow);
+}
+.eyebrow {
+    font-size:12px;
+    letter-spacing:2px;
+    font-weight:900;
+    color:var(--muted);
+}
+h1 {font-size:clamp(32px,5vw,46px);line-height:1.15;margin:10px 0}
+h2 {line-height:1.25;margin-top:0}
+h3 {margin-top:0}
+.student {
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:1px;
+    color:var(--muted);
+}
+.section {margin:32px 0}
+.card {
+    padding:22px;
+    margin:15px 0;
+    border:2px solid var(--border);
+    border-radius:19px;
+    background:var(--card);
+    box-shadow:4px 5px 0 var(--shadow);
+}
+.card p,.card li {color:var(--muted)}
+.grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+}
+.grid .card {margin:0}
+pre {
+    overflow-x:auto;
+    padding:18px;
+    border:1px solid var(--line);
+    border-radius:13px;
+    background:#111827;
+    color:#E5E7EB;
+    font:14px/1.65 Consolas,monospace;
+}
+code {font-family:Consolas,monospace;color:var(--accent)}
+pre code {color:inherit}
+.note {
+    padding:15px 18px;
+    border-left:4px solid var(--accent);
+    background:var(--hero1);
+    border-radius:8px;
+}
+.table-wrap {overflow-x:auto}
+table {width:100%;border-collapse:collapse;min-width:500px}
+th,td {text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+th {color:var(--accent)}
+td {color:var(--muted)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible {
+    outline:3px solid var(--accent);
+    outline-offset:3px;
+}
+.simulator {
+    background:#111827;
+    color:#E5E7EB;
+    border:1px solid #46516B;
+    border-radius:14px;
+    padding:18px;
+    margin-top:15px;
+}
+.terminal-title {
+    color:#A78BFA;
+    font-size:12px;
+    font-weight:bold;
+    letter-spacing:1px;
+    margin-bottom:12px;
+}
+.simulator select,.simulator input {
+    width:100%;
+    padding:12px;
+    border:1px solid #596780;
+    border-radius:8px;
+    background:#202B3F;
+    color:#fff;
+    font:14px Consolas,monospace;
+    margin:7px 0 12px;
+}
+.simulator button {
+    background:#49366F;
+    color:white;
+    border:1px solid #A78BFA;
+}
+.simulator label {
+    color:#CBD5E1;
+    font-size:13px;
+    font-weight:bold;
+}
+.output {
+    background:#080D17;
+    border:1px solid #34415D;
+    border-radius:9px;
+    padding:14px;
+    min-height:65px;
+    color:#86EFAC;
+    font:14px/1.7 Consolas,monospace;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    margin-top:12px;
+}
+.hint {color:#AAB3C5;font-size:12px}
+.feedback {
+    padding:12px;
+    border-radius:9px;
+    margin-top:12px;
+    display:none;
+}
+.feedback.show {display:block}
+.feedback.good {background:#123B2D;color:#86EFAC}
+.feedback.bad {background:#45232B;color:#FCA5A5}
+.quiz-option {
+    display:block;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    margin:8px 0;
+    cursor:pointer;
+    color:var(--muted);
+}
+.quiz-option:has(input:checked) {border-color:var(--accent)}
+.quiz-option input {margin-right:8px}
+.flow {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:20px 0;
+}
+.flow-step {
+    background:var(--hero1);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px;
+    text-align:center;
+    flex:1;
+    min-width:120px;
+}
+.flow-arrow {color:var(--accent);font-size:22px;font-weight:bold}
+details {
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:13px;
+    margin-top:12px;
+}
+summary {cursor:pointer;color:var(--accent);font-weight:bold}
+.footer {
+    text-align:center;
+    color:var(--muted);
+    border-top:1px solid var(--line);
+    margin-top:38px;
+    padding:20px;
+    font-size:13px;
+}
+@media(max-width:650px) {
+    .grid {grid-template-columns:1fr}
+    .hero {padding:22px}
+    .top {align-items:flex-start;flex-direction:column}
+    .flow-arrow {transform:rotate(90deg)}
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 14 #2 · TOPIC 03</p>
+    <h1>CommonJS &amp; ES Modules</h1>
+    <p>
+        Learn how Node.js organizes code into reusable modules.
+        Explore CommonJS, ES Modules, exports, imports, and
+        practical project organization.
+    </p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<section class="section">
+    <p class="eyebrow">01 · LEARNING OBJECTIVES</p>
+    <h2>What You Will Learn</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>Module Systems</h3>
+            <p>Understand why applications divide code into separate modules.</p>
+        </article>
+        <article class="card">
+            <h3>CommonJS</h3>
+            <p>Use require() and module.exports to share code.</p>
+        </article>
+        <article class="card">
+            <h3>ES Modules</h3>
+            <p>Use import and export to create reusable JavaScript files.</p>
+        </article>
+        <article class="card">
+            <h3>Project Organization</h3>
+            <p>Separate functionality into files and connect modules together.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · CORE CONCEPT</p>
+    <h2>What Is a Module?</h2>
+    <div class="card">
+        <p>
+            A module is a separate file that contains related code.
+            Modules allow developers to organize an application into
+            smaller, reusable parts.
+        </p>
+        <p>
+            Instead of writing an entire application in one large file,
+            we can create separate files for calculations, user data,
+            database operations, and other features.
+        </p>
+        <div class="note">
+            A module can export functionality so another file can import
+            and use it.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · VISUAL DEMONSTRATION</p>
+    <h2>How Modules Connect</h2>
+    <div class="card">
+        <div class="flow">
+            <div class="flow-step"><strong>math.js</strong><br><small>Exports functions</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>app.js</strong><br><small>Imports functions</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step"><strong>Output</strong><br><small>Displays results</small></div>
+        </div>
+        <p>
+            The main application does not need to know how every
+            calculation works. It only needs to import and use
+            the exported functions.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · COMMONJS</p>
+    <h2>Understanding CommonJS</h2>
+    <div class="card">
+        <p>
+            CommonJS is a module system traditionally used in Node.js.
+            It uses <code>require()</code> to load modules and
+            <code>module.exports</code> to expose functionality.
+        </p>
+
+        <h3>File 1 — math.js</h3>
+        <pre><code>function add(a, b) {
+    return a + b;
+}
+
+function multiply(a, b) {
+    return a * b;
+}
+
+module.exports = {
+    add,
+    multiply
+};</code></pre>
+
+        <h3>File 2 — app.js</h3>
+        <pre><code>const math = require("./math");
+
+console.log(math.add(5, 3));
+console.log(math.multiply(5, 3));</code></pre>
+
+        <h3>Output</h3>
+        <pre><code>8
+15</code></pre>
+
+        <div class="note">
+            CommonJS is the default module system for Node.js files
+            when the project is configured without ESM settings.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · INTERACTIVE DEMONSTRATION</p>
+    <h2>CommonJS Module Simulator</h2>
+    <div class="card">
+        <p>
+            Select a function and provide two numbers. The simulator
+            demonstrates how an exported function can be imported
+            and used by another file.
+        </p>
+        <div class="simulator">
+            <div class="terminal-title">COMMONJS MODULE PLAYGROUND</div>
+
+            <label for="commonFunction">Choose an exported function</label>
+            <select id="commonFunction">
+                <option value="add">math.add(a, b)</option>
+                <option value="subtract">math.subtract(a, b)</option>
+                <option value="multiply">math.multiply(a, b)</option>
+                <option value="divide">math.divide(a, b)</option>
+            </select>
+
+            <label for="commonA">First number</label>
+            <input id="commonA" type="number" value="10">
+
+            <label for="commonB">Second number</label>
+            <input id="commonB" type="number" value="5">
+
+            <button type="button" id="runCommon">Run imported function</button>
+            <div class="output" id="commonOutput">> Select a function and run it.</div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · EXPORTS AND MODULE.EXPORTS</p>
+    <h2>What Is the Difference?</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>module.exports</h3>
+            <pre><code>function greet() {
+    return "Hello!";
+}
+
+module.exports = greet;</code></pre>
+            <p>
+                Assigns the value that will be returned by require().
+                It can export a function, object, class, or other value.
+            </p>
+        </article>
+        <article class="card">
+            <h3>exports</h3>
+            <pre><code>exports.greet = function() {
+    return "Hello!";
+};
+
+exports.name = "Anar";</code></pre>
+            <p>
+                This is a shortcut reference to module.exports.
+                It is useful for adding named properties.
+            </p>
+        </article>
+    </div>
+
+    <div class="note">
+        Important: <code>exports</code> initially references
+        <code>module.exports</code>. Reassigning
+        <code>exports = something</code> does not replace
+        <code>module.exports</code>.
+    </div>
+
+    <div class="card">
+        <h3>Common mistake</h3>
+        <pre><code>// This does not replace the exported value:
+exports = function greet() {
+    return "Hello";
+};
+
+// Correct:
+module.exports = function greet() {
+    return "Hello";
+};</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · ES MODULES</p>
+    <h2>Understanding ES Modules</h2>
+    <div class="card">
+        <p>
+            ES Modules (ESM) are the standardized JavaScript module system.
+            They use <code>export</code> and <code>import</code>.
+        </p>
+
+        <h3>File 1 — math.js</h3>
+        <pre><code>export function add(a, b) {
+    return a + b;
+}
+
+export function multiply(a, b) {
+    return a * b;
+}</code></pre>
+
+        <h3>File 2 — app.js</h3>
+        <pre><code>import { add, multiply } from "./math.js";
+
+console.log(add(5, 3));
+console.log(multiply(5, 3));</code></pre>
+
+        <h3>Output</h3>
+        <pre><code>8
+15</code></pre>
+
+        <div class="note">
+            ES Modules use explicit import and export syntax.
+            In Node.js, you can enable them with
+            <code>"type": "module"</code> in package.json
+            or use the <code>.mjs</code> file extension.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · INTERACTIVE DEMONSTRATION</p>
+    <h2>CommonJS vs ES Modules</h2>
+    <div class="card">
+        <p>
+            Switch between module systems to compare how the same
+            functionality is exported and imported.
+        </p>
+        <div class="simulator">
+            <div class="terminal-title">MODULE SYSTEM COMPARISON</div>
+            <label for="moduleMode">Select module system</label>
+            <select id="moduleMode">
+                <option value="cjs">CommonJS</option>
+                <option value="esm">ES Modules</option>
+            </select>
+
+            <div class="output" id="moduleCode"></div>
+            <button type="button" id="runModule">Simulate module execution</button>
+            <div class="output" id="moduleOutput">> Select a module system.</div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">09 · MODULE COMPARISON</p>
+    <h2>CommonJS vs ES Modules</h2>
+    <div class="card table-wrap">
+        <table>
+            <thead>
+                <tr><th>Feature</th><th>CommonJS</th><th>ES Modules</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Import</td><td>require()</td><td>import</td></tr>
+                <tr><td>Export</td><td>module.exports / exports</td><td>export</td></tr>
+                <tr><td>Loading style</td><td>Traditionally synchronous</td><td>Static module structure</td></tr>
+                <tr><td>File extension</td><td>.js by default in CJS projects</td><td>.mjs or configured .js</td></tr>
+                <tr><td>Configuration</td><td>Default in traditional Node.js projects</td><td>"type": "module" or .mjs</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">10 · NAMED AND DEFAULT EXPORTS</p>
+    <h2>Different Ways to Export</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>Named Export</h3>
+            <pre><code>export const name = "Anar";
+
+export function greet() {
+    return "Hello!";
+}</code></pre>
+            <h3>Named Import</h3>
+            <pre><code>import { name, greet }
+from "./user.js";</code></pre>
+        </article>
+        <article class="card">
+            <h3>Default Export</h3>
+            <pre><code>export default function greet() {
+    return "Hello!";
+}</code></pre>
+            <h3>Default Import</h3>
+            <pre><code>import greet from "./greet.js";</code></pre>
+        </article>
+    </div>
+    <div class="note">
+        A module can have multiple named exports but only one default export.
+        Named imports must match exported names unless renamed with
+        <code>as</code>.
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">11 · HANDS-ON PLAYGROUND</p>
+    <h2>Build Your Own Module</h2>
+    <div class="card">
+        <p>
+            Enter a name and choose a greeting. The playground
+            demonstrates the relationship between an exported
+            function and the importing application.
+        </p>
+        <div class="simulator">
+            <div class="terminal-title">CUSTOM MODULE PLAYGROUND</div>
+
+            <label for="userName">Name</label>
+            <input id="userName" value="Anar">
+
+            <label for="greetingType">Greeting function</label>
+            <select id="greetingType">
+                <option value="hello">greet(name)</option>
+                <option value="welcome">welcome(name)</option>
+                <option value="study">studyMessage(name)</option>
+            </select>
+
+            <button type="button" id="runGreeting">Run imported function</button>
+            <div class="output" id="greetingOutput">> Your result will appear here.</div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">12 · PRACTICAL TERMINAL EXERCISE</p>
+    <h2>Create a Multi-file Node.js Project</h2>
+    <div class="card">
+        <h3>Step 1 — Create a project folder</h3>
+        <pre><code>mkdir module-practice
+cd module-practice</code></pre>
+
+        <h3>Step 2 — Create math.js</h3>
+        <pre><code>function add(a, b) {
+    return a + b;
+}
+
+function subtract(a, b) {
+    return a - b;
+}
+
+module.exports = {
+    add,
+    subtract
+};</code></pre>
+
+        <h3>Step 3 — Create app.js</h3>
+        <pre><code>const math = require("./math");
+
+const result1 = math.add(20, 10);
+const result2 = math.subtract(20, 10);
+
+console.log("Addition:", result1);
+console.log("Subtraction:", result2);</code></pre>
+
+        <h3>Step 4 — Run your application</h3>
+        <pre><code>node app.js</code></pre>
+
+        <h3>Expected output</h3>
+        <pre><code>Addition: 30
+Subtraction: 10</code></pre>
+
+        <details>
+            <summary>How would the project look with ES Modules?</summary>
+            <p>
+                Add a package.json file with
+                <code>"type": "module"</code>, then use export
+                and import syntax instead of require and module.exports.
+            </p>
+            <pre><code>{
+  "type": "module"
+}</code></pre>
+            <p>For example, math.js becomes:</p>
+            <pre><code>export function add(a, b) {
+    return a + b;
+}</code></pre>
+            <p>And app.js becomes:</p>
+            <pre><code>import { add } from "./math.js";
+
+console.log(add(20, 10));</code></pre>
+        </details>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">13 · KNOWLEDGE CHECK</p>
+    <h2>Test Your Understanding</h2>
+
+    <div class="card" data-answer="b">
+        <h3>Question 1</h3>
+        <p>Which function is commonly used to import a CommonJS module?</p>
+        <label class="quiz-option"><input type="radio" name="q1" value="a"> import()</label>
+        <label class="quiz-option"><input type="radio" name="q1" value="b"> require()</label>
+        <label class="quiz-option"><input type="radio" name="q1" value="c"> include()</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="a">
+        <h3>Question 2</h3>
+        <p>Which statement exports an object in CommonJS?</p>
+        <label class="quiz-option"><input type="radio" name="q2" value="a"> module.exports = { name }</label>
+        <label class="quiz-option"><input type="radio" name="q2" value="b"> require = { name }</label>
+        <label class="quiz-option"><input type="radio" name="q2" value="c"> import = { name }</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="c">
+        <h3>Question 3</h3>
+        <p>Which syntax is used for named ES Module exports?</p>
+        <label class="quiz-option"><input type="radio" name="q3" value="a"> module.exports</label>
+        <label class="quiz-option"><input type="radio" name="q3" value="b"> require()</label>
+        <label class="quiz-option"><input type="radio" name="q3" value="c"> export</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="card" data-answer="b">
+        <h3>Question 4</h3>
+        <p>How can Node.js recognize .js files as ES Modules?</p>
+        <label class="quiz-option"><input type="radio" name="q4" value="a"> Add "use module" to every file</label>
+        <label class="quiz-option"><input type="radio" name="q4" value="b"> Set "type": "module" in package.json</label>
+        <label class="quiz-option"><input type="radio" name="q4" value="c"> Rename every file to .html</label>
+        <button type="button" class="checkQuiz">Check answer</button>
+        <div class="feedback"></div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">14 · SUMMARY</p>
+    <h2>What You Should Remember</h2>
+    <div class="card">
+        <ul>
+            <li>Modules organize applications into reusable files.</li>
+            <li>CommonJS uses require() and module.exports.</li>
+            <li>ES Modules use import and export.</li>
+            <li>Named exports can expose multiple functions or values.</li>
+            <li>A module can have one default export.</li>
+            <li>Node.js supports both CommonJS and ES Modules.</li>
+            <li>Use a consistent module system within a project unless you intentionally configure interoperability.</li>
+        </ul>
+    </div>
+</section>
+
+<div class="actions">
+    <a class="btn" href="topic_02_event_loop_io.html">← Previous topic</a>
+    <a class="btn" href="index.html">Section home</a>
+    <a class="btn" href="topic_04_builtin_modules.html">Next topic →</a>
+</div>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING · WEEK 14 #2
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+syncThemeButton();
+
+// CommonJS function simulator
+const commonFunctions = {
+    add: (a,b) => a + b,
+    subtract: (a,b) => a - b,
+    multiply: (a,b) => a * b,
+    divide: (a,b) => b === 0 ? 'Cannot divide by zero' : a / b
+};
+
+document.getElementById('runCommon').addEventListener('click', () => {
+    const operation = document.getElementById('commonFunction').value;
+    const a = Number(document.getElementById('commonA').value);
+    const b = Number(document.getElementById('commonB').value);
+
+    if (!Number.isFinite(a) || !Number.isFinite(b)) {
+        document.getElementById('commonOutput').textContent =
+            '> Please enter valid numbers.';
+        return;
+    }
+
+    const result = commonFunctions[operation](a,b);
+
+    document.getElementById('commonOutput').textContent =
+        '> const math = require("./math");\n' +
+        '> math.' + operation + '(' + a + ', ' + b + ')\n\n' +
+        'Result: ' + result;
+});
+
+// CommonJS and ESM comparison
+const moduleExamples = {
+    cjs: {
+        code:
+`// math.js
+function add(a, b) {
+    return a + b;
+}
+
+module.exports = { add };
+
+// app.js
+const math = require("./math");
+console.log(math.add(5, 3));`,
+        output: '8'
+    },
+    esm: {
+        code:
+`// math.js
+export function add(a, b) {
+    return a + b;
+}
+
+// app.js
+import { add } from "./math.js";
+console.log(add(5, 3));`,
+        output: '8'
+    }
+};
+
+function updateModuleCode() {
+    const mode = document.getElementById('moduleMode').value;
+    document.getElementById('moduleCode').textContent =
+        moduleExamples[mode].code;
+    document.getElementById('moduleOutput').textContent =
+        '> Select Simulate module execution.';
+}
+
+document.getElementById('moduleMode').addEventListener('change', updateModuleCode);
+
+document.getElementById('runModule').addEventListener('click', () => {
+    const mode = document.getElementById('moduleMode').value;
+    document.getElementById('moduleOutput').textContent =
+        '> Running ' + (mode === 'cjs' ? 'CommonJS' : 'ES Module') + ' example...\n' +
+        '8\n\n' +
+        '// Both module systems produce the same result.';
+});
+
+updateModuleCode();
+
+// Custom module playground
+const greetingFunctions = {
+    hello: name => 'Hello, ' + name + '!',
+    welcome: name => 'Welcome, ' + name + '!',
+    study: name => name + ', keep working on your Node.js skills!'
+};
+
+document.getElementById('runGreeting').addEventListener('click', () => {
+    const name = document.getElementById('userName').value.trim() || 'Guest';
+    const type = document.getElementById('greetingType').value;
+    const result = greetingFunctions[type](name);
+
+    document.getElementById('greetingOutput').textContent =
+        '> const user = require("./greetings");\n' +
+        '> user.' + type + '("' + name + '");\n\n' +
+        result;
+});
+
+// Quiz checking
+document.querySelectorAll('.checkQuiz').forEach(button => {
+    button.addEventListener('click', () => {
+        const card = button.closest('.card');
+        const correct = card.dataset.answer;
+        const selected = card.querySelector('input[type="radio"]:checked');
+        const feedback = card.querySelector('.feedback');
+
+        feedback.className = 'feedback show';
+
+        if (!selected) {
+            feedback.classList.add('bad');
+            feedback.textContent = 'Please select an answer first.';
+        } else if (selected.value === correct) {
+            feedback.classList.add('good');
+            feedback.textContent = 'Correct! Well done.';
+        } else {
+            feedback.classList.add('bad');
+            feedback.textContent = 'Not quite. Review the explanation and try again.';
+        }
+    });
+});
+</script>
+
+</body>
+</html>

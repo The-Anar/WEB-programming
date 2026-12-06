@@ -1,171 +1,257 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#171D2E">
-  <title>Mini Games | Anar</title>
+  <meta name="description" content="Interactive JavaScript Mini Games by Batsuren Anar — Flappy Bird & Memory Match.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Mini Games | Batsuren Anar</title>
 
   <style>
     :root {
-      --page-bg: #171D2E;
-      --text-color: #edf0ff;
-      --muted: #b8bfd8;
-      --card-bg: #222d43;
-      --card-border: #8990bd;
-      --accent: #b8a5ff;
-      --nav-border: #343d55;
-      --surface: rgba(255,255,255,.035);
-      --shadow: rgba(0,0,0,.2);
+      color-scheme: light;
+      --hero-shadow: #DED5F1;
+      --page-bg: #F0EBFF;
+      --surface-bg: #fffaf0;
+      --text-color: #292344;
+      --muted-text: #564e75;
+      --card-border: #292344;
+      --card-shadow: #292344;
+      --nav-border: #d8cef0;
+      --button-bg: #fffaf0;
+      --button-text: #292344;
+      --accent-purple: #8065c9;
+      --panel-tint: #f4edda;
+      --side-tint: #e8e3f5;
     }
 
-    body.light {
-      --page-bg: #F0EBFF;
-      --text-color: #292344;
-      --muted: #625b7d;
-      --card-bg: #fffaf0;
-      --card-border: #c7bce7;
-      --accent: #6c4ed9;
-      --nav-border: #e3dced;
-      --surface: rgba(70,48,120,.045);
-      --shadow: rgba(57,40,90,.12);
+    body.dark-mode {
+      color-scheme: dark;
+      --hero-shadow: #29213F;
+      --page-bg: #131826;
+      --surface-bg: #1c2438;
+      --text-color: #edf0ff;
+      --muted-text: #b2b9d6;
+      --card-border: #8990bd;
+      --card-shadow: #070b14;
+      --nav-border: #2d3650;
+      --button-bg: #222d43;
+      --button-text: #f0edff;
+      --accent-purple: #D8CCF5;
+      --panel-tint: #232d45;
+      --side-tint: #2c2745;
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+
+    html {
+      min-height: 100%;
+      background: var(--page-bg);
+      scroll-behavior: smooth;
+    }
 
     body {
+      min-height: 100vh;
       margin: 0;
+      padding: 32px;
       background: var(--page-bg);
       color: var(--text-color);
       font-family: Arial, Helvetica, sans-serif;
       line-height: 1.6;
-      transition: background .25s, color .25s;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .page-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
     }
 
     a { color: inherit; text-decoration: none; }
     button { font: inherit; }
 
-    .container {
-      width: min(1040px, 92%);
-      margin: auto;
-    }
-
-    nav { border-bottom: 1px solid var(--nav-border); }
-
-    .nav-inner {
-      min-height: 72px;
+    /* NAVIGATION (Matches index.html & about.html) */
+    .site-nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 16px 8px;
+      margin-bottom: 36px;
+      border-bottom: 2px solid var(--nav-border);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .brand {
-      font-size: 21px;
+      font-size: 1.2rem;
       font-weight: 800;
-      letter-spacing: 1px;
-      white-space: nowrap;
+      letter-spacing: -0.5px;
+      margin-right: 8px;
+    }
+
+    .brand span {
+      color: var(--accent-purple);
     }
 
     .nav-links {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 18px;
+      gap: 8px;
     }
 
     .nav-links a {
-      font-size: 14px;
-      color: var(--muted);
-      transition: color .2s;
+      padding: 10px 16px;
+      border-radius: 30px;
+      color: var(--text-color);
+      font-size: 0.92rem;
+      font-weight: 700;
+      transition: transform 0.2s ease, background 0.2s ease;
     }
 
     .nav-links a:hover,
     .nav-links a.active {
-      color: var(--accent);
+      background: var(--button-bg);
+      transform: translateY(-2px);
     }
 
-    button {
-      border: 1px solid var(--card-border);
-      border-radius: 11px;
-      padding: 10px 15px;
-      background: var(--card-bg);
-      color: var(--text-color);
-      cursor: pointer;
+    .nav-links a.active {
+      border: 2px solid var(--card-border);
+      box-shadow: 3px 3px 0 var(--card-shadow);
+    }
+
+    .nav-links a.finora-nav-pill {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: 2px solid #292344;
+      box-shadow: 3px 3px 0 var(--card-shadow);
+    }
+
+    .nav-links a.finora-nav-pill:hover {
+      background: linear-gradient(135deg, #34d399, #10b981);
+      color: #ffffff;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 170px;
+      padding: 12px 20px;
+      border: 2px solid var(--card-border);
+      border-radius: 14px;
+      background: var(--button-bg);
+      color: var(--button-text);
+      box-shadow: 4px 4px 0 var(--card-shadow);
+      font-size: 0.95rem;
       font-weight: 700;
-      transition: transform .18s, filter .18s;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    button:hover {
-      filter: brightness(1.1);
-      transform: translateY(-1px);
+    .theme-toggle:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--card-shadow);
     }
 
-    .hero {
-      padding: 48px 0 30px;
-      text-align: center;
+    .theme-toggle:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--card-shadow);
+    }
+
+    /* HERO BANNER */
+    .games-hero {
+      background: linear-gradient(125deg, #211b3b 0%, #33265b 58%, #493b79 100%);
+      color: #fffdf8;
+      padding: 36px 42px;
+      border: 2px solid #292344;
+      border-radius: 24px;
+      box-shadow: 7px 7px 0 var(--hero-shadow);
+      margin-bottom: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    body.dark-mode .games-hero {
+      border-color: #6b5b9e;
     }
 
     .eyebrow {
-      color: var(--accent);
-      font-size: 12px;
+      color: #d0bfff;
+      font-size: 0.8rem;
       font-weight: 800;
       letter-spacing: 2px;
       text-transform: uppercase;
+      margin-bottom: 8px;
     }
 
-    h1 {
-      margin: 9px 0;
-      font-size: clamp(36px, 6vw, 58px);
+    .games-hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
       line-height: 1.1;
       letter-spacing: -1.5px;
     }
 
-    .hero p {
-      color: var(--muted);
-      margin: 0 auto;
+    .games-hero h1 span {
+      color: #ffcf70;
+    }
+
+    .games-hero p {
+      color: #e0daef;
+      margin: 0;
       max-width: 580px;
+      font-size: 1rem;
     }
 
     .hero-tag {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      margin-top: 18px;
-      padding: 6px 11px;
-      border: 1px solid var(--nav-border);
+      gap: 8px;
+      padding: 10px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 999px;
-      color: var(--muted);
-      font-size: 12px;
-      background: var(--surface);
+      color: #f3efff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.09);
     }
 
     .hero-tag span {
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      background: #70dc9a;
+      background: #34d399;
     }
 
+    /* GAME 01: FLAPPY BIRD LAYOUT */
     .game-layout {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 240px;
-      gap: 18px;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 22px;
       align-items: start;
     }
 
     .game-panel,
-    .side-card {
-      border: 1px solid var(--card-border);
+    .side-card,
+    .memory-panel {
+      border: 2px solid var(--card-border);
       border-radius: 20px;
-      background: var(--card-bg);
-      box-shadow: 0 14px 34px var(--shadow);
+      background: var(--surface-bg);
+      box-shadow: 5px 5px 0 var(--card-shadow);
     }
 
     .game-panel {
-      padding: 16px;
+      padding: 20px;
       min-width: 0;
     }
 
@@ -174,59 +260,61 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin: 0 3px 12px;
+      margin: 0 4px 14px;
     }
 
     .game-title {
-      font-size: 14px;
+      font-size: 1.1rem;
       font-weight: 800;
     }
 
     .game-status {
-      color: var(--muted);
-      font-size: 12px;
+      color: var(--muted-text);
+      font-size: 0.85rem;
+      font-weight: 700;
     }
 
     .game-status::before {
       content: "";
       display: inline-block;
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       margin-right: 7px;
       border-radius: 50%;
-      background: #70dc9a;
+      background: #10b981;
     }
 
     .game-stats {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 13px;
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
     .stat {
-      border: 1px solid var(--nav-border);
-      border-radius: 12px;
-      padding: 10px 13px;
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 11px;
-      letter-spacing: .8px;
+      border: 2px solid var(--card-border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      background: var(--panel-tint);
+      color: var(--muted-text);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 1px;
     }
 
     .stat strong {
       display: block;
       color: var(--text-color);
-      font-size: 25px;
-      line-height: 1.3;
+      font-size: 1.65rem;
+      line-height: 1.25;
       letter-spacing: 0;
     }
 
     .canvas-wrap {
       overflow: hidden;
-      border-radius: 13px;
+      border-radius: 14px;
       background: #8edbff;
-      border: 1px solid rgba(255,255,255,.12);
+      border: 2px solid var(--card-border);
     }
 
     canvas {
@@ -239,55 +327,74 @@
 
     .game-help {
       text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      margin: 13px 0 2px;
+      color: var(--muted-text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin: 14px 0 4px;
     }
 
     .game-buttons {
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       margin-top: 14px;
     }
 
-    .primary {
-      background: var(--accent);
-      color: #211a3d;
-      border-color: transparent;
+    .btn-action {
+      border: 2px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 18px;
+      background: var(--button-bg);
+      color: var(--button-text);
+      box-shadow: 3px 3px 0 var(--card-shadow);
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.9rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-action:hover {
+      transform: translate(-1px, -2px);
+      box-shadow: 5px 5px 0 var(--card-shadow);
+    }
+
+    .btn-action.primary {
+      background: #8065c9;
+      color: #ffffff;
     }
 
     .side-column {
       display: grid;
-      gap: 14px;
+      gap: 16px;
     }
 
     .side-card {
-      padding: 17px;
+      padding: 20px;
+      background: var(--side-tint);
     }
 
     .side-card h2 {
-      font-size: 14px;
-      margin: 0 0 9px;
+      font-size: 1rem;
+      margin: 0 0 8px;
     }
 
     .side-card p {
-      color: var(--muted);
-      font-size: 12px;
+      color: var(--muted-text);
+      font-size: 0.86rem;
       margin: 0;
     }
 
     .feature-icon {
-      width: 35px;
-      height: 35px;
+      width: 38px;
+      height: 38px;
       display: grid;
       place-items: center;
-      border-radius: 11px;
-      background: var(--surface);
-      border: 1px solid var(--nav-border);
-      font-size: 18px;
-      margin-bottom: 11px;
+      border-radius: 12px;
+      background: var(--surface-bg);
+      border: 2px solid var(--card-border);
+      font-size: 1.15rem;
+      margin-bottom: 12px;
     }
 
     .control-row {
@@ -297,7 +404,8 @@
       gap: 10px;
       padding: 9px 0;
       border-bottom: 1px solid var(--nav-border);
-      font-size: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
     }
 
     .control-row:last-child {
@@ -306,97 +414,150 @@
     }
 
     kbd {
-      font: inherit;
-      font-size: 11px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 800;
       color: var(--text-color);
-      background: var(--surface);
-      border: 1px solid var(--card-border);
-      border-radius: 6px;
-      padding: 3px 7px;
-      white-space: nowrap;
+      background: var(--surface-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 7px;
+      padding: 3px 8px;
     }
 
+    /* GAME 02: INTERACTIVE MEMORY MATCH */
     .section-heading {
-      margin: 42px 0 15px;
+      margin: 52px 0 18px;
+    }
+
+    .section-kicker {
+      margin: 0 0 6px;
+      color: var(--accent-purple);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 2px;
     }
 
     .section-heading h2 {
-      font-size: 21px;
+      font-size: 1.7rem;
       margin: 0 0 4px;
+      letter-spacing: -0.5px;
     }
 
     .section-heading p {
-      color: var(--muted);
-      font-size: 13px;
+      color: var(--muted-text);
+      font-size: 0.94rem;
       margin: 0;
     }
 
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .memory-panel {
+      padding: 24px;
+      margin-bottom: 48px;
+    }
+
+    .memory-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
       gap: 14px;
-      margin-bottom: 46px;
+      margin-bottom: 20px;
     }
 
-    .feature-card {
-      border: 1px solid var(--nav-border);
-      border-radius: 15px;
-      padding: 17px;
-      background: var(--surface);
+    .memory-metrics {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .feature-card h3 {
-      font-size: 14px;
-      margin: 0 0 5px;
+    .metric-pill {
+      padding: 8px 14px;
+      border: 2px solid var(--card-border);
+      border-radius: 12px;
+      background: var(--panel-tint);
+      font-size: 0.85rem;
+      font-weight: 700;
     }
 
-    .feature-card p {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 0;
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 560px;
+      margin: 0 auto;
     }
 
-    .coming-soon {
-      display: inline-block;
-      margin-top: 12px;
-      color: var(--accent);
-      font-size: 10px;
+    .mem-card {
+      aspect-ratio: 1 / 1;
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      background: #8065c9;
+      color: #ffffff;
+      box-shadow: 4px 4px 0 var(--card-shadow);
+      font-size: 2rem;
       font-weight: 800;
-      letter-spacing: 1px;
-      text-transform: uppercase;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.18s ease, background 0.2s ease;
     }
 
-    footer {
-      border-top: 1px solid var(--nav-border);
-      padding: 22px 0;
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
+    .mem-card:hover:not(.flipped):not(.matched) {
+      transform: translate(-2px, -2px);
     }
 
-    @media (max-width: 800px) {
+    .mem-card.flipped,
+    .mem-card.matched {
+      background: var(--panel-tint);
+      color: var(--text-color);
+      cursor: default;
+    }
+
+    .mem-card.matched {
+      border-color: #10b981;
+      box-shadow: 4px 4px 0 #10b981;
+    }
+
+    /* FOOTER */
+    .site-footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 2px solid var(--nav-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.88rem;
+      color: var(--muted-text);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--text-color);
+      font-weight: 700;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent-purple);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 860px) {
       .game-layout { grid-template-columns: 1fr; }
-      .side-column { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .feature-grid { grid-template-columns: 1fr; }
+      .side-column { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
-    @media (max-width: 600px) {
-      .nav-inner {
-        padding: 14px 0;
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .nav-links { gap: 12px; }
-      .game-panel { padding: 10px; border-radius: 15px; }
-      .hero { padding-top: 38px; }
+    @media (max-width: 700px) {
+      body { padding: 18px; }
+      .games-hero { padding: 28px 22px; }
       .side-column { grid-template-columns: 1fr; }
-
-      .game-topline {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 2px;
-      }
+      .memory-grid { gap: 10px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -407,157 +568,178 @@
     }
   </style>
   <link rel="stylesheet" href="music-player.css">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
 </head>
 
 <body>
-  <nav>
-    <div class="container nav-inner">
-      <a class="brand" href="index.html">ANAR.DEV</a>
+  <div class="page-wrapper">
+    <!-- NAVIGATION -->
+    <nav class="site-nav" aria-label="Primary Navigation">
+      <div class="nav-left">
+        <a class="brand" href="index.html">ANAR<span>.DEV</span></a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="index.html#finora-capstone" class="finora-nav-pill">💰 FINORA Capstone</a>
+          <a href="index.html#coursework">Coursework (24)</a>
+          <a href="games.html" class="active" aria-current="page">Mini Games</a>
+          <a href="about.html">About</a>
+          <a href="https://github.com/The-Anar/WEB-programming" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
 
-      <div class="nav-links">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark mode</span>
+      </button>
+    </nav>
+
+    <main>
+      <!-- HERO -->
+      <section class="games-hero">
+        <div>
+          <div class="eyebrow">Play · Focus · Repeat</div>
+          <h1>Interactive <span>Mini Games</span></h1>
+          <p>HTML5 Canvas physics and vanilla JavaScript DOM games built while practicing event loops, state management, and local persistence.</p>
+        </div>
+        <div class="hero-tag"><span></span> 2 Games Playable Live</div>
+      </section>
+
+      <!-- GAME 01: FLAPPY BIRD -->
+      <section class="game-layout" aria-label="Flappy Bird game">
+        <div class="game-panel">
+          <div class="game-topline">
+            <div class="game-title">🐤 Game 01 · Flappy Bird (HTML5 Canvas)</div>
+            <div class="game-status" id="gameStatus">Ready to play</div>
+          </div>
+
+          <div class="game-stats">
+            <div class="stat">
+              YOUR SCORE
+              <strong id="score">0</strong>
+            </div>
+
+            <div class="stat" style="text-align:right">
+              PERSONAL BEST
+              <strong id="best">0</strong>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="gameCanvas" width="720" height="480"
+              aria-label="Flappy Bird game. Press Space, click, or tap to flap.">
+              Your browser does not support canvas.
+            </canvas>
+          </div>
+
+          <p class="game-help" id="gameHelp">
+            Press SPACE or click the game to begin. Tap to flap.
+          </p>
+
+          <div class="game-buttons">
+            <button class="btn-action primary" id="startButton" type="button">Start game</button>
+            <button class="btn-action" id="restartButton" type="button">Restart</button>
+          </div>
+        </div>
+
+        <aside class="side-column">
+          <div class="side-card">
+            <div class="feature-icon">🎮</div>
+            <h2>How to play</h2>
+            <p>Keep the bird in the air and pass through the openings. Each pipe you pass earns one point.</p>
+            <div class="control-row"><span>Flap</span><kbd>SPACE</kbd></div>
+            <div class="control-row"><span>Mouse</span><kbd>CLICK</kbd></div>
+            <div class="control-row"><span>Touchscreen</span><kbd>TAP</kbd></div>
+          </div>
+
+          <div class="side-card">
+            <div class="feature-icon">🏆</div>
+            <h2>LocalStorage Best</h2>
+            <p>Your personal best is automatically saved in your browser so you can challenge your record anytime.</p>
+          </div>
+
+          <div class="side-card">
+            <div class="feature-icon">⚙️</div>
+            <h2>Under the Hood</h2>
+            <p>Powered by <code>requestAnimationFrame</code>, delta-time physics, procedural gradients, and flap particles.</p>
+          </div>
+        </aside>
+      </section>
+
+      <!-- GAME 02: MEMORY MATCH -->
+      <section aria-labelledby="memory-heading">
+        <div class="section-heading">
+          <p class="section-kicker">GAME 02 · DOM &amp; STATE CHALLENGE</p>
+          <h2 id="memory-heading">🧠 Dev Stack Memory Match</h2>
+          <p>Flip the cards and match all 8 web development icons in as few moves as possible.</p>
+        </div>
+
+        <div class="memory-panel">
+          <div class="memory-bar">
+            <div class="memory-metrics">
+              <div class="metric-pill">Moves: <strong id="memMoves">0</strong></div>
+              <div class="metric-pill">Pairs: <strong id="memPairs">0 / 8</strong></div>
+              <div class="metric-pill">Best Moves: <strong id="memBest">—</strong></div>
+            </div>
+            <button class="btn-action primary" id="memResetBtn" type="button">Shuffle &amp; Restart</button>
+          </div>
+
+          <div class="memory-grid" id="memoryGrid" role="grid" aria-label="Memory match card grid"></div>
+          <p class="game-help" id="memStatus" style="margin-top:16px;">Click any card to begin matching pairs.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div>
+        <strong>Batsuren Anar (202637018)</strong> · Mini Games · Gachon University
+      </div>
+      <div class="footer-links">
         <a href="index.html">Home</a>
+        <a href="FINORA/index.html">FINORA Slides</a>
+        <a href="FINORA-PROJECT/app/index.html">FINORA Live App</a>
         <a href="about.html">About</a>
-        <a href="games.html" class="active" aria-current="page">Mini Games</a>
-        <button id="themeToggle" type="button">Light mode</button>
+        <a href="https://github.com/The-Anar/WEB-programming" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
-    </div>
-  </nav>
-
-  <main class="container">
-    <section class="hero">
-      <div class="eyebrow">Play · Focus · Repeat</div>
-      <h1>Mini Games</h1>
-      <p>A little break from coding. Play a round, beat your personal best, and come back for one more try.</p>
-      <div class="hero-tag"><span></span> Game 01 · Available to play</div>
-    </section>
-
-    <section class="game-layout" aria-label="Flappy Bird game">
-      <div class="game-panel">
-        <div class="game-topline">
-          <div class="game-title">🐤 Flappy Bird</div>
-          <div class="game-status" id="gameStatus">Ready to play</div>
-        </div>
-
-        <div class="game-stats">
-          <div class="stat">
-            YOUR SCORE
-            <strong id="score">0</strong>
-          </div>
-
-          <div class="stat" style="text-align:right">
-            PERSONAL BEST
-            <strong id="best">0</strong>
-          </div>
-        </div>
-
-        <div class="canvas-wrap">
-          <canvas id="gameCanvas" width="720" height="480"
-            aria-label="Flappy Bird game. Press Space, click, or tap to flap.">
-            Your browser does not support canvas.
-          </canvas>
-        </div>
-
-        <p class="game-help" id="gameHelp">
-          Press SPACE or click the game to begin. Tap to flap.
-        </p>
-
-        <div class="game-buttons">
-          <button class="primary" id="startButton" type="button">Start game</button>
-          <button id="restartButton" type="button">Restart</button>
-        </div>
-      </div>
-
-      <aside class="side-column">
-        <div class="side-card">
-          <div class="feature-icon">🎮</div>
-          <h2>How to play</h2>
-          <p>Keep the bird in the air and pass through the openings. Each pipe you pass earns one point.</p>
-          <div class="control-row"><span>Flap</span><kbd>SPACE</kbd></div>
-          <div class="control-row"><span>Mouse</span><kbd>CLICK</kbd></div>
-          <div class="control-row"><span>Touchscreen</span><kbd>TAP</kbd></div>
-        </div>
-
-        <div class="side-card">
-          <div class="feature-icon">🏆</div>
-          <h2>Your personal best</h2>
-          <p>Your best score is stored in this browser on this device. It is not an online leaderboard yet.</p>
-        </div>
-
-        <div class="side-card">
-          <div class="feature-icon">✨</div>
-          <h2>Take it easy</h2>
-          <p>This version uses slower pipes and wide gaps, so you can focus on timing and enjoy the game.</p>
-        </div>
-      </aside>
-    </section>
-
-    <section>
-      <div class="section-heading">
-        <h2>More games, coming later</h2>
-        <p>This page will grow as I build more small projects.</p>
-      </div>
-
-      <div class="feature-grid">
-        <article class="feature-card">
-          <div class="feature-icon">🧠</div>
-          <h3>Memory Match</h3>
-          <p>Flip cards, remember their positions, and find every matching pair.</p>
-          <span class="coming-soon">Coming soon</span>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon">⚡</div>
-          <h3>Reaction Test</h3>
-          <p>Test your focus and see how quickly you can react to a signal.</p>
-          <span class="coming-soon">Coming soon</span>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon">🧩</div>
-          <h3>Number Puzzle</h3>
-          <p>A small logic challenge for a quick break between study sessions.</p>
-          <span class="coming-soon">Coming soon</span>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">Anar · Mini Games · Built while learning web development</div>
-  </footer>
+    </footer>
+  </div>
 
   <script>
     (() => {
       "use strict";
 
-      // Theme toggle shared with the rest of the portfolio.
+      // Unified Theme Switcher (Matches index.html & about.html)
       const themeToggle = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
 
-      function applyTheme(theme) {
-        document.body.classList.toggle("light", theme === "light");
-        themeToggle.textContent = theme === "light" ? "Dark mode" : "Light mode";
-
-        try {
-          localStorage.setItem("anar-theme", theme);
-        } catch (error) {}
+      function setTheme(isDark) {
+        document.body.classList.toggle("dark-mode", isDark);
+        themeIcon.textContent = isDark ? "☀️" : "🌙";
+        themeLabel.textContent = isDark ? "Light mode" : "Dark mode";
+        themeToggle.setAttribute(
+          "aria-label",
+          isDark ? "Switch to light mode" : "Switch to dark mode"
+        );
       }
 
-      let savedTheme = "dark";
-
+      let savedTheme = "light";
       try {
-        savedTheme = localStorage.getItem("anar-theme") || "dark";
+        savedTheme = localStorage.getItem("anar-theme") || "light";
       } catch (error) {}
 
-      applyTheme(savedTheme);
+      setTheme(savedTheme === "dark");
 
       themeToggle.addEventListener("click", () => {
-        applyTheme(
-          document.body.classList.contains("light") ? "dark" : "light"
-        );
+        const isDark = !document.body.classList.contains("dark-mode");
+        setTheme(isDark);
+        try {
+          localStorage.setItem("anar-theme", isDark ? "dark" : "light");
+        } catch (error) {}
       });
 
-      // Game elements.
+      // ==========================================
+      // GAME 01: FLAPPY BIRD
+      // ==========================================
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
 
@@ -575,13 +757,11 @@
       const birdRadius = 15;
       const pipeWidth = 68;
 
-      // Easy gameplay settings.
-      // Balanced gameplay settings.
-const pipeGap = 125;
-const gravity = 0.22;
-const flapStrength = -4.8;
-const pipeSpeed = 2.0;
-const pipeInterval = 150;
+      const pipeGap = 125;
+      const gravity = 0.22;
+      const flapStrength = -4.8;
+      const pipeSpeed = 2.0;
+      const pipeInterval = 150;
 
       let birdY = H * 0.43;
       let birdVelocity = 0;
@@ -1045,8 +1225,108 @@ const pipeInterval = 150;
 
       resetGame();
       requestAnimationFrame(loop);
+
+      // ==========================================
+      // GAME 02: DEV STACK MEMORY MATCH
+      // ==========================================
+      const memGrid = document.getElementById("memoryGrid");
+      const memMovesEl = document.getElementById("memMoves");
+      const memPairsEl = document.getElementById("memPairs");
+      const memBestEl = document.getElementById("memBest");
+      const memStatusEl = document.getElementById("memStatus");
+      const memResetBtn = document.getElementById("memResetBtn");
+
+      const icons = ["⚛️", "🌐", "🚀", "💰", "📊", "🟢", "⚡", "🎓"];
+      let flippedCards = [];
+      let matchedPairs = 0;
+      let moves = 0;
+      let lockBoard = false;
+
+      let bestMoves = null;
+      try {
+        const storedBest = Number(localStorage.getItem("memory-best-moves"));
+        if (Number.isFinite(storedBest) && storedBest > 0) {
+          bestMoves = storedBest;
+          memBestEl.textContent = `${bestMoves} moves`;
+        }
+      } catch (e) {}
+
+      function initMemoryGame() {
+        const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+        memGrid.innerHTML = "";
+        flippedCards = [];
+        matchedPairs = 0;
+        moves = 0;
+        lockBoard = false;
+
+        memMovesEl.textContent = "0";
+        memPairsEl.textContent = "0 / 8";
+        memStatusEl.textContent = "Click any card to begin matching pairs.";
+
+        deck.forEach(symbol => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mem-card";
+          btn.dataset.symbol = symbol;
+          btn.textContent = "?";
+          btn.setAttribute("aria-label", "Hidden card");
+
+          btn.addEventListener("click", () => {
+            if (lockBoard || btn.classList.contains("flipped") || btn.classList.contains("matched")) {
+              return;
+            }
+
+            btn.classList.add("flipped");
+            btn.textContent = symbol;
+            btn.setAttribute("aria-label", symbol);
+            flippedCards.push(btn);
+
+            if (flippedCards.length === 2) {
+              moves++;
+              memMovesEl.textContent = String(moves);
+              const [first, second] = flippedCards;
+
+              if (first.dataset.symbol === second.dataset.symbol) {
+                first.classList.add("matched");
+                second.classList.add("matched");
+                flippedCards = [];
+                matchedPairs++;
+                memPairsEl.textContent = `${matchedPairs} / 8`;
+
+                if (matchedPairs === 8) {
+                  memStatusEl.textContent = `🎉 You cleared all 8 pairs in ${moves} moves!`;
+                  if (bestMoves === null || moves < bestMoves) {
+                    bestMoves = moves;
+                    memBestEl.textContent = `${bestMoves} moves`;
+                    try {
+                      localStorage.setItem("memory-best-moves", String(bestMoves));
+                    } catch (e) {}
+                  }
+                }
+              } else {
+                lockBoard = true;
+                setTimeout(() => {
+                  first.classList.remove("flipped");
+                  second.classList.remove("flipped");
+                  first.textContent = "?";
+                  second.textContent = "?";
+                  first.setAttribute("aria-label", "Hidden card");
+                  second.setAttribute("aria-label", "Hidden card");
+                  flippedCards = [];
+                  lockBoard = false;
+                }, 650);
+              }
+            }
+          });
+
+          memGrid.appendChild(btn);
+        });
+      }
+
+      memResetBtn.addEventListener("click", initMemoryGame);
+      initMemoryGame();
     })();
   </script>
-  <script src="music-player.js"></script>
+  <script src="music-player.js" defer></script>
 </body>
 </html>

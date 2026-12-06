@@ -1,32 +1,43 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About Me | Anar</title>
+  <meta name="description" content="About Batsuren Anar — Computer Engineering student at Gachon University.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>About Me | Batsuren Anar</title>
 
   <style>
     :root {
-      --page-bg: #171D2E;
-      --text-color: #edf0ff;
-      --muted: #b8bfd8;
-      --card-bg: #222d43;
-      --card-border: #8990bd;
-      --nav-border: #343d55;
-      --accent: #b8a5ff;
-      --hero-shadow: #29213F;
+      color-scheme: light;
+      --hero-shadow: #DED5F1;
+      --page-bg: #F0EBFF;
+      --surface-bg: #fffaf0;
+      --text-color: #292344;
+      --muted-text: #564e75;
+      --card-border: #292344;
+      --card-shadow: #292344;
+      --nav-border: #d8cef0;
+      --button-bg: #fffaf0;
+      --button-text: #292344;
+      --accent-purple: #8065c9;
+      --quote-bg: #e8e3f5;
     }
 
-    body.light {
-      --page-bg: #F0EBFF;
-      --text-color: #292344;
-      --muted: #625b7d;
-      --card-bg: #fffaf0;
-      --card-border: #c7bce7;
-      --nav-border: #e3dced;
-      --accent: #6c4ed9;
-      --hero-shadow: #DED5F1;
+    body.dark-mode {
+      color-scheme: dark;
+      --hero-shadow: #29213F;
+      --page-bg: #131826;
+      --surface-bg: #1c2438;
+      --text-color: #edf0ff;
+      --muted-text: #b2b9d6;
+      --card-border: #8990bd;
+      --card-shadow: #070b14;
+      --nav-border: #2d3650;
+      --button-bg: #222d43;
+      --button-text: #f0edff;
+      --accent-purple: #D8CCF5;
+      --quote-bg: #232d45;
     }
 
     * {
@@ -34,16 +45,25 @@
     }
 
     html {
+      min-height: 100%;
+      background: var(--page-bg);
       scroll-behavior: smooth;
     }
 
     body {
+      min-height: 100vh;
       margin: 0;
+      padding: 32px;
       background: var(--page-bg);
       color: var(--text-color);
       font-family: Arial, Helvetica, sans-serif;
       line-height: 1.7;
-      transition: background 0.25s, color 0.25s;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .page-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
     }
 
     a {
@@ -51,283 +71,480 @@
       text-decoration: none;
     }
 
-    .container {
-      width: min(1000px, 90%);
-      margin: auto;
-    }
-
-    nav {
-      border-bottom: 1px solid var(--nav-border);
-    }
-
-    .nav-inner {
-      min-height: 76px;
+    /* NAVIGATION (Matches index.html) */
+    .site-nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 16px;
+      padding: 16px 8px;
+      margin-bottom: 36px;
+      border-bottom: 2px solid var(--nav-border);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .brand {
-      font-size: 21px;
+      font-size: 1.2rem;
       font-weight: 800;
-      letter-spacing: 1px;
+      letter-spacing: -0.5px;
+      margin-right: 8px;
+    }
+
+    .brand span {
+      color: var(--accent-purple);
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 18px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .nav-links a {
-      font-size: 14px;
-      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 30px;
+      color: var(--text-color);
+      font-size: 0.92rem;
+      font-weight: 700;
+      transition: transform 0.2s ease, background 0.2s ease;
     }
 
     .nav-links a:hover,
     .nav-links a.active {
-      color: var(--accent);
+      background: var(--button-bg);
+      transform: translateY(-2px);
     }
 
-    button {
-      padding: 9px 13px;
-      border: 1px solid var(--card-border);
-      border-radius: 9px;
-      background: var(--card-bg);
-      color: var(--text-color);
+    .nav-links a.active {
+      border: 2px solid var(--card-border);
+      box-shadow: 3px 3px 0 var(--card-shadow);
+    }
+
+    .nav-links a.finora-nav-pill {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: 2px solid #292344;
+      box-shadow: 3px 3px 0 var(--card-shadow);
+    }
+
+    .nav-links a.finora-nav-pill:hover {
+      background: linear-gradient(135deg, #34d399, #10b981);
+      color: #ffffff;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 170px;
+      padding: 12px 20px;
+      border: 2px solid var(--card-border);
+      border-radius: 14px;
+      background: var(--button-bg);
+      color: var(--button-text);
+      box-shadow: 4px 4px 0 var(--card-shadow);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
       cursor: pointer;
-      font-size: 13px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    button:hover {
-      transform: translateY(-1px);
+    .theme-toggle:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--card-shadow);
     }
 
-    .hero {
-      padding: 76px 0 46px;
+    .theme-toggle:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--card-shadow);
+    }
+
+    /* HERO BANNER */
+    .about-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(125deg, #211b3b 0%, #33265b 58%, #493b79 100%);
+      color: #fffdf8;
+      padding: 44px 46px;
+      border: 2px solid #292344;
+      border-radius: 24px;
+      box-shadow: 7px 7px 0 var(--hero-shadow);
+      margin-bottom: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    body.dark-mode .about-hero {
+      border-color: #6b5b9e;
     }
 
     .eyebrow {
-      color: var(--accent);
-      font-size: 13px;
-      font-weight: 700;
+      color: #d0bfff;
+      font-size: 0.8rem;
+      font-weight: 800;
       letter-spacing: 2px;
       text-transform: uppercase;
+      margin-bottom: 10px;
     }
 
-    h1 {
-      max-width: 750px;
-      margin: 12px 0 18px;
-      font-size: clamp(36px, 6vw, 62px);
+    .about-hero h1 {
+      max-width: 720px;
+      margin: 0 0 16px;
+      font-size: clamp(2.1rem, 4.5vw, 3.5rem);
       line-height: 1.12;
-      letter-spacing: -1.8px;
+      letter-spacing: -1.5px;
+    }
+
+    .about-hero h1 span {
+      color: #ffcf70;
     }
 
     .hero-description {
-      max-width: 650px;
-      color: var(--muted);
-      font-size: 17px;
+      max-width: 630px;
+      margin: 0 0 24px;
+      color: #e0daef;
+      font-size: 1.05rem;
+      line-height: 1.7;
     }
 
     .tags {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 25px;
     }
 
     .tag {
-      padding: 6px 12px;
-      border: 1px solid var(--card-border);
-      border-radius: 20px;
-      font-size: 12px;
-      color: var(--muted);
+      padding: 6px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #f3efff;
     }
 
-    .content {
-      padding: 22px 0 70px;
-    }
-
-    .story {
-      padding: 30px;
-      border: 1px solid var(--card-border);
+    .profile-card-mini {
+      flex-shrink: 0;
+      min-width: 220px;
+      padding: 22px;
       border-radius: 18px;
-      background: var(--card-bg);
-      box-shadow: 8px 8px 0 var(--hero-shadow);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .profile-card-mini .stat-row {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-card-mini small {
+      color: #d0bfff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .profile-card-mini strong {
+      font-size: 1.05rem;
+      color: #ffffff;
+    }
+
+    /* STORY & CARDS */
+    .story {
+      padding: 34px 36px;
+      border: 2px solid var(--card-border);
+      border-radius: 22px;
+      background: var(--surface-bg);
+      box-shadow: 6px 6px 0 var(--card-shadow);
     }
 
     .story h2 {
-      margin-top: 0;
-      font-size: 25px;
+      margin: 0 0 16px;
+      font-size: 1.65rem;
+      letter-spacing: -0.5px;
     }
 
     .story p {
-      color: var(--muted);
+      color: var(--muted-text);
       margin: 0 0 18px;
+      font-size: 1rem;
     }
 
     .story p:last-child {
       margin-bottom: 0;
     }
 
+    .section-header {
+      margin: 48px 0 20px;
+    }
+
+    .section-kicker {
+      margin: 0 0 6px;
+      color: var(--accent-purple);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
     .section-title {
-      margin: 48px 0 18px;
-      font-size: 25px;
+      margin: 0;
+      font-size: 1.75rem;
+      letter-spacing: -0.5px;
     }
 
     .cards {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
+      gap: 20px;
     }
 
     .card {
-      padding: 23px;
-      border: 1px solid var(--card-border);
-      border-radius: 15px;
-      background: var(--card-bg);
+      padding: 26px;
+      border: 2px solid var(--card-border);
+      border-radius: 18px;
+      box-shadow: 4px 4px 0 var(--card-shadow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
+    .card:hover {
+      transform: translate(-2px, -3px);
+      box-shadow: 6px 6px 0 var(--card-shadow);
+    }
+
+    .card:nth-child(1) { background: #f4edda; }
+    .card:nth-child(2) { background: #dcecf0; }
+    .card:nth-child(3) { background: #e2ecdf; }
+
+    body.dark-mode .card:nth-child(1) { background: #232d45; }
+    body.dark-mode .card:nth-child(2) { background: #1e3342; }
+    body.dark-mode .card:nth-child(3) { background: #233634; }
+
     .card .number {
-      color: var(--accent);
-      font-size: 13px;
-      font-weight: 700;
+      color: var(--accent-purple);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
     }
 
     .card h3 {
       margin: 12px 0 8px;
-      font-size: 18px;
+      font-size: 1.2rem;
     }
 
     .card p {
       margin: 0;
-      color: var(--muted);
-      font-size: 14px;
+      color: var(--muted-text);
+      font-size: 0.94rem;
     }
 
-    .quote {
-      margin-top: 28px;
-      padding: 24px;
-      border-left: 3px solid var(--accent);
-      background: var(--hero-shadow);
-      border-radius: 0 12px 12px 0;
-      font-size: 18px;
+    /* QUOTE & CTA BANNER */
+    .quote-banner {
+      margin-top: 32px;
+      padding: 26px 30px;
+      border: 2px solid var(--card-border);
+      border-left: 8px solid #8065c9;
+      background: var(--quote-bg);
+      border-radius: 18px;
+      box-shadow: 5px 5px 0 var(--card-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .quote-text {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .cta-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-pill {
+      padding: 10px 18px;
+      border: 2px solid var(--card-border);
+      border-radius: 999px;
+      background: var(--button-bg);
+      color: var(--button-text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-pill:hover {
+      background: #8065c9;
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    /* FOOTER */
+    .site-footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 2px solid var(--nav-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.88rem;
+      color: var(--muted-text);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--text-color);
       font-weight: 700;
     }
 
-    footer {
-      padding: 25px 0;
-      border-top: 1px solid var(--nav-border);
-      color: var(--muted);
-      font-size: 13px;
-      text-align: center;
+    .footer-links a:hover {
+      color: var(--accent-purple);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 850px) {
+      .about-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 32px 26px;
+      }
+
+      .profile-card-mini {
+        width: 100%;
+      }
     }
 
     @media (max-width: 700px) {
-      .nav-inner {
-        flex-wrap: wrap;
-        padding: 16px 0;
-      }
-
-      .nav-links {
-        flex-wrap: wrap;
-        gap: 12px;
+      body {
+        padding: 18px;
       }
 
       .cards {
         grid-template-columns: 1fr;
       }
 
-      .hero {
-        padding-top: 48px;
-      }
-
       .story {
-        padding: 22px;
+        padding: 24px 20px;
       }
     }
   </style>
   <link rel="stylesheet" href="music-player.css">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
 </head>
 
 <body>
-  <nav>
-    <div class="container nav-inner">
-      <a class="brand" href="index.html">ANAR.DEV</a>
-
-      <div class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="about.html" class="active">About</a>
-        <button id="themeToggle" type="button">Toggle theme</button>
+  <div class="page-wrapper">
+    <!-- NAVIGATION -->
+    <nav class="site-nav" aria-label="Primary Navigation">
+      <div class="nav-left">
+        <a class="brand" href="index.html">ANAR<span>.DEV</span></a>
+        <div class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="index.html#finora-capstone" class="finora-nav-pill">💰 FINORA Capstone</a>
+          <a href="index.html#coursework">Coursework (24)</a>
+          <a href="games.html">Mini Games</a>
+          <a href="about.html" class="active">About</a>
+          <a href="https://github.com/The-Anar/WEB-programming" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
       </div>
-    </div>
-  </nav>
 
-  <main class="container">
-    <section class="hero">
-      <div class="eyebrow">About / 01</div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark mode</span>
+      </button>
+    </nav>
 
-      <h1>I want to build what doesn't exist yet.</h1>
+    <main>
+      <!-- HERO -->
+      <section class="about-hero">
+        <div>
+          <div class="eyebrow">About / 01</div>
+          <h1>I want to build what <span>doesn't exist yet.</span></h1>
+          <p class="hero-description">
+            Computer Engineering student at Gachon University. Interested in AI, software development, and ideas that could make a real difference.
+          </p>
+          <div class="tags">
+            <span class="tag">Computer Engineering</span>
+            <span class="tag">Artificial Intelligence</span>
+            <span class="tag">Software Development</span>
+            <span class="tag">Web Programming 2026</span>
+          </div>
+        </div>
 
-      <p class="hero-description">
-        Computer Engineering student at Gachon University.
-        Interested in AI, software development, and ideas that
-        could make a real difference.
-      </p>
+        <div class="profile-card-mini">
+          <div class="stat-row">
+            <small>Student ID</small>
+            <strong>202637018</strong>
+          </div>
+          <div class="stat-row">
+            <small>University</small>
+            <strong>Gachon University</strong>
+          </div>
+          <div class="stat-row">
+            <small>Featured Project</small>
+            <strong>FINORA Finance App</strong>
+          </div>
+        </div>
+      </section>
 
-      <div class="tags">
-        <span class="tag">Computer Engineering</span>
-        <span class="tag">Artificial Intelligence</span>
-        <span class="tag">Software Development</span>
-      </div>
-    </section>
-
-    <section class="content">
-      <div class="story">
+      <!-- STORY -->
+      <section class="story">
         <h2>Where I'm starting</h2>
 
         <p>
-          I'm a Computer Engineering student at Gachon University,
-          currently building my foundation in programming and
-          software development.
+          I'm a Computer Engineering student at Gachon University, currently building my foundation in programming and software development.
         </p>
 
         <p>
-          What interests me most is artificial intelligence and
-          what humanity might be able to achieve with it. I want
-          to go beyond simply using AI tools. I want to understand
-          how they work, explore their limits, and eventually take
-          part in developing new things with them.
+          What interests me most is artificial intelligence and what humanity might be able to achieve with it. I want to go beyond simply using AI tools—I want to understand how they work, explore their limits, and eventually take part in developing new things with them.
         </p>
 
         <p>
-          I don't have one fixed idea for my future yet. Maybe I'll
-          develop a new technology, build a product, or create
-          something that grows into a bigger project. What matters
-          to me is that I keep exploring ambitious ideas and work
-          toward making something that has a real impact on people's
-          lives.
+          I don't have one fixed idea for my future yet. Maybe I'll develop a new technology, build a product, or create something that grows into a bigger project. What matters to me is that I keep exploring ambitious ideas and work toward making something that has a real impact on people's lives.
         </p>
 
         <p>
-          I'm at the beginning of that journey, so right now, I'm
-          learning the fundamentals, practicing through coursework,
-          and building projects. This portfolio is where I document
-          that progress.
+          I'm at the beginning of that journey, so right now, I'm learning the fundamentals, practicing through coursework, and building projects like <strong>FINORA</strong>. This portfolio is where I document that progress.
         </p>
+      </section>
+
+      <!-- GOALS -->
+      <div class="section-header">
+        <p class="section-kicker">ROADMAP &amp; VISION</p>
+        <h2 class="section-title">What I'm working toward</h2>
       </div>
-
-      <h2 class="section-title">What I'm working toward</h2>
 
       <div class="cards">
         <article class="card">
           <div class="number">01 / EXPLORE</div>
           <h3>Understand AI</h3>
           <p>
-            Learn how AI works, explore what it can do, and
-            understand its limitations.
+            Learn how AI works, explore what it can do, and understand its limitations.
           </p>
         </article>
 
@@ -335,8 +552,7 @@
           <div class="number">02 / CREATE</div>
           <h3>Build ideas</h3>
           <p>
-            Turn ideas into real technology, useful products,
-            and projects of my own.
+            Turn ideas into real technology, useful products, and projects of my own.
           </p>
         </article>
 
@@ -344,45 +560,60 @@
           <div class="number">03 / CONTRIBUTE</div>
           <h3>Make an impact</h3>
           <p>
-            Work toward creating technology that solves problems
-            and contributes to society.
+            Work toward creating technology that solves problems and contributes to society.
           </p>
         </article>
       </div>
 
-      <div class="quote">
-        The ambition is big. The work starts here.
+      <!-- QUOTE + QUICK NAVIGATION -->
+      <div class="quote-banner">
+        <div class="quote-text">“The ambition is big. The work starts here.”</div>
+        <div class="cta-group">
+          <a href="FINORA-PROJECT/app/index.html" class="btn-pill">Launch FINORA App ↗</a>
+          <a href="index.html#coursework" class="btn-pill">Explore 24 Modules →</a>
+        </div>
       </div>
-    </section>
-  </main>
+    </main>
 
-  <footer>
-    <div class="container">
-      Anar · Computer Engineering · Gachon University
-    </div>
-  </footer>
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div>
+        <strong>Batsuren Anar (202637018)</strong> · Computer Engineering · Gachon University
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="FINORA/index.html">FINORA Slides</a>
+        <a href="FINORA-PROJECT/app/index.html">FINORA Live App</a>
+        <a href="games.html">Mini Games</a>
+        <a href="https://github.com/The-Anar/WEB-programming" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </footer>
+  </div>
 
   <script>
     const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
 
-    function applyTheme(theme) {
-      document.body.classList.toggle("light", theme === "light");
-      themeToggle.textContent =
-        theme === "light" ? "Dark mode" : "Light mode";
-      localStorage.setItem("anar-theme", theme);
+    function setTheme(isDark) {
+      document.body.classList.toggle("dark-mode", isDark);
+      themeIcon.textContent = isDark ? "☀️" : "🌙";
+      themeLabel.textContent = isDark ? "Light mode" : "Dark mode";
+      themeToggle.setAttribute(
+        "aria-label",
+        isDark ? "Switch to light mode" : "Switch to dark mode"
+      );
     }
 
-    const savedTheme = localStorage.getItem("anar-theme") || "dark";
-    applyTheme(savedTheme);
+    const savedTheme = localStorage.getItem("anar-theme");
+    setTheme(savedTheme === "dark");
 
-    themeToggle.addEventListener("click", () => {
-      const nextTheme = document.body.classList.contains("light")
-        ? "dark"
-        : "light";
-
-      applyTheme(nextTheme);
+    themeToggle.addEventListener("click", function () {
+      const isDark = !document.body.classList.contains("dark-mode");
+      setTheme(isDark);
+      localStorage.setItem("anar-theme", isDark ? "dark" : "light");
     });
   </script>
-  <script src="music-player.js"></script>
+  <script src="music-player.js" defer></script>
 </body>
 </html>

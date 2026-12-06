@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#171D2E">
+    <title>Topic 05 — React Router API Pages · Anar</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #171D2E;
+            --text: #EDF0FF;
+            --muted: #C3C9E8;
+            --card: #222D43;
+            --accent: #B7A2FF;
+            --border: #8791C2;
+            --line: #34415D;
+            --shadow: rgba(0,0,0,.4);
+            --hero1: #251D40;
+            --hero2: #49366F;
+        }
+
+        body.light {
+            color-scheme: light;
+            --bg: #F0EBFF;
+            --text: #292344;
+            --muted: #655B80;
+            --card: #FFFFFF;
+            --accent: #7957D5;
+            --border: #B0A3D9;
+            --line: #DED5F1;
+            --shadow: rgba(41,35,68,.13);
+            --hero1: #E6DCFF;
+            --hero2: #CDBCF5;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+            line-height: 1.7;
+            transition: background .2s, color .2s;
+        }
+
+        a { color: var(--accent); }
+
+        main {
+            max-width: 1180px;
+            width: calc(100% - 36px);
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 22px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand {
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            text-decoration: none;
+            background: var(--card);
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn:hover { border-color: var(--accent); }
+
+        .hero {
+            margin: 30px 0;
+            padding: 38px;
+            border-radius: 22px;
+            background: linear-gradient(120deg, var(--hero1), var(--hero2));
+            box-shadow: 0 12px 30px var(--shadow);
+        }
+
+        .eyebrow {
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+        }
+
+        h1 {
+            margin: 10px 0;
+            font-size: clamp(30px, 5vw, 46px);
+            line-height: 1.2;
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 23px;
+        }
+
+        h3 {
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+
+        .student {
+            color: var(--muted);
+            margin-top: 16px;
+        }
+
+        .section { margin: 30px 0; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            padding: 24px;
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 19px;
+            box-shadow: 0 8px 20px var(--shadow);
+        }
+
+        .card p, .card li { color: var(--muted); }
+
+        .code {
+            overflow-x: auto;
+            padding: 18px;
+            background: #111827;
+            color: #E5E7EB;
+            border-radius: 12px;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            white-space: pre;
+        }
+
+        .note {
+            padding: 16px 20px;
+            border-left: 4px solid var(--accent);
+            background: var(--card);
+            border-radius: 8px;
+            color: var(--muted);
+            margin: 18px 0;
+        }
+
+        .summary {
+            padding: 24px;
+            border: 2px solid var(--border);
+            border-radius: 18px;
+            background: var(--card);
+        }
+
+        footer {
+            margin-top: 45px;
+            padding: 25px 0;
+            border-top: 1px solid var(--line);
+            text-align: center;
+            color: var(--muted);
+        }
+
+        @media (max-width: 800px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 520px) {
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .hero { padding: 24px; }
+
+            main { width: calc(100% - 28px); }
+        }
+    </style>
+</head>
+
+<body>
+<main>
+    <nav class="topbar">
+        <div class="brand">ANAR · WEB PROGRAMMING</div>
+        <div class="actions">
+            <a class="btn" href="index.html">← Week 14 Home</a>
+            <a class="btn" href="../index.html">Main portfolio</a>
+            <button class="btn" onclick="document.body.classList.toggle('light')">
+                ☀️ Light mode
+            </button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="eyebrow">GACHON UNIVERSITY · WEB PROGRAMMING</div>
+        <h1>Topic 05 — React Router API Pages</h1>
+        <p>Combine React Router and API requests to build dynamic pages using URL parameters.</p>
+        <div class="student">BATSUREN ANAR · STUDENT ID 202637018</div>
+    </header>
+
+    <section class="section">
+        <h2>01. What Are Dynamic Pages?</h2>
+        <div class="card">
+            <p>
+                A dynamic page displays different information depending on
+                the data it receives.
+            </p>
+            <p>
+                Instead of creating a separate page for every item,
+                we can use one reusable component to display different data.
+            </p>
+            <h3>Example</h3>
+            <ul>
+                <li><code>/users/1</code> displays user number 1.</li>
+                <li><code>/users/2</code> displays user number 2.</li>
+                <li><code>/users/3</code> displays user number 3.</li>
+            </ul>
+            <p>
+                The page structure stays the same, but the information changes
+                based on the URL.
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>02. What Is useParams?</h2>
+        <div class="card">
+            <p>
+                <strong>useParams</strong> is a React Router hook that reads
+                parameters from the current URL.
+            </p>
+            <p>
+                It is useful when we want to load different API data based
+                on a URL value.
+            </p>
+
+            <div class="code">// Route example
+&lt;Route path="/users/:id" element={&lt;UserDetail /&gt;} /&gt;
+
+// Inside UserDetail component
+import { useParams } from "react-router-dom";
+
+function UserDetail() {
+    const { id } = useParams();
+
+    return &lt;h2&gt;User ID: {id}&lt;/h2&gt;;
+}</div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>03. Fetching Data with URL Parameters</h2>
+        <div class="card">
+            <p>
+                We can combine useParams with our custom useFetch hook.
+                The URL parameter determines which API resource is requested.
+            </p>
+
+            <div class="code">import { useParams } from "react-router-dom";
+import useFetch from "../hooks/useFetch";
+
+function UserDetail() {
+    const { id } = useParams();
+
+    const {
+        data,
+        loading,
+        error
+    } = useFetch(
+        `https://jsonplaceholder.typicode.com/users/${id}`
+    );
+
+    if (loading) return &lt;p&gt;Loading user...&lt;/p&gt;;
+    if (error) return &lt;p&gt;Error: {error}&lt;/p&gt;;
+    if (!data) return &lt;p&gt;User not found.&lt;/p&gt;;
+
+    return (
+        &lt;div&gt;
+            &lt;h2&gt;{data.name}&lt;/h2&gt;
+            &lt;p&gt;Email: {data.email}&lt;/p&gt;
+            &lt;p&gt;Website: {data.website}&lt;/p&gt;
+        &lt;/div&gt;
+    );
+}
+
+export default UserDetail;</div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>04. Setting Up the Routes</h2>
+        <div class="card">
+            <p>
+                React Router connects each URL to the component that should
+                display its content.
+            </p>
+
+            <div class="code">import {
+    BrowserRouter,
+    Routes,
+    Route
+} from "react-router-dom";
+
+import UserList from "./pages/UserList";
+import UserDetail from "./pages/UserDetail";
+
+function App() {
+    return (
+        &lt;BrowserRouter&gt;
+            &lt;Routes&gt;
+                &lt;Route
+                    path="/"
+                    element={&lt;UserList /&gt;}
+                /&gt;
+
+                &lt;Route
+                    path="/users/:id"
+                    element={&lt;UserDetail /&gt;}
+                /&gt;
+            &lt;/Routes&gt;
+        &lt;/BrowserRouter&gt;
+    );
+}
+
+export default App;</div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>05. Linking to Dynamic Pages</h2>
+        <div class="card">
+            <p>
+                The Link component allows users to navigate between routes
+                without reloading the entire page.
+            </p>
+
+            <div class="code">import { Link } from "react-router-dom";
+
+function UserList({ users }) {
+    return (
+        &lt;div&gt;
+            {users.map(user => (
+                &lt;div key={user.id}&gt;
+                    &lt;h3&gt;{user.name}&lt;/h3&gt;
+
+                    &lt;Link to={`/users/${user.id}`}&gt;
+                        View details
+                    &lt;/Link&gt;
+                &lt;/div&gt;
+            ))}
+        &lt;/div&gt;
+    );
+}</div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>06. How the Process Works</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>Step 1 — Navigation</h3>
+                <p>
+                    The user clicks a link to open a dynamic route such as
+                    <code>/users/5</code>.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Step 2 — Read the URL</h3>
+                <p>
+                    useParams reads the ID value from the current URL.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Step 3 — Request data</h3>
+                <p>
+                    useFetch sends a request to the API using that ID.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Step 4 — Display data</h3>
+                <p>
+                    The component displays the returned information
+                    after loading finishes.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>07. Key Takeaways</h2>
+        <div class="summary">
+            <ul>
+                <li>Dynamic pages display different information using one component.</li>
+                <li>useParams reads values from the current URL.</li>
+                <li>Route parameters can determine which API data to request.</li>
+                <li>useFetch can handle the API request and its states.</li>
+                <li>React Router Link allows navigation between dynamic pages.</li>
+                <li>Combining routing and API integration makes applications more flexible.</li>
+            </ul>
+        </div>
+    </section>
+
+    <div class="actions">
+        <a class="btn" href="topic_04_custom_use_fetch.html">← Previous Topic</a>
+        <a class="btn" href="topic_06_api_best_practices.html">Next Topic →</a>
+        <a class="btn" href="index.html">Week 14 Home</a>
+    </div>
+
+    <footer>
+        <p>Gachon University · Web Programming</p>
+        <p>BATSUREN ANAR · 202637018</p>
+    </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,550 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<meta name="description" content="Week 14 #1 - API Integration with React coursework by Anar Batsuren at Gachon University.">
+<title>Week 14 #1 · API Integration with React · Anar</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #171D2E;
+    --text: #EDF0FF;
+    --muted: #C3C9E8;
+    --card: #222D43;
+    --accent: #B7A2FF;
+    --border: #8791C2;
+    --line: #34415D;
+    --shadow: rgba(0,0,0,.4);
+    --hero1: #251D40;
+    --hero2: #49366F;
+}
+
+body.light {
+    color-scheme: light;
+    --bg: #F0EBFF;
+    --text: #292344;
+    --muted: #655B80;
+    --card: #fff;
+    --accent: #7957D5;
+    --border: #B0A3D9;
+    --line: #DED5F1;
+    --shadow: rgba(41,35,68,.13);
+    --hero1: #E6DCFF;
+    --hero2: #CDBCF5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 Arial, sans-serif;
+    transition: .2s;
+}
+
+main {
+    max-width: 1180px;
+    width: calc(100% - 36px);
+    margin: auto;
+    padding-bottom: 45px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 24px 2px 18px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+}
+
+.brand {
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn, button {
+    display: inline-block;
+    padding: 9px 15px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--text);
+    font: 700 14px Arial;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.hero {
+    margin: 28px 0;
+    padding: 28px 32px;
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    background: linear-gradient(120deg, var(--hero1), var(--hero2));
+    box-shadow: 7px 7px 0 var(--shadow);
+}
+
+.eyebrow {
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: 900;
+    color: var(--muted);
+}
+
+h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1.15;
+    margin: 10px 0;
+}
+
+h2 {
+    line-height: 1.25;
+}
+
+.student {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--muted);
+}
+
+.section {
+    margin: 28px 0;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.card {
+    padding: 18px;
+    border: 2px solid var(--border);
+    border-radius: 19px;
+    background: var(--card);
+    box-shadow: 4px 5px 0 var(--shadow);
+}
+
+.card h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+
+.card p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.card .btn {
+    margin-top: 5px;
+}
+
+.card .btn:hover,
+.actions .btn:hover,
+button:hover {
+    border-color: var(--accent);
+}
+
+.footer {
+    text-align: center;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    margin-top: 38px;
+    padding: 20px;
+    font-size: 13px;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.homework {
+    border-color: var(--accent);
+    background: linear-gradient(120deg, var(--hero1), var(--card));
+}
+
+.tag {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+@media(max-width: 800px) {
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 520px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 22px;
+    }
+
+    .top {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+
+    <div class="actions">
+        <a class="btn" href="../index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">GACHON UNIVERSITY · WEB PROGRAMMING</p>
+
+    <h1>Week 14 #1 · API Integration with React</h1>
+
+    <p>
+        Learn how to connect React applications to external APIs using
+        REST conventions, the Fetch API, custom hooks, React Router,
+        authentication, and real-world GitHub API integration.
+    </p>
+
+    <p class="student">
+        BATSUREN ANAR · STUDENT ID: 202637018
+    </p>
+</header>
+
+<div id="main-content">
+
+<section class="section">
+    <p class="eyebrow">WHAT I LEARNED</p>
+    <h2>Learning Objectives</h2>
+
+    <div class="grid">
+
+        <article class="card">
+            <h3>REST API Fundamentals</h3>
+            <p>
+                Understand REST API conventions, HTTP methods,
+                endpoints, requests, and responses.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>Fetch API &amp; Request States</h3>
+            <p>
+                Retrieve external data and manage loading,
+                error, and successful response states.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>AbortController</h3>
+            <p>
+                Cancel unnecessary requests, clean up effects,
+                and prevent race conditions.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>Authentication</h3>
+            <p>
+                Understand Bearer token authentication and
+                frontend security considerations.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>Custom useFetch Hook</h3>
+            <p>
+                Build reusable data-fetching logic with
+                React state and effects.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>API-Powered React Pages</h3>
+            <p>
+                Combine React Router and API data to create
+                dynamic pages and real-world applications.
+            </p>
+        </article>
+
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">CONCEPTS &amp; EXPLANATIONS</p>
+    <h2>Learning Topics</h2>
+
+    <div class="grid">
+
+        <article class="card">
+            <span class="tag">TOPIC 01</span>
+            <h3>REST API Fundamentals</h3>
+            <p>
+                Learn REST architecture, API endpoints,
+                HTTP methods, status codes, and JSON data.
+            </p>
+            <a class="btn" href="topic_01_rest_api_fundamentals.html">
+                Open topic ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">TOPIC 02</span>
+            <h3>Fetch API &amp; Request States</h3>
+            <p>
+                Retrieve API data with fetch(), check response status,
+                and handle loading, error, and data states.
+            </p>
+            <a class="btn" href="topic_02_fetch_api_and_states.html">
+                Open topic ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">TOPIC 03</span>
+            <h3>AbortController &amp; Authentication</h3>
+            <p>
+                Cancel requests, prevent race conditions,
+                and understand Bearer token authentication.
+            </p>
+            <a class="btn" href="topic_03_abort_controller_and_auth.html">
+                Open topic ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">TOPIC 04</span>
+            <h3>Custom useFetch Hook</h3>
+            <p>
+                Create a reusable React Hook that manages
+                API requests, loading states, and errors.
+            </p>
+            <a class="btn" href="topic_04_custom_use_fetch.html">
+                Open topic ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">TOPIC 05</span>
+            <h3>React Router &amp; API Data</h3>
+            <p>
+                Use useParams and custom hooks to fetch
+                information for dynamic detail pages.
+            </p>
+            <a class="btn" href="topic_05_react_router_api_pages.html">
+                Open topic ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">TOPIC 06</span>
+            <h3>API Best Practices</h3>
+            <p>
+                Understand CORS, rate limits, pagination,
+                load-more patterns, and API security.
+            </p>
+            <a class="btn" href="topic_06_api_best_practices.html">
+                Open topic ↗
+            </a>
+        </article>
+
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">PRACTICE &amp; IMPLEMENTATION</p>
+    <h2>Exercises</h2>
+
+    <div class="grid">
+
+        <article class="card">
+            <span class="tag">EXERCISE 01</span>
+            <h3>Fetch API Basics</h3>
+            <p>
+                Practice retrieving external API data
+                and understanding basic Fetch API requests.
+            </p>
+            <a class="btn" href="exercise_01_fetch_api_basics.html">
+                Open exercise ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">EXERCISE 02</span>
+            <h3>React Fetch States</h3>
+            <p>
+                Implement API requests in React and manage
+                loading, error, and successful response states.
+            </p>
+            <a class="btn" href="exercise_02_react_fetch_states.html">
+                Open exercise ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">EXERCISE 03</span>
+            <h3>AbortController</h3>
+            <p>
+                Practice canceling requests and cleaning up
+                asynchronous operations in React.
+            </p>
+            <a class="btn" href="exercise_03_abort_controller.html">
+                Open exercise ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">EXERCISE 04</span>
+            <h3>Custom useFetch Hook</h3>
+            <p>
+                Build a reusable custom Hook for fetching
+                and displaying external API data.
+            </p>
+            <a class="btn" href="exercise_04_custom_use_fetch.html">
+                Open exercise ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">EXERCISE 05</span>
+            <h3>React Router &amp; API Pages</h3>
+            <p>
+                Combine React Router, URL parameters,
+                and API requests to display dynamic pages.
+            </p>
+            <a class="btn" href="exercise_05_react_router_api_pages.html">
+                Open exercise ↗
+            </a>
+        </article>
+
+        <article class="card">
+            <span class="tag">EXERCISE 06</span>
+            <h3>API Best Practices</h3>
+            <p>
+                Explore practical API integration techniques,
+                error handling, and responsible data fetching.
+            </p>
+            <a class="btn" href="exercise_06_api_best_practices.html">
+                Open exercise ↗
+            </a>
+        </article>
+
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">FINAL IMPLEMENTATION</p>
+    <h2>Homework</h2>
+
+    <div class="grid">
+
+        <article class="card homework">
+            <span class="tag">MAIN ASSIGNMENT</span>
+            <h3>GitHub API-Powered Portfolio</h3>
+
+            <p>
+                Build a React portfolio application that retrieves
+                real GitHub information using the GitHub REST API.
+            </p>
+
+            <p>
+                The project includes a repositories page with
+                programming-language filters, dynamic repository
+                detail pages, recent commits, and a GitHub profile
+                About page.
+            </p>
+
+            <p>
+                Implement a reusable useFetch Hook, React Router,
+                loading and error states, and API integration.
+            </p>
+
+            <a class="btn" href="homework_github_portfolio.html">
+                Open GitHub Portfolio ↗
+            </a>
+        </article>
+
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">KEY REACT &amp; API CONCEPTS</p>
+    <h2>Skills Practised</h2>
+
+    <div class="card">
+        <ul>
+            <li>Understanding REST API architecture and HTTP conventions.</li>
+            <li>Using GET, POST, PUT, PATCH, and DELETE methods.</li>
+            <li>Fetching external data with the Fetch API.</li>
+            <li>Checking response.ok and handling HTTP errors.</li>
+            <li>Managing loading, error, and data states in React.</li>
+            <li>Canceling requests with AbortController.</li>
+            <li>Understanding race conditions and effect cleanup.</li>
+            <li>Working with Bearer token authentication.</li>
+            <li>Creating reusable custom Hooks with useFetch.</li>
+            <li>Fetching dynamic data using React Router and useParams.</li>
+            <li>Understanding CORS, rate limits, and pagination.</li>
+            <li>Integrating the GitHub REST API into a React application.</li>
+        </ul>
+    </div>
+</section>
+
+</div>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING · WEEK 14 #1
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+
+syncThemeButton();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,444 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#171D2E">
+    <title>Topic 04 — Custom useFetch Hook · Anar</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #171D2E;
+            --text: #EDF0FF;
+            --muted: #C3C9E8;
+            --card: #222D43;
+            --accent: #B7A2FF;
+            --border: #8791C2;
+            --line: #34415D;
+            --shadow: rgba(0,0,0,.4);
+            --hero1: #251D40;
+            --hero2: #49366F;
+        }
+
+        body.light {
+            color-scheme: light;
+            --bg: #F0EBFF;
+            --text: #292344;
+            --muted: #655B80;
+            --card: #FFFFFF;
+            --accent: #7957D5;
+            --border: #B0A3D9;
+            --line: #DED5F1;
+            --shadow: rgba(41,35,68,.13);
+            --hero1: #E6DCFF;
+            --hero2: #CDBCF5;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+            line-height: 1.7;
+            transition: background .2s, color .2s;
+        }
+
+        a { color: var(--accent); }
+
+        main {
+            max-width: 1180px;
+            width: calc(100% - 36px);
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 22px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand {
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            text-decoration: none;
+            background: var(--card);
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn:hover { border-color: var(--accent); }
+
+        .hero {
+            margin: 30px 0;
+            padding: 38px;
+            border-radius: 22px;
+            background: linear-gradient(120deg, var(--hero1), var(--hero2));
+            box-shadow: 0 12px 30px var(--shadow);
+        }
+
+        .eyebrow {
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+        }
+
+        h1 {
+            margin: 10px 0;
+            font-size: clamp(30px, 5vw, 46px);
+            line-height: 1.2;
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 23px;
+        }
+
+        h3 {
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+
+        .student {
+            color: var(--muted);
+            margin-top: 16px;
+        }
+
+        .section { margin: 30px 0; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            padding: 24px;
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 19px;
+            box-shadow: 0 8px 20px var(--shadow);
+        }
+
+        .card p, .card li { color: var(--muted); }
+
+        .code {
+            overflow-x: auto;
+            padding: 18px;
+            background: #111827;
+            color: #E5E7EB;
+            border-radius: 12px;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            white-space: pre;
+        }
+
+        .note {
+            padding: 16px 20px;
+            border-left: 4px solid var(--accent);
+            background: var(--card);
+            border-radius: 8px;
+            color: var(--muted);
+            margin: 18px 0;
+        }
+
+        .summary {
+            padding: 24px;
+            border: 2px solid var(--border);
+            border-radius: 18px;
+            background: var(--card);
+        }
+
+        footer {
+            margin-top: 45px;
+            padding: 25px 0;
+            border-top: 1px solid var(--line);
+            text-align: center;
+            color: var(--muted);
+        }
+
+        @media (max-width: 800px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 520px) {
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .hero { padding: 24px; }
+
+            main { width: calc(100% - 28px); }
+        }
+    </style>
+</head>
+
+<body>
+<main>
+    <nav class="topbar">
+        <div class="brand">ANAR · WEB PROGRAMMING</div>
+        <div class="actions">
+            <a class="btn" href="index.html">← Week 14 Home</a>
+            <a class="btn" href="../index.html">Main portfolio</a>
+            <button class="btn" onclick="document.body.classList.toggle('light')">
+                ☀️ Light mode
+            </button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="eyebrow">GACHON UNIVERSITY · WEB PROGRAMMING</div>
+        <h1>Topic 04 — Custom useFetch Hook</h1>
+        <p>Build a reusable React hook to fetch API data and manage loading and error states.</p>
+        <div class="student">BATSUREN ANAR · STUDENT ID 202637018</div>
+    </header>
+
+    <section class="section">
+        <h2>01. What Is a Custom Hook?</h2>
+        <div class="card">
+            <p>
+                A custom hook is a JavaScript function that allows us to reuse
+                React logic in different components.
+            </p>
+            <p>
+                Instead of writing the same API request code repeatedly,
+                we can create one custom hook and use it wherever we need data.
+            </p>
+            <h3>Why use custom hooks?</h3>
+            <ul>
+                <li>Reduce repeated code.</li>
+                <li>Keep components cleaner and easier to understand.</li>
+                <li>Reuse the same logic in multiple components.</li>
+                <li>Separate data-fetching logic from the user interface.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>02. What Is useFetch?</h2>
+        <div class="card">
+            <p>
+                <strong>useFetch</strong> is a custom hook that we create to
+                request data from an API.
+            </p>
+            <p>
+                It commonly manages three important states:
+            </p>
+            <ul>
+                <li><strong>data:</strong> stores the information returned by the API.</li>
+                <li><strong>loading:</strong> tells us whether the request is running.</li>
+                <li><strong>error:</strong> stores an error message if something goes wrong.</li>
+            </ul>
+            <div class="code">const { data, loading, error } = useFetch(
+    "https://jsonplaceholder.typicode.com/posts"
+);</div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>03. Creating the Custom Hook</h2>
+        <div class="card">
+            <p>
+                Create a file named <strong>useFetch.js</strong> inside
+                <strong>src/hooks/</strong>.
+            </p>
+            <p>This hook handles the API request and returns its state.</p>
+
+            <div class="code">import { useEffect, useState } from "react";
+
+function useFetch(url) {
+    const [data, setData] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        async function fetchData() {
+            try {
+                setLoading(true);
+                setError(null);
+
+                const response = await fetch(url, {
+                    signal: controller.signal
+                });
+
+                if (!response.ok) {
+                    throw new Error("Failed to fetch data");
+                }
+
+                const result = await response.json();
+                setData(result);
+
+            } catch (err) {
+                if (err.name !== "AbortError") {
+                    setError(err.message);
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        fetchData();
+
+        return () => controller.abort();
+
+    }, [url]);
+
+    return { data, loading, error };
+}
+
+export default useFetch;</div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>04. Understanding the Hook</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>useState</h3>
+                <p>
+                    Stores the API data, loading status, and error message.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>useEffect</h3>
+                <p>
+                    Runs the API request when the component loads or when
+                    the URL changes.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>AbortController</h3>
+                <p>
+                    Cancels an unfinished request when the effect needs
+                    to clean up.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Return value</h3>
+                <p>
+                    Returns data, loading, and error so components can
+                    display the correct information.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>05. Using useFetch in a Component</h2>
+        <div class="card">
+            <p>
+                After creating the custom hook, we can import it into
+                a React component.
+            </p>
+            <div class="code">import useFetch from "./hooks/useFetch";
+
+function Posts() {
+    const {
+        data,
+        loading,
+        error
+    } = useFetch(
+        "https://jsonplaceholder.typicode.com/posts"
+    );
+
+    if (loading) {
+        return &lt;p&gt;Loading...&lt;/p&gt;;
+    }
+
+    if (error) {
+        return &lt;p&gt;Error: {error}&lt;/p&gt;;
+    }
+
+    return (
+        &lt;div&gt;
+            &lt;h2&gt;Posts&lt;/h2&gt;
+
+            {data.map(post => (
+                &lt;article key={post.id}&gt;
+                    &lt;h3&gt;{post.title}&lt;/h3&gt;
+                    &lt;p&gt;{post.body}&lt;/p&gt;
+                &lt;/article&gt;
+            ))}
+        &lt;/div&gt;
+    );
+}
+
+export default Posts;</div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>06. Project Folder Structure</h2>
+        <div class="card">
+            <p>A simple React project can organize the hook like this:</p>
+            <div class="code">src/
+├── hooks/
+│   └── useFetch.js
+├── components/
+│   └── Posts.jsx
+├── App.jsx
+└── main.jsx</div>
+            <p>
+                Keeping reusable hooks inside a hooks folder makes the
+                project easier to organize.
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>07. Key Takeaways</h2>
+        <div class="summary">
+            <ul>
+                <li>A custom hook allows us to reuse React logic.</li>
+                <li>useFetch is a reusable hook for requesting API data.</li>
+                <li>It can manage data, loading, and error states.</li>
+                <li>useEffect runs the request when the URL changes.</li>
+                <li>AbortController helps cancel unfinished requests.</li>
+                <li>Components can use the hook without repeating the fetch logic.</li>
+            </ul>
+        </div>
+    </section>
+
+    <div class="actions">
+        <a class="btn" href="topic_03_abort_controller_and_auth.html">← Previous Topic</a>
+        <a class="btn" href="topic_05_react_router_api_pages.html">Next Topic →</a>
+        <a class="btn" href="index.html">Week 14 Home</a>
+    </div>
+
+    <footer>
+        <p>Gachon University · Web Programming</p>
+        <p>BATSUREN ANAR · 202637018</p>
+    </footer>
+</main>
+</body>
+</html>

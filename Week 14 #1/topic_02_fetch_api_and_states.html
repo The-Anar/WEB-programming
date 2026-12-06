@@ -1,0 +1,764 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Topic 02 · Fetch API &amp; Request States · Anar</title>
+
+<style>
+:root {
+    color-scheme:dark;
+    --bg:#171D2E;
+    --text:#EDF0FF;
+    --muted:#C3C9E8;
+    --card:#222D43;
+    --accent:#B7A2FF;
+    --border:#8791C2;
+    --line:#34415D;
+    --shadow:rgba(0,0,0,.4);
+    --hero1:#251D40;
+    --hero2:#49366F;
+    --code:#151C2D;
+}
+
+body.light {
+    color-scheme:light;
+    --bg:#F0EBFF;
+    --text:#292344;
+    --muted:#655B80;
+    --card:#fff;
+    --accent:#7957D5;
+    --border:#B0A3D9;
+    --line:#DED5F1;
+    --shadow:rgba(41,35,68,.13);
+    --hero1:#E6DCFF;
+    --hero2:#CDBCF5;
+    --code:#F2EEFC;
+}
+
+* {box-sizing:border-box}
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font:16px/1.65 Arial,sans-serif;
+    transition:.2s;
+}
+
+main {
+    max-width:1180px;
+    width:calc(100% - 36px);
+    margin:auto;
+    padding-bottom:45px;
+}
+
+.top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    padding:24px 2px 18px;
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+}
+
+.brand {
+    font-weight:900;
+    letter-spacing:1px;
+}
+
+.actions {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.btn,button {
+    display:inline-block;
+    padding:9px 15px;
+    border:2px solid var(--border);
+    border-radius:14px;
+    background:var(--card);
+    color:var(--text);
+    font:700 14px Arial;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+.hero {
+    margin:28px 0;
+    padding:28px 32px;
+    border:1px solid var(--border);
+    border-radius:26px;
+    background:linear-gradient(120deg,var(--hero1),var(--hero2));
+    box-shadow:7px 7px 0 var(--shadow);
+}
+
+.eyebrow {
+    font-size:12px;
+    letter-spacing:2px;
+    font-weight:900;
+    color:var(--muted);
+}
+
+h1 {
+    font-size:clamp(32px,5vw,48px);
+    line-height:1.15;
+    margin:10px 0;
+}
+
+h2 {line-height:1.25}
+
+h3 {line-height:1.4}
+
+.student {
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:1px;
+    color:var(--muted);
+}
+
+.section {margin:32px 0}
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;
+}
+
+.card {
+    padding:18px;
+    border:2px solid var(--border);
+    border-radius:19px;
+    background:var(--card);
+    box-shadow:4px 5px 0 var(--shadow);
+}
+
+.card h3 {
+    margin:0 0 10px;
+    font-size:16px;
+}
+
+.card p {
+    color:var(--muted);
+    font-size:14px;
+}
+
+.tag {
+    display:inline-block;
+    color:var(--accent);
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:1px;
+    margin-bottom:8px;
+}
+
+pre {
+    overflow-x:auto;
+    padding:18px;
+    border:1px solid var(--border);
+    border-radius:14px;
+    background:var(--code);
+    color:var(--text);
+    font:13px/1.7 Consolas,monospace;
+    white-space:pre;
+}
+
+code {
+    font-family:Consolas,monospace;
+    color:var(--accent);
+}
+
+pre code {color:inherit}
+
+.note {
+    border-left:4px solid var(--accent);
+    padding:14px 18px;
+    background:var(--card);
+    border-radius:0 12px 12px 0;
+    margin:18px 0;
+}
+
+.note p {
+    margin:0;
+    color:var(--muted);
+    font-size:14px;
+}
+
+.table-wrap {
+    overflow-x:auto;
+    border:2px solid var(--border);
+    border-radius:17px;
+    background:var(--card);
+    box-shadow:4px 5px 0 var(--shadow);
+}
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:560px;
+    font-size:14px;
+}
+
+th,td {
+    text-align:left;
+    padding:14px;
+    border-bottom:1px solid var(--line);
+}
+
+th {color:var(--accent)}
+tr:last-child td {border-bottom:none}
+
+.flow {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    flex-wrap:wrap;
+    padding:22px;
+    background:var(--card);
+    border:2px solid var(--border);
+    border-radius:18px;
+}
+
+.flow-step {
+    padding:12px 16px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    text-align:center;
+    font-weight:bold;
+}
+
+.flow-arrow {
+    color:var(--accent);
+    font-weight:bold;
+    font-size:22px;
+}
+
+.homework {
+    border-color:var(--accent);
+}
+
+.footer {
+    text-align:center;
+    color:var(--muted);
+    border-top:1px solid var(--line);
+    margin-top:38px;
+    padding:20px;
+    font-size:13px;
+}
+
+.btn:hover,button:hover {border-color:var(--accent)}
+
+button:focus-visible,a:focus-visible {
+    outline:3px solid var(--accent);
+    outline-offset:3px;
+}
+
+@media(max-width:800px) {
+    .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:520px) {
+    .grid {grid-template-columns:1fr}
+    .hero {padding:22px}
+    .top {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+
+    <div class="actions">
+        <a class="btn" href="index.html">← Week 14 Home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 14 #1 · TOPIC 02</p>
+
+    <h1>Fetch API &amp; Request States</h1>
+
+    <p>
+        Learn how to retrieve data from external APIs using JavaScript
+        fetch(), process JSON responses, check HTTP errors, and manage
+        loading, error, and data states in React.
+    </p>
+
+    <p class="student">
+        BATSUREN ANAR · STUDENT ID: 202637018
+    </p>
+</header>
+
+<div id="main-content">
+
+<section class="section">
+    <p class="eyebrow">01 · INTRODUCTION</p>
+    <h2>What Is the Fetch API?</h2>
+
+    <div class="card">
+        <p>
+            The <strong>Fetch API</strong> is a built-in JavaScript
+            feature used to make HTTP requests and retrieve information
+            from external servers.
+        </p>
+
+        <p>
+            It allows a web application to communicate with APIs
+            without reloading the entire page.
+        </p>
+
+        <p>
+            The fetch() function returns a Promise. When the server
+            responds, the Promise provides a Response object that
+            contains information about the HTTP response.
+        </p>
+    </div>
+
+    <h3>How Fetch Works</h3>
+
+    <div class="flow">
+        <div class="flow-step">React Component</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">fetch()</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">API Server</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">Response</div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · BASIC SYNTAX</p>
+    <h2>Using fetch()</h2>
+
+    <div class="card">
+        <p>
+            The simplest fetch() request sends a GET request
+            to the specified URL.
+        </p>
+
+        <pre><code>fetch('https://api.example.com/users')
+    .then(response => response.json())
+    .then(data => {
+        console.log(data);
+    })
+    .catch(error => {
+        console.error(error);
+    });</code></pre>
+
+        <p>
+            This example uses Promise methods to process the response.
+            The first then() converts the response body into JSON.
+            The second then() receives the converted data.
+        </p>
+    </div>
+
+    <h3>Using async/await</h3>
+
+    <div class="card">
+        <p>
+            async/await provides another way to write asynchronous
+            JavaScript. It makes the request code easier to read.
+        </p>
+
+        <pre><code>async function getUsers() {
+    const response = await fetch(
+        'https://api.example.com/users'
+    );
+
+    const data = await response.json();
+
+    console.log(data);
+}
+
+getUsers();</code></pre>
+
+        <p>
+            The await keyword pauses the function until the Promise
+            settles, allowing the next statement to use its result.
+        </p>
+    </div>
+
+    <div class="note">
+        <p>
+            <strong>Remember:</strong> fetch() is asynchronous.
+            It does not immediately return the final API data.
+            You must wait for the response before processing it.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · RESPONSE HANDLING</p>
+    <h2>Understanding response.ok</h2>
+
+    <div class="card">
+        <p>
+            One important detail about fetch() is that it does not
+            automatically reject a Promise when the server returns
+            an HTTP error such as 404 or 500.
+        </p>
+
+        <p>
+            Instead, fetch() usually resolves with a Response object.
+            We must check <code>response.ok</code> to determine
+            whether the HTTP request was successful.
+        </p>
+    </div>
+
+    <h3>Incorrect Error Handling</h3>
+
+    <pre><code>async function getUsers() {
+    const response = await fetch('/api/users');
+
+    const data = await response.json();
+
+    console.log(data);
+}</code></pre>
+
+    <p class="muted">
+        This code does not explicitly check whether the server
+        returned an HTTP error response.
+    </p>
+
+    <h3>Correct Error Handling</h3>
+
+    <pre><code>async function getUsers() {
+    try {
+        const response = await fetch('/api/users');
+
+        if (!response.ok) {
+            throw new Error(
+                `HTTP error: ${response.status}`
+            );
+        }
+
+        const data = await response.json();
+
+        console.log(data);
+
+    } catch (error) {
+        console.error('Request failed:', error);
+    }
+}</code></pre>
+
+    <div class="note">
+        <p>
+            <strong>Important:</strong> Always check response.ok
+            when you need to handle unsuccessful HTTP responses.
+            It is true for successful HTTP status codes in the 200–299 range.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · JSON DATA</p>
+    <h2>Converting a Response into JSON</h2>
+
+    <div class="card">
+        <p>
+            API servers commonly return data in JSON format.
+            The Response object provides the json() method
+            to read and parse a JSON response body.
+        </p>
+
+        <pre><code>const response = await fetch('/api/users');
+
+const data = await response.json();
+
+console.log(data);</code></pre>
+
+        <p>
+            The json() method is asynchronous and returns a Promise.
+            That is why we use await when converting the response.
+        </p>
+    </div>
+
+    <h3>Example JSON Data</h3>
+
+    <pre><code>{
+    "id": 1,
+    "name": "Anar",
+    "username": "anar2026",
+    "email": "anar@example.com"
+}</code></pre>
+
+    <p class="muted">
+        After conversion, JavaScript can access the returned values
+        through normal object properties.
+    </p>
+
+    <pre><code>console.log(data.name);
+console.log(data.email);</code></pre>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · REACT STATE MANAGEMENT</p>
+    <h2>The Three Fetch States</h2>
+
+    <div class="card">
+        <p>
+            When a React component retrieves information from an API,
+            it needs to represent different stages of the request.
+        </p>
+
+        <p>
+            The three common states are:
+        </p>
+
+        <ul>
+            <li><strong>Loading:</strong> The request is still in progress.</li>
+            <li><strong>Error:</strong> The request failed.</li>
+            <li><strong>Data:</strong> The request succeeded and data is available.</li>
+        </ul>
+    </div>
+
+    <div class="grid">
+
+        <article class="card">
+            <span class="tag">STATE 01</span>
+            <h3>Loading</h3>
+            <p>
+                Indicates that the application is waiting
+                for the API response.
+            </p>
+            <pre><code>if (loading) {
+    return <p>Loading...</p>;
+}</code></pre>
+        </article>
+
+        <article class="card">
+            <span class="tag">STATE 02</span>
+            <h3>Error</h3>
+            <p>
+                Displays an error message when the request
+                cannot be completed successfully.
+            </p>
+            <pre><code>if (error) {
+    return <p>{error}</p>;
+}</code></pre>
+        </article>
+
+        <article class="card">
+            <span class="tag">STATE 03</span>
+            <h3>Data</h3>
+            <p>
+                Displays the information after the request
+                succeeds.
+            </p>
+            <pre><code>return (
+    <p>{data.name}</p>
+);</code></pre>
+        </article>
+
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · REACT IMPLEMENTATION</p>
+    <h2>Fetching Data with useState and useEffect</h2>
+
+    <div class="card">
+        <p>
+            React's useState and useEffect Hooks can be used together
+            to fetch data when a component first appears.
+        </p>
+
+        <ul>
+            <li><strong>useState:</strong> Stores loading, error, and data values.</li>
+            <li><strong>useEffect:</strong> Starts the API request after rendering.</li>
+        </ul>
+    </div>
+
+    <h3>Complete React Example</h3>
+
+    <pre><code>import { useEffect, useState } from 'react';
+
+function Users() {
+    const [data, setData] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        async function fetchUsers() {
+            try {
+                const response = await fetch(
+                    'https://jsonplaceholder.typicode.com/users'
+                );
+
+                if (!response.ok) {
+                    throw new Error(
+                        `HTTP error: ${response.status}`
+                    );
+                }
+
+                const result = await response.json();
+
+                setData(result);
+
+            } catch (err) {
+                setError(err.message);
+
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        fetchUsers();
+    }, []);
+
+    if (loading) {
+        return <p>Loading users...</p>;
+    }
+
+    if (error) {
+        return <p>Error: {error}</p>;
+    }
+
+    return (
+        <div>
+            <h2>Users</h2>
+
+            {data.map(user => (
+                <p key={user.id}>
+                    {user.name}
+                </p>
+            ))}
+        </div>
+    );
+}
+
+export default Users;</code></pre>
+
+    <div class="note">
+        <p>
+            <strong>Explanation:</strong> The empty dependency array
+            means this effect runs after the component mounts.
+            The finally block runs whether the request succeeds
+            or fails, so loading is set to false in either case.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · REQUEST LIFECYCLE</p>
+    <h2>Understanding the Fetch Lifecycle</h2>
+
+    <div class="flow">
+        <div class="flow-step">Start Request</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">Loading</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">Receive Response</div>
+    </div>
+
+    <div class="grid" style="margin-top:15px">
+        <article class="card">
+            <h3>Successful Request</h3>
+            <p>
+                The response is checked, JSON is parsed,
+                and the data state is updated.
+            </p>
+            <span class="tag">RESULT: DATA</span>
+        </article>
+
+        <article class="card">
+            <h3>Failed Request</h3>
+            <p>
+                A network or HTTP error is caught
+                and the error state is updated.
+            </p>
+            <span class="tag">RESULT: ERROR</span>
+        </article>
+
+        <article class="card">
+            <h3>Request Completed</h3>
+            <p>
+                The finally block ends the loading state,
+                whether the request succeeded or failed.
+            </p>
+            <span class="tag">LOADING: FALSE</span>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · SUMMARY</p>
+    <h2>What Should I Remember?</h2>
+
+    <div class="card">
+        <ul>
+            <li>fetch() makes HTTP requests to external servers.</li>
+            <li>fetch() returns a Promise.</li>
+            <li>async/await makes asynchronous code easier to read.</li>
+            <li>response.json() converts a JSON response body into JavaScript data.</li>
+            <li>response.ok checks whether the HTTP status indicates success.</li>
+            <li>HTTP errors do not automatically reject the fetch() Promise.</li>
+            <li>try/catch handles errors during the request and processing.</li>
+            <li>useState stores loading, error, and data.</li>
+            <li>useEffect can start a request when a component mounts.</li>
+            <li>finally is useful for ending the loading state.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">CONTINUE LEARNING</p>
+    <h2>Next Topic</h2>
+
+    <div class="card homework">
+        <span class="tag">TOPIC 03</span>
+        <h3>AbortController &amp; Authentication</h3>
+        <p>
+            Learn how to cancel unnecessary API requests,
+            clean up React effects, prevent race conditions,
+            and work with Bearer token authentication.
+        </p>
+        <a class="btn" href="topic_03_abort_controller_and_auth.html">
+            Next Topic →
+        </a>
+    </div>
+</section>
+
+</div>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING · WEEK 14 #1
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+
+syncThemeButton();
+</script>
+
+</body>
+</html>

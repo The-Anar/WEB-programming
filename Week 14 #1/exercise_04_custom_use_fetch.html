@@ -1,0 +1,601 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171D2E">
+<title>Exercise 04 — Custom useFetch Hook · Anar</title>
+<style>
+:root {
+    color-scheme: dark;
+    --bg:#171D2E; --text:#EDF0FF; --muted:#C3C9E8;
+    --card:#222D43; --accent:#B7A2FF; --border:#8791C2;
+    --line:#34415D; --shadow:rgba(0,0,0,.4);
+    --hero1:#251D40; --hero2:#49366F;
+}
+body.light {
+    color-scheme:light;
+    --bg:#F0EBFF; --text:#292344; --muted:#655B80;
+    --card:#FFFFFF; --accent:#7957D5; --border:#B0A3D9;
+    --line:#DED5F1; --shadow:rgba(41,35,68,.13);
+    --hero1:#E6DCFF; --hero2:#CDBCF5;
+}
+* { box-sizing:border-box; }
+body {
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:Arial,sans-serif; line-height:1.7;
+    transition:background .2s,color .2s;
+}
+main { max-width:1180px; width:calc(100% - 36px); margin:0 auto; }
+.topbar {
+    display:flex; justify-content:space-between; align-items:center;
+    gap:16px; padding:22px 0; border-bottom:1px solid var(--line);
+}
+.brand { font-weight:bold; letter-spacing:1px; }
+.actions,.demo-controls { display:flex; flex-wrap:wrap; gap:10px; }
+.btn {
+    display:inline-block; padding:9px 14px; border:1px solid var(--border);
+    border-radius:10px; color:var(--text); text-decoration:none;
+    background:var(--card); cursor:pointer; font-size:14px; font-weight:bold;
+}
+.btn:hover { border-color:var(--accent); }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+.hero {
+    margin:30px 0; padding:38px; border-radius:22px;
+    background:linear-gradient(120deg,var(--hero1),var(--hero2));
+    box-shadow:0 12px 30px var(--shadow);
+}
+.eyebrow { color:var(--accent); font-size:13px; font-weight:bold; letter-spacing:1.5px; }
+h1 { margin:10px 0; font-size:clamp(30px,5vw,46px); line-height:1.2; }
+h2 { margin-top:0; font-size:23px; }
+h3 { margin-bottom:8px; color:var(--accent); }
+.student { color:var(--muted); margin-top:16px; }
+.section { margin:30px 0; }
+.grid { display:grid; grid-template-columns:repeat(2,1fr); gap:20px; }
+.card {
+    padding:24px; background:var(--card); border:2px solid var(--border);
+    border-radius:19px; box-shadow:0 8px 20px var(--shadow);
+}
+.card p,.card li { color:var(--muted); }
+.code {
+    overflow-x:auto; padding:18px; background:#111827; color:#E5E7EB;
+    border-radius:12px; font-family:Consolas,monospace;
+    font-size:13px; line-height:1.65; white-space:pre;
+}
+.note {
+    padding:16px 20px; border-left:4px solid var(--accent);
+    background:var(--card); border-radius:8px; color:var(--muted); margin:18px 0;
+}
+.summary { padding:24px; border:2px solid var(--border); border-radius:18px; background:var(--card); }
+footer {
+    margin-top:45px; padding:25px 0; border-top:1px solid var(--line);
+    text-align:center; color:var(--muted);
+}
+.demo-status {
+    display:inline-block; padding:6px 12px; border-radius:8px;
+    background:var(--bg); border:1px solid var(--border);
+    color:var(--accent); font-size:13px; font-weight:bold;
+}
+.demo-status.success { color:#75D6A5; }
+.demo-status.error { color:#FF929E; }
+.demo-info { color:var(--muted); }
+.post-card {
+    padding:18px; background:var(--bg); border:1px solid var(--border);
+    border-radius:13px; margin-top:15px;
+}
+.post-card h3 { margin-top:0; }
+.post-card p { color:var(--muted); margin-bottom:0; }
+.empty-state {
+    padding:25px; border:1px dashed var(--border);
+    border-radius:12px; text-align:center; color:var(--muted);
+}
+details { padding:15px 0; border-bottom:1px solid var(--line); }
+summary { cursor:pointer; font-weight:bold; color:var(--accent); }
+details p { color:var(--muted); }
+button:focus-visible,a:focus-visible,summary:focus-visible {
+    outline:3px solid var(--accent); outline-offset:3px;
+}
+@media(max-width:800px) { .grid { grid-template-columns:1fr; } }
+@media(max-width:520px) {
+    .topbar { align-items:flex-start; flex-direction:column; }
+    .hero { padding:24px; }
+    main { width:calc(100% - 28px); }
+}
+</style>
+</head>
+<body>
+<main>
+
+<nav class="topbar">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Week 14 Home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button class="btn" id="themeButton" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <div class="eyebrow">GACHON UNIVERSITY · WEB PROGRAMMING</div>
+    <h1>Exercise 04 — Custom useFetch Hook</h1>
+    <p>
+        Build a reusable React hook to simplify API requests
+        and manage loading, error, and data states.
+    </p>
+    <div class="student">BATSUREN ANAR · STUDENT ID 202637018</div>
+</header>
+
+<section class="section">
+    <h2>01. Exercise Objective</h2>
+    <div class="card">
+        <p>
+            When multiple React components need API data, writing
+            the same fetch logic repeatedly creates unnecessary
+            duplication. A custom hook allows this logic to be reused.
+        </p>
+        <h3>Learning goals</h3>
+        <ul>
+            <li>Understand what a custom React hook is.</li>
+            <li>Create a reusable useFetch hook.</li>
+            <li>Manage data, loading, and error states.</li>
+            <li>Use useEffect to perform API requests.</li>
+            <li>Support refetching and request cleanup.</li>
+        </ul>
+    </div>
+</section>
+
+<section class="section">
+    <h2>02. What Is a Custom Hook?</h2>
+    <div class="grid">
+        <div class="card">
+            <h3>Reusable Logic</h3>
+            <p>
+                A custom hook is a JavaScript function that uses
+                React hooks and allows components to share logic.
+            </p>
+        </div>
+        <div class="card">
+            <h3>Hook Naming</h3>
+            <p>
+                Custom hooks must start with the word use.
+                For example: useFetch, useAuth, and useWindowSize.
+            </p>
+        </div>
+        <div class="card">
+            <h3>State Management</h3>
+            <p>
+                A custom hook can manage data, loading, and error
+                states internally and return them to a component.
+            </p>
+        </div>
+        <div class="card">
+            <h3>Reusability</h3>
+            <p>
+                Multiple components can call the same hook while
+                maintaining their own independent hook state.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <h2>03. Live API Demonstration</h2>
+    <div class="card">
+        <h3>Reusable Fetch Logic Simulator</h3>
+        <p>
+            This interactive example follows the same structure
+            as a custom useFetch hook. Change the resource ID,
+            load data, and test error handling.
+        </p>
+
+        <div class="demo-controls">
+            <button class="btn" id="loadButton" type="button">Load Post</button>
+            <button class="btn" id="refetchButton" type="button">Refetch</button>
+            <button class="btn" id="errorButton" type="button">Test Error</button>
+            <button class="btn" id="resetButton" type="button">Reset</button>
+        </div>
+
+        <label for="postId"><strong>Post ID (1–100)</strong></label>
+        <div class="demo-controls">
+            <input id="postId" type="number" min="1" max="100" value="1"
+                style="width:100px;padding:9px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
+        </div>
+
+        <span class="demo-status" id="statusBadge">Idle</span>
+        <p class="demo-info" id="statusMessage" aria-live="polite">
+            Select a post ID and click Load Post.
+        </p>
+        <div id="resultContainer">
+            <div class="empty-state">No data loaded yet.</div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <h2>04. Building the Custom useFetch Hook</h2>
+    <div class="card">
+        <p>
+            The hook receives a URL, fetches data when the URL changes,
+            and returns three values: data, loading, and error.
+        </p>
+        <div class="code">import { useEffect, useState } from "react";
+
+function useFetch(url) {
+    const [data, setData] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        async function fetchData() {
+            try {
+                setLoading(true);
+                setError(null);
+
+                const response = await fetch(url, {
+                    signal: controller.signal
+                });
+
+                if (!response.ok) {
+                    throw new Error("Request failed");
+                }
+
+                const result = await response.json();
+                setData(result);
+
+            } catch (err) {
+                if (err.name !== "AbortError") {
+                    setError(err.message);
+                }
+
+            } finally {
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        fetchData();
+
+        return () => controller.abort();
+    }, [url]);
+
+    return { data, loading, error };
+}
+
+export default useFetch;</div>
+    </div>
+</section>
+
+<section class="section">
+    <h2>05. Using the Hook in a Component</h2>
+    <div class="card">
+        <p>
+            Once the custom hook is created, a component can use it
+            without repeating the Fetch API implementation.
+        </p>
+        <div class="code">import useFetch from "./hooks/useFetch";
+
+function Posts() {
+    const {
+        data,
+        loading,
+        error
+    } = useFetch(
+        "https://jsonplaceholder.typicode.com/posts"
+    );
+
+    if (loading) {
+        return &lt;p&gt;Loading posts...&lt;/p&gt;;
+    }
+
+    if (error) {
+        return &lt;p&gt;Error: {error}&lt;/p&gt;;
+    }
+
+    return (
+        &lt;div&gt;
+            &lt;h2&gt;Posts&lt;/h2&gt;
+
+            {data.slice(0, 10).map(post =&gt; (
+                &lt;article key={post.id}&gt;
+                    &lt;h3&gt;{post.title}&lt;/h3&gt;
+                    &lt;p&gt;{post.body}&lt;/p&gt;
+                &lt;/article&gt;
+            ))}
+        &lt;/div&gt;
+    );
+}
+
+export default Posts;</div>
+    </div>
+</section>
+
+<section class="section">
+    <h2>06. Understanding the Returned Values</h2>
+    <div class="grid">
+        <div class="card">
+            <h3>data</h3>
+            <p>
+                Contains the successful response from the API.
+                It begins as null until data is received.
+            </p>
+        </div>
+        <div class="card">
+            <h3>loading</h3>
+            <p>
+                A boolean that indicates whether a request
+                is currently being processed.
+            </p>
+        </div>
+        <div class="card">
+            <h3>error</h3>
+            <p>
+                Contains an error message when a request fails.
+                It is null when there is no error.
+            </p>
+        </div>
+        <div class="card">
+            <h3>useEffect</h3>
+            <p>
+                Runs the request when the URL changes and
+                cleans up the previous request.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <h2>07. Why Use a Custom Hook?</h2>
+    <div class="card">
+        <ul>
+            <li>Reduces repeated API request code.</li>
+            <li>Keeps components easier to read.</li>
+            <li>Separates data-fetching logic from UI rendering.</li>
+            <li>Makes request behavior easier to maintain.</li>
+            <li>Allows the same hook to be reused across components.</li>
+        </ul>
+        <div class="note">
+            A custom hook shares logic, not one universal state.
+            Each component calling useFetch gets its own hook state.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <h2>08. Knowledge Check</h2>
+    <div class="card">
+        <details>
+            <summary>Question 1 — What is a custom React hook?</summary>
+            <p>
+                Answer: A reusable JavaScript function that uses
+                React hooks to share stateful logic between components.
+            </p>
+        </details>
+        <details>
+            <summary>Question 2 — Why must custom hooks start with "use"?</summary>
+            <p>
+                Answer: The naming convention identifies custom hooks
+                and allows React's hook rules and linting tools to
+                recognize them.
+            </p>
+        </details>
+        <details>
+            <summary>Question 3 — What does useFetch return?</summary>
+            <p>
+                Answer: In this implementation, it returns data,
+                loading, and error.
+            </p>
+        </details>
+        <details>
+            <summary>Question 4 — Why use AbortController?</summary>
+            <p>
+                Answer: To cancel outdated requests during effect
+                cleanup and prevent unnecessary work.
+            </p>
+        </details>
+        <details>
+            <summary>Question 5 — Does a custom hook share one state between all components?</summary>
+            <p>
+                Answer: No. Each component calling the hook has its
+                own independent hook state.
+            </p>
+        </details>
+    </div>
+</section>
+
+<section class="section">
+    <h2>09. Key Takeaways</h2>
+    <div class="summary">
+        <ul>
+            <li>Custom hooks make reusable logic possible.</li>
+            <li>Custom hook names begin with use.</li>
+            <li>useFetch manages data, loading, and error.</li>
+            <li>useEffect performs the request when its URL changes.</li>
+            <li>AbortController cleans up outdated requests.</li>
+            <li>Components can focus on displaying the returned data.</li>
+        </ul>
+        <div class="note">
+            <strong>Final result:</strong>
+            A reusable custom useFetch hook and a working API
+            demonstration with loading, success, error, and refetch behavior.
+        </div>
+    </div>
+</section>
+
+<div class="actions">
+    <a class="btn" href="exercise_03_abort_controller.html">← Previous Exercise</a>
+    <a class="btn" href="index.html">Week 14 Home</a>
+    <a class="btn" href="exercise_05_react_router_api_pages.html">Next Exercise →</a>
+</div>
+
+<footer>
+    <p>Gachon University · Web Programming</p>
+    <p>BATSUREN ANAR · 202637018</p>
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById("themeButton");
+
+themeButton.addEventListener("click", () => {
+    document.body.classList.toggle("light");
+    themeButton.textContent =
+        document.body.classList.contains("light")
+            ? "🌙 Dark mode"
+            : "☀️ Light mode";
+});
+
+const loadButton = document.getElementById("loadButton");
+const refetchButton = document.getElementById("refetchButton");
+const errorButton = document.getElementById("errorButton");
+const resetButton = document.getElementById("resetButton");
+const postIdInput = document.getElementById("postId");
+const statusBadge = document.getElementById("statusBadge");
+const statusMessage = document.getElementById("statusMessage");
+const resultContainer = document.getElementById("resultContainer");
+
+let controller = null;
+let lastSuccessfulId = 1;
+let requestNumber = 0;
+
+function setStatus(status, message, type = "") {
+    statusBadge.textContent = status;
+    statusBadge.className = "demo-status" + (type ? " " + type : "");
+    statusMessage.textContent = message;
+}
+
+function displayPost(post) {
+    resultContainer.innerHTML = "";
+
+    const article = document.createElement("article");
+    article.className = "post-card";
+
+    const id = document.createElement("small");
+    id.textContent = "Post ID: " + post.id;
+
+    const title = document.createElement("h3");
+    title.textContent = post.title;
+
+    const body = document.createElement("p");
+    body.textContent = post.body;
+
+    article.append(id, title, body);
+    resultContainer.appendChild(article);
+}
+
+async function useFetchDemo(url) {
+    if (controller) controller.abort();
+
+    controller = new AbortController();
+    const currentController = controller;
+    const currentRequest = ++requestNumber;
+
+    loadButton.disabled = true;
+    refetchButton.disabled = true;
+    errorButton.disabled = true;
+
+    setStatus("Loading", "Fetching data from the API...");
+
+    resultContainer.innerHTML = `
+        <div class="empty-state">Loading...</div>
+    `;
+
+    try {
+        const response = await fetch(url, {
+            signal: currentController.signal
+        });
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (currentRequest !== requestNumber) return;
+
+        lastSuccessfulId = data.id;
+        displayPost(data);
+
+        setStatus(
+            "Success",
+            "The API request completed successfully.",
+            "success"
+        );
+
+    } catch (error) {
+        if (currentRequest !== requestNumber) return;
+
+        if (error.name === "AbortError") {
+            setStatus("Cancelled", "The request was cancelled.");
+        } else {
+            setStatus("Error", error.message, "error");
+
+            resultContainer.innerHTML = `
+                <div class="empty-state">
+                    Unable to load data. Check the URL or try again.
+                </div>
+            `;
+        }
+
+    } finally {
+        if (currentRequest === requestNumber) {
+            controller = null;
+            loadButton.disabled = false;
+            refetchButton.disabled = false;
+            errorButton.disabled = false;
+        }
+    }
+}
+
+loadButton.addEventListener("click", () => {
+    const id = Number(postIdInput.value);
+
+    if (!Number.isInteger(id) || id < 1 || id > 100) {
+        setStatus("Invalid ID", "Enter a post ID between 1 and 100.", "error");
+        return;
+    }
+
+    useFetchDemo(
+        "https://jsonplaceholder.typicode.com/posts/" + id
+    );
+});
+
+refetchButton.addEventListener("click", () => {
+    useFetchDemo(
+        "https://jsonplaceholder.typicode.com/posts/" + lastSuccessfulId
+    );
+});
+
+errorButton.addEventListener("click", () => {
+    useFetchDemo(
+        "https://jsonplaceholder.typicode.com/posts/invalid-endpoint"
+    );
+});
+
+resetButton.addEventListener("click", () => {
+    requestNumber++;
+
+    if (controller) {
+        controller.abort();
+        controller = null;
+    }
+
+    loadButton.disabled = false;
+    refetchButton.disabled = false;
+    errorButton.disabled = false;
+
+    postIdInput.value = "1";
+
+    setStatus("Idle", "Select a post ID and click Load Post.");
+
+    resultContainer.innerHTML = `
+        <div class="empty-state">No data loaded yet.</div>
+    `;
+});
+</script>
+</body>
+</html>

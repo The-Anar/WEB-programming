@@ -1,0 +1,662 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<meta name="description" content="Study Guide Exercise 3 - Listing files and their sizes using Node.js.">
+<title>Study Guide 03 · List Files and Sizes · Anar</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #171D2E;
+    --text: #EDF0FF;
+    --muted: #C3C9E8;
+    --card: #222D43;
+    --accent: #B7A2FF;
+    --border: #8791C2;
+    --line: #34415D;
+    --shadow: rgba(0,0,0,.4);
+    --hero1: #251D40;
+    --hero2: #49366F;
+    --code: #111827;
+}
+
+body.light {
+    color-scheme: light;
+    --bg: #F0EBFF;
+    --text: #292344;
+    --muted: #655B80;
+    --card: #fff;
+    --accent: #7957D5;
+    --border: #B0A3D9;
+    --line: #DED5F1;
+    --shadow: rgba(41,35,68,.13);
+    --hero1: #E6DCFF;
+    --hero2: #CDBCF5;
+    --code: #F1EDFA;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.7 Arial, sans-serif;
+    transition: .2s;
+}
+
+main {
+    max-width: 1000px;
+    width: calc(100% - 36px);
+    margin: auto;
+    padding-bottom: 45px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 24px 2px 18px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+}
+
+.brand {
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn, button {
+    display: inline-block;
+    padding: 9px 15px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--text);
+    font: 700 14px Arial;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.hero {
+    margin: 28px 0;
+    padding: 28px 32px;
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    background: linear-gradient(120deg, var(--hero1), var(--hero2));
+    box-shadow: 7px 7px 0 var(--shadow);
+}
+
+.eyebrow {
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: 900;
+    color: var(--muted);
+}
+
+h1 {
+    font-size: clamp(30px, 5vw, 44px);
+    line-height: 1.2;
+    margin: 10px 0;
+}
+
+h2 {
+    line-height: 1.3;
+    margin-top: 0;
+}
+
+h3 {
+    margin-top: 0;
+}
+
+.student {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--muted);
+}
+
+.section {
+    margin: 30px 0;
+}
+
+.card {
+    padding: 22px;
+    margin: 16px 0;
+    border: 2px solid var(--border);
+    border-radius: 19px;
+    background: var(--card);
+    box-shadow: 4px 5px 0 var(--shadow);
+}
+
+.tag {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.grid .card {
+    margin: 0;
+}
+
+pre {
+    overflow-x: auto;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--code);
+    color: var(--text);
+    font: 13px/1.7 Consolas, monospace;
+    white-space: pre;
+}
+
+code {
+    font-family: Consolas, monospace;
+}
+
+.inline-code {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--code);
+    color: var(--accent);
+}
+
+.note {
+    padding: 15px 18px;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    background: var(--code);
+    margin: 18px 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+}
+
+th, td {
+    text-align: left;
+    padding: 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+}
+
+th {
+    color: var(--accent);
+}
+
+.answer {
+    border-color: var(--accent);
+}
+
+.footer {
+    text-align: center;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    margin-top: 38px;
+    padding: 20px;
+    font-size: 13px;
+}
+
+.btn:hover, button:hover {
+    border-color: var(--accent);
+}
+
+button:focus-visible, a:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+@media(max-width: 650px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 22px;
+    }
+
+    .top {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    table {
+        font-size: 13px;
+    }
+
+    th, td {
+        padding: 9px;
+    }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+
+    <div class="actions">
+        <a class="btn" href="index.html">← Week 14 #2</a>
+        <a class="btn" href="index.html">Section home</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">GACHON UNIVERSITY · WEEK 14 #2 · STUDY GUIDE</p>
+
+    <h1>Exercise 03 · List Files and Their Sizes</h1>
+
+    <p>
+        Practice using Node.js file system methods to read the current
+        directory, identify files, and display their names and sizes.
+    </p>
+
+    <p class="student">
+        BATSUREN ANAR · STUDENT ID: 202637018
+    </p>
+</header>
+
+<section class="section">
+    <p class="eyebrow">REQUIRED TASK</p>
+    <h2>Exercise Instructions</h2>
+
+    <article class="card">
+        <span class="tag">STUDY GUIDE EXERCISE 03</span>
+        <h3>Write a Node.js script to list all files in the current directory.</h3>
+
+        <p>
+            Create a Node.js program that reads all files in the current
+            directory and prints each file's name and size.
+        </p>
+
+        <p>Your program should:</p>
+
+        <ol>
+            <li>Read the current working directory.</li>
+            <li>Retrieve the directory entries.</li>
+            <li>Identify files and skip directories.</li>
+            <li>Get the size of each file in bytes.</li>
+            <li>Print each file's name and size.</li>
+        </ol>
+    </article>
+</section>
+
+<section class="section">
+    <p class="eyebrow">UNDERSTANDING THE CONCEPT</p>
+    <h2>1. Node.js File System Methods</h2>
+
+    <article class="card">
+        <p>
+            Node.js provides the built-in
+            <code class="inline-code">fs</code> module for working with
+            files and directories. We can use its asynchronous methods
+            to read directory contents and retrieve file information.
+        </p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Method / Property</th>
+                    <th>Purpose</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>fs.promises.readdir()</code></td>
+                    <td>Reads the contents of a directory asynchronously.</td>
+                </tr>
+                <tr>
+                    <td><code>withFileTypes: true</code></td>
+                    <td>Returns directory entries with information about their types.</td>
+                </tr>
+                <tr>
+                    <td><code>entry.isFile()</code></td>
+                    <td>Checks whether an entry is a file.</td>
+                </tr>
+                <tr>
+                    <td><code>path.join()</code></td>
+                    <td>Combines directory and file names into a valid path.</td>
+                </tr>
+                <tr>
+                    <td><code>fs.promises.stat()</code></td>
+                    <td>Retrieves file information, including its size.</td>
+                </tr>
+                <tr>
+                    <td><code>process.cwd()</code></td>
+                    <td>Returns the current working directory.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="note">
+            <strong>Important:</strong> The file size is returned in bytes
+            through the <code>size</code> property of the file statistics object.
+        </div>
+    </article>
+</section>
+
+<section class="section">
+    <p class="eyebrow">PRACTICAL IMPLEMENTATION</p>
+    <h2>2. Complete Node.js Solution</h2>
+
+    <article class="card">
+        <span class="tag">FILE: list-files.js</span>
+
+        <p>
+            Create a JavaScript file named
+            <code class="inline-code">list-files.js</code> and write
+            the following program.
+        </p>
+
+        <pre>const fs = require('fs').promises;
+const path = require('path');
+
+async function listFiles() {
+    try {
+        const currentDirectory = process.cwd();
+
+        const entries = await fs.readdir(currentDirectory, {
+            withFileTypes: true
+        });
+
+        console.log(`Files in: ${currentDirectory}`);
+        console.log('------------------------------');
+
+        for (const entry of entries) {
+            if (entry.isFile()) {
+                const filePath = path.join(
+                    currentDirectory,
+                    entry.name
+                );
+
+                const stats = await fs.stat(filePath);
+
+                console.log(
+                    `${entry.name} - ${stats.size} bytes`
+                );
+            }
+        }
+    } catch (error) {
+        console.error('Error reading directory:', error.message);
+    }
+}
+
+listFiles();</pre>
+
+        <div class="note">
+            <strong>Key idea:</strong> The program uses
+            <code>readdir()</code> to read directory entries and
+            <code>stat()</code> to retrieve the size of each file.
+        </div>
+    </article>
+</section>
+
+<section class="section">
+    <p class="eyebrow">CODE EXPLANATION</p>
+    <h2>3. How the Program Works</h2>
+
+    <article class="card">
+        <h3>Step 1 — Import the required modules</h3>
+
+        <pre>const fs = require('fs').promises;
+const path = require('path');</pre>
+
+        <p>
+            The <code class="inline-code">fs</code> module provides
+            file system operations. Its <code>promises</code> API
+            allows us to use asynchronous methods with
+            <code>async</code> and <code>await</code>.
+        </p>
+
+        <p>
+            The <code class="inline-code">path</code> module helps
+            construct file paths correctly.
+        </p>
+
+        <h3>Step 2 — Get the current working directory</h3>
+
+        <pre>const currentDirectory = process.cwd();</pre>
+
+        <p>
+            <code>process.cwd()</code> returns the directory from which
+            the Node.js process was started.
+        </p>
+
+        <h3>Step 3 — Read the directory entries</h3>
+
+        <pre>const entries = await fs.readdir(currentDirectory, {
+    withFileTypes: true
+});</pre>
+
+        <p>
+            The <code>readdir()</code> method reads the contents of the
+            directory. The <code>withFileTypes: true</code> option
+            provides information that helps distinguish files from
+            directories.
+        </p>
+
+        <h3>Step 4 — Check whether an entry is a file</h3>
+
+        <pre>if (entry.isFile()) {
+    // Process the file
+}</pre>
+
+        <p>
+            This condition makes sure that the program processes files
+            instead of treating directories as files.
+        </p>
+
+        <h3>Step 5 — Retrieve the file size</h3>
+
+        <pre>const stats = await fs.stat(filePath);
+console.log(`${entry.name} - ${stats.size} bytes`);</pre>
+
+        <p>
+            The <code>stat()</code> method returns information about
+            the file. Its <code>size</code> property contains the
+            file size in bytes.
+        </p>
+    </article>
+</section>
+
+<section class="section">
+    <p class="eyebrow">RUNNING THE PROGRAM</p>
+    <h2>4. Execute and Check the Output</h2>
+
+    <article class="card">
+        <p>
+            Open a terminal in the directory containing
+            <code class="inline-code">list-files.js</code>.
+        </p>
+
+        <pre>node list-files.js</pre>
+
+        <p>
+            The program displays the files found in the current
+            working directory.
+        </p>
+
+        <h3>Example output</h3>
+
+        <pre>Files in: C:\Projects\week14
+------------------------------
+list-files.js - 650 bytes
+package.json - 120 bytes
+README.md - 340 bytes</pre>
+
+        <p>
+            The names and sizes shown above are examples.
+            Actual results depend on the files in your directory.
+        </p>
+
+        <div class="note">
+            <strong>Expected result:</strong> Each file is displayed
+            with its name followed by its size in bytes.
+        </div>
+    </article>
+</section>
+
+<section class="section">
+    <p class="eyebrow">IMPORTANT DETAILS</p>
+    <h2>5. Understanding the Result</h2>
+
+    <div class="grid">
+        <article class="card">
+            <span class="tag">CURRENT DIRECTORY</span>
+            <h3>process.cwd()</h3>
+            <p>
+                Returns the directory where the Node.js process
+                was started. This is not necessarily the directory
+                where the JavaScript file is saved.
+            </p>
+        </article>
+
+        <article class="card">
+            <span class="tag">DIRECTORY ENTRIES</span>
+            <h3>readdir()</h3>
+            <p>
+                Returns the entries inside a directory. The
+                <code>withFileTypes</code> option lets us identify
+                their types.
+            </p>
+        </article>
+
+        <article class="card">
+            <span class="tag">FILE INFORMATION</span>
+            <h3>stat()</h3>
+            <p>
+                Retrieves metadata about a file, including its
+                size, modification time, and other information.
+            </p>
+        </article>
+
+        <article class="card">
+            <span class="tag">ERROR HANDLING</span>
+            <h3>try...catch</h3>
+            <p>
+                Handles errors such as missing directories or
+                permission problems when reading files.
+            </p>
+        </article>
+    </div>
+
+    <article class="card">
+        <h3>Limitations of this example</h3>
+        <ul>
+            <li>It lists files directly inside the current directory.</li>
+            <li>It skips directories instead of listing them as files.</li>
+            <li>It does not recursively scan subdirectories.</li>
+            <li>File sizes are displayed in bytes.</li>
+        </ul>
+    </article>
+</section>
+
+<section class="section">
+    <p class="eyebrow">COMPLETED ASSIGNMENT</p>
+    <h2>6. Exercise Answer</h2>
+
+    <article class="card answer">
+        <span class="tag">MY ANSWER</span>
+
+        <p>
+            The program uses Node.js's file system module to read
+            all entries in the current working directory. The
+            <code>fs.readdir()</code> method is used with
+            <code>withFileTypes: true</code> to identify files
+            and directories.
+        </p>
+
+        <p>
+            The program checks each entry using
+            <code>isFile()</code> and skips directories. It then
+            uses <code>path.join()</code> to create the full file
+            path and <code>fs.stat()</code> to retrieve the file's
+            information.
+        </p>
+
+        <p>
+            Finally, the program prints each file's name and size
+            in bytes. Asynchronous operations are handled using
+            <code>async</code> and <code>await</code>, while
+            <code>try...catch</code> handles possible errors.
+        </p>
+    </article>
+</section>
+
+<section class="section">
+    <p class="eyebrow">FINAL REVIEW</p>
+    <h2>7. What I Learned</h2>
+
+    <article class="card">
+        <ul>
+            <li>How to use the Node.js file system module.</li>
+            <li>How to read directory contents using readdir().</li>
+            <li>How to identify files using isFile().</li>
+            <li>How to construct file paths using path.join().</li>
+            <li>How to retrieve file sizes using stat().</li>
+            <li>How to use async and await for file operations.</li>
+            <li>How to handle file system errors using try...catch.</li>
+        </ul>
+    </article>
+</section>
+
+<div class="actions">
+    <a class="btn" href="studyguide_ex2_exports_vs_module_exports.html">← Previous exercise</a>
+    <a class="btn" href="index.html">Week 14 #2 home</a>
+    <a class="btn" href="studyguide_ex4_gitignore_node_modules.html">Next exercise →</a>
+</div>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING · WEEK 14 #2
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+
+syncThemeButton();
+</script>
+
+</body>
+</html>

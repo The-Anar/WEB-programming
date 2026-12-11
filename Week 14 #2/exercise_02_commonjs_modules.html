@@ -72,9 +72,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     <p class="eyebrow">WEEK 14 #2 · EXERCISE 02</p>
     <h1>CommonJS Modules</h1>
     <p>
-        A completed modular Student Management application
-        built with Node.js. Separate the application into reusable
-        modules and connect them with require() and module.exports.
+        A modular Student Management application built with Node.js.
+        Separate the application into reusable modules and connect
+        them with require(), exports, and module.exports.
     </p>
     <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
 </header>
@@ -99,8 +99,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
             <h3>Core Concepts</h3>
             <p><code>require()</code> imports another CommonJS module.</p>
             <p><code>module.exports</code> exposes functions and values.</p>
-            <p><code>exports</code> provides a shortcut for adding exported properties.</p>
-            <p>Each JavaScript file can have its own module scope.</p>
+            <p><code>exports</code> is initially a reference to <code>module.exports</code>.</p>
+            <p>Each JavaScript file has its own module scope.</p>
         </article>
     </div>
 </section>
@@ -128,21 +128,29 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
             application imports the required functions instead
             of placing every operation inside one large file.
         </p>
+        <ul>
+            <li><strong>data/</strong> stores the initial student records.</li>
+            <li><strong>modules/</strong> contains the application logic.</li>
+            <li><strong>utils/</strong> contains reusable display functions.</li>
+            <li><strong>index.js</strong> connects the modules and runs the application.</li>
+        </ul>
     </div>
 </section>
 
 <section class="section">
     <p class="eyebrow">03 · EXPORTING MODULES</p>
-    <h2>module.exports</h2>
+    <h2>module.exports and exports</h2>
     <div class="card">
         <p>
             CommonJS uses <code>module.exports</code> to make
             functions, objects, or values available to other files.
+            The <code>exports</code> variable is initially a shortcut
+            that references the same object as <code>module.exports</code>.
         </p>
         <pre><code>// modules/gradeCalculator.js
 
 function calculateAverage(grades) {
-    if (grades.length === 0) {
+    if (!Array.isArray(grades) || grades.length === 0) {
         return 0;
     }
 
@@ -171,6 +179,45 @@ module.exports = {
             multiple functions through one module import.
         </div>
     </div>
+
+    <div class="card">
+        <h3>Understanding exports vs module.exports</h3>
+        <p>
+            Both can be used to expose values, but they are not
+            interchangeable in every situation.
+        </p>
+        <pre><code>// CORRECT: Add a property to exports.
+exports.calculate = function(a, b) {
+    return a + b;
+};
+
+// This works because exports initially references
+// the same object as module.exports.
+
+// INCORRECT: Reassigning exports.
+exports = function(a, b) {
+    return a + b;
+};
+
+// This only changes the local exports variable.
+// It does NOT replace module.exports.
+// require() will not receive this new function.
+
+// CORRECT: Export a single function.
+module.exports = function(a, b) {
+    return a + b;
+};</code></pre>
+        <div class="note">
+            <strong>Important difference:</strong>
+            Adding properties to <code>exports</code> works because
+            it initially references <code>module.exports</code>.
+            Reassigning <code>exports</code> breaks that reference.
+            Node.js returns <code>module.exports</code> when another
+            file calls <code>require()</code>. Use
+            <code>module.exports</code> when replacing the exported
+            object or exporting a single function.
+        </div>
+    </div>
 </section>
 
 <section class="section">
@@ -180,6 +227,7 @@ module.exports = {
         <p>
             The <code>require()</code> function loads an exported
             module and returns its <code>module.exports</code> value.
+            The returned object can then be used by the importing file.
         </p>
         <pre><code>// index.js
 
@@ -230,6 +278,10 @@ Grade: A</code></pre>
 ];
 
 module.exports = students;</code></pre>
+        <div class="note">
+            The array is exported so that the student manager
+            can access and modify the shared student records.
+        </div>
     </div>
 </section>
 
@@ -240,29 +292,56 @@ module.exports = students;</code></pre>
         <p>
             The student manager contains the main operations
             for creating, searching, updating, and deleting
-            student records.
+            student records. It also validates incoming data
+            before modifying the records.
         </p>
         <pre><code>const students = require("../data/students");
+
+function validateGrades(grades) {
+    if (!Array.isArray(grades)) {
+        throw new TypeError("Grades must be an array.");
+    }
+
+    if (!grades.every(grade =>
+        Number.isFinite(grade) &&
+        grade >= 0 &&
+        grade <= 100
+    )) {
+        throw new Error("Every grade must be between 0 and 100.");
+    }
+}
 
 function getAllStudents() {
     return students;
 }
 
 function findStudent(id) {
+    const studentId = Number(id);
+
+    if (!Number.isInteger(studentId) || studentId < 1) {
+        return undefined;
+    }
+
     return students.find(
-        student => student.id === Number(id)
+        student => student.id === studentId
     );
 }
 
 function addStudent(name, grades = []) {
+    if (typeof name !== "string" || !name.trim()) {
+        throw new Error("Student name cannot be empty.");
+    }
+
+    validateGrades(grades);
+
     const nextId = students.length
-        ? Math.max(...students.map(s => s.id)) + 1
+        ? Math.max(...students.map(student => student.id)) + 1
         : 1;
 
     const student = {
         id: nextId,
-        name,
-        grades
+        name: name.trim(),
+        grades: [...grades]
     };
 
     students.push(student);
@@ -276,13 +355,21 @@ function updateGrades(id, grades) {
         return null;
     }
 
-    student.grades = grades;
+    validateGrades(grades);
+    student.grades = [...grades];
+
     return student;
 }
 
 function removeStudent(id) {
+    const studentId = Number(id);
+
+    if (!Number.isInteger(studentId) || studentId < 1) {
+        return false;
+    }
+
     const index = students.findIndex(
-        student => student.id === Number(id)
+        student => student.id === studentId
     );
 
     if (index === -1) {
@@ -309,7 +396,9 @@ module.exports = {
     <div class="card">
         <p>
             The display module formats student records and
-            prints them in a readable way.
+            prints them in a readable way. It imports the
+            grade-calculation functions instead of duplicating
+            their logic.
         </p>
         <pre><code>const {
     calculateAverage,
@@ -352,6 +441,9 @@ module.exports = {
         <p>
             The main entry point connects all modules and
             demonstrates the complete student management workflow.
+            It imports functions, displays records, adds a student,
+            searches for a record, updates grades, calculates the
+            class average, and removes a student.
         </p>
         <pre><code>const studentManager =
     require("./modules/studentManager");
@@ -403,7 +495,7 @@ if (updated) {
     displayStudent(updated);
 }
 
-// Calculate average
+// Calculate class average
 console.log("\nCALCULATING CLASS AVERAGE");
 
 const allStudents =
@@ -431,6 +523,11 @@ console.log("\nFINAL STUDENT RECORDS");
 displayAllStudents(
     studentManager.getAllStudents()
 );</code></pre>
+        <div class="note">
+            The main file does not need to know how every operation
+            works internally. It only calls the functions exported
+            by the other modules.
+        </div>
     </div>
 </section>
 
@@ -438,6 +535,11 @@ displayAllStudents(
     <p class="eyebrow">09 · PACKAGE CONFIGURATION</p>
     <h2>package.json</h2>
     <div class="card">
+        <p>
+            The package configuration defines the project name,
+            version, entry point, and start command. This example
+            does not require external npm dependencies.
+        </p>
         <pre><code>{
     "name": "student-management",
     "version": "1.0.0",
@@ -456,6 +558,10 @@ npm init -y
 # using the project structure above.
 
 npm start</code></pre>
+        <p>
+            The <code>npm start</code> command runs the
+            <code>index.js</code> entry point using Node.js.
+        </p>
     </div>
 </section>
 
@@ -466,8 +572,9 @@ npm start</code></pre>
         <p>
             This browser preview demonstrates the same
             student-management operations using JavaScript.
-            The actual Node.js project above runs locally
-            through the Node.js runtime.
+            It is a demonstration of the application logic,
+            not a Node.js runtime. The actual CommonJS project
+            above runs locally through Node.js.
         </p>
 
         <div class="simulator">
@@ -480,7 +587,7 @@ npm start</code></pre>
             <input id="studentGrades" type="text" value="95,90,92">
 
             <label for="studentId">Student ID</label>
-            <input id="studentId" type="number" min="1" value="1">
+            <input id="studentId" type="number" min="1" step="1" value="1">
 
             <div class="actions">
                 <button type="button" id="addStudent">Add student</button>
@@ -508,8 +615,8 @@ Ready.</div>
                 </thead>
                 <tbody>
                     <tr><td>Import</td><td>require()</td><td>import</td></tr>
-                    <tr><td>Export</td><td>module.exports</td><td>export</td></tr>
-                    <tr><td>Loading</td><td>Traditionally synchronous</td><td>Static module imports</td></tr>
+                    <tr><td>Export</td><td>module.exports / exports</td><td>export</td></tr>
+                    <tr><td>Loading</td><td>Runtime require calls</td><td>Static import declarations</td></tr>
                     <tr><td>File extension</td><td>.js / .cjs</td><td>.js / .mjs</td></tr>
                     <tr><td>Node support</td><td>Supported</td><td>Supported</td></tr>
                 </tbody>
@@ -519,6 +626,8 @@ Ready.</div>
         <pre><code>// gradeCalculator.js
 
 export function calculateAverage(grades) {
+    if (!grades.length) return 0;
+
     return grades.reduce((a, b) => a + b, 0)
         / grades.length;
 }
@@ -530,9 +639,10 @@ import { calculateAverage }
 
 console.log(calculateAverage([90, 80, 100]));</code></pre>
         <div class="note">
-            This project uses CommonJS. In a Node.js project,
-            ES Modules can be enabled with the .mjs extension
-            or by setting "type": "module" in package.json.
+            This project uses CommonJS. In Node.js, ES Modules
+            can be enabled with the .mjs extension or by setting
+            "type": "module" in package.json. The two module
+            systems use different import and export syntax.
         </div>
     </div>
 </section>
@@ -541,6 +651,12 @@ console.log(calculateAverage([90, 80, 100]));</code></pre>
     <p class="eyebrow">12 · FINAL RESULT</p>
     <h2>Application Output</h2>
     <div class="card">
+        <p>
+            The following is the expected output from running
+            the complete <code>index.js</code> application.
+            The class average is calculated after student 2's
+            grades have been updated and student 4 has been added.
+        </p>
         <pre><code>STUDENT MANAGEMENT SYSTEM
 
 STUDENT RECORDS
@@ -550,6 +666,18 @@ Name: Anar Batsuren
 Grades: 92, 85, 88
 Average: 88.33
 Letter grade: B
+--------------------------
+ID: 2
+Name: Kim Minjun
+Grades: 78, 82, 80
+Average: 80.00
+Letter grade: B
+--------------------------
+ID: 3
+Name: Lee Jisoo
+Grades: 95, 91, 94
+Average: 93.33
+Letter grade: A
 --------------------------
 
 ADDING A STUDENT
@@ -562,16 +690,24 @@ Letter grade: A
 SEARCHING FOR STUDENT ID 2
 ID: 2
 Name: Kim Minjun
+Grades: 78, 82, 80
+Average: 80.00
+Letter grade: B
 
 UPDATING STUDENT GRADES
 ID: 2
+Name: Kim Minjun
 Grades: 90, 88, 94
+Average: 90.67
+Letter grade: A
 
 CALCULATING CLASS AVERAGE
-Class average: 91.44
+Class average: 91.17
 
 REMOVING STUDENT ID 3
-Removed: true</code></pre>
+Removed: true
+
+FINAL STUDENT RECORDS</code></pre>
         <p>
             The output demonstrates how separate modules
             cooperate to perform operations in one application.
@@ -616,7 +752,10 @@ let students = [
 ];
 
 function average(grades) {
-    if (!grades.length) return 0;
+    if (!Array.isArray(grades) || grades.length === 0) {
+        return 0;
+    }
+
     return grades.reduce((sum, grade) => sum + grade, 0)
         / grades.length;
 }
@@ -642,17 +781,24 @@ function studentDetails(student) {
 }
 
 function parseGrades() {
-    const raw = document.getElementById("studentGrades").value;
-    const grades = raw.split(",").map(value => value.trim());
+    const raw = document.getElementById("studentGrades").value.trim();
 
-    if (!grades.length || grades.some(value =>
-        value === "" || !Number.isFinite(Number(value)) ||
-        Number(value) < 0 || Number(value) > 100
+    if (!raw) {
+        throw new Error("Enter at least one grade.");
+    }
+
+    const values = raw.split(",").map(value => value.trim());
+
+    if (values.some(value =>
+        value === "" ||
+        !Number.isFinite(Number(value)) ||
+        Number(value) < 0 ||
+        Number(value) > 100
     )) {
         throw new Error("Enter valid grades between 0 and 100.");
     }
 
-    return grades.map(Number);
+    return values.map(Number);
 }
 
 function show(message, state = "Operation completed.") {
@@ -661,9 +807,10 @@ function show(message, state = "Operation completed.") {
 }
 
 function selectedStudent() {
-    const id = Number(document.getElementById("studentId").value);
+    const rawId = document.getElementById("studentId").value;
+    const id = Number(rawId);
 
-    if (!Number.isInteger(id) || id < 1) {
+    if (!rawId || !Number.isInteger(id) || id < 1) {
         throw new Error("Enter a valid student ID.");
     }
 
@@ -673,14 +820,18 @@ function selectedStudent() {
 document.getElementById("addStudent").addEventListener("click", () => {
     try {
         const name = document.getElementById("studentName").value.trim();
-        if (!name) throw new Error("Student name cannot be empty.");
+
+        if (!name) {
+            throw new Error("Student name cannot be empty.");
+        }
 
         const grades = parseGrades();
+
         const id = students.length
             ? Math.max(...students.map(student => student.id)) + 1
             : 1;
 
-        const student = {id,name,grades};
+        const student = {id, name, grades};
         students.push(student);
 
         document.getElementById("studentId").value = id;
@@ -723,7 +874,13 @@ document.getElementById("updateStudent").addEventListener("click", () => {
 
 document.getElementById("removeStudent").addEventListener("click", () => {
     try {
-        const id = Number(document.getElementById("studentId").value);
+        const rawId = document.getElementById("studentId").value;
+        const id = Number(rawId);
+
+        if (!rawId || !Number.isInteger(id) || id < 1) {
+            throw new Error("Enter a valid student ID.");
+        }
+
         const index = students.findIndex(student => student.id === id);
 
         if (index === -1) {
@@ -732,7 +889,11 @@ document.getElementById("removeStudent").addEventListener("click", () => {
         }
 
         const removed = students.splice(index, 1)[0];
-        show(`Removed student:\n${studentDetails(removed)}`, "Student removed.");
+
+        show(
+            `Removed student:\n${studentDetails(removed)}`,
+            "Student removed."
+        );
     } catch (error) {
         show(error.message, "Removal failed.");
     }
@@ -740,11 +901,12 @@ document.getElementById("removeStudent").addEventListener("click", () => {
 
 document.getElementById("showStudents").addEventListener("click", () => {
     if (!students.length) {
-        show("No student records available.", "Directory is empty.");
+        show("No student records available.", "No records found.");
         return;
     }
 
     const result = students.map(studentDetails).join("\n\n");
+
     show(result, `${students.length} student records displayed.`);
 });
 </script>

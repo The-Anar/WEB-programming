@@ -1,0 +1,555 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<meta name="description" content="Study Guide Exercise 1 - Comparing synchronous and asynchronous file operations in Node.js.">
+<title>Study Guide 01 · readFileSync vs readFile · Anar</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #171D2E;
+    --text: #EDF0FF;
+    --muted: #C3C9E8;
+    --card: #222D43;
+    --accent: #B7A2FF;
+    --border: #8791C2;
+    --line: #34415D;
+    --shadow: rgba(0,0,0,.4);
+    --hero1: #251D40;
+    --hero2: #49366F;
+    --code: #111827;
+}
+
+body.light {
+    color-scheme: light;
+    --bg: #F0EBFF;
+    --text: #292344;
+    --muted: #655B80;
+    --card: #fff;
+    --accent: #7957D5;
+    --border: #B0A3D9;
+    --line: #DED5F1;
+    --shadow: rgba(41,35,68,.13);
+    --hero1: #E6DCFF;
+    --hero2: #CDBCF5;
+    --code: #F1EDFA;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.7 Arial, sans-serif;
+    transition: .2s;
+}
+
+main {
+    max-width: 1000px;
+    width: calc(100% - 36px);
+    margin: auto;
+    padding-bottom: 45px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 24px 2px 18px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+}
+
+.brand {
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn, button {
+    display: inline-block;
+    padding: 9px 15px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--text);
+    font: 700 14px Arial;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.hero {
+    margin: 28px 0;
+    padding: 28px 32px;
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    background: linear-gradient(120deg, var(--hero1), var(--hero2));
+    box-shadow: 7px 7px 0 var(--shadow);
+}
+
+.eyebrow {
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: 900;
+    color: var(--muted);
+}
+
+h1 {
+    font-size: clamp(30px, 5vw, 44px);
+    line-height: 1.2;
+    margin: 10px 0;
+}
+
+h2 {
+    line-height: 1.3;
+    margin-top: 0;
+}
+
+h3 {
+    margin-top: 0;
+}
+
+.student {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--muted);
+}
+
+.section {
+    margin: 30px 0;
+}
+
+.card {
+    padding: 22px;
+    margin: 16px 0;
+    border: 2px solid var(--border);
+    border-radius: 19px;
+    background: var(--card);
+    box-shadow: 4px 5px 0 var(--shadow);
+}
+
+.tag {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.grid .card {
+    margin: 0;
+}
+
+pre {
+    overflow-x: auto;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--code);
+    color: var(--text);
+    font: 13px/1.7 Consolas, monospace;
+    white-space: pre;
+}
+
+code {
+    font-family: Consolas, monospace;
+}
+
+.inline-code {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--code);
+    color: var(--accent);
+}
+
+.note {
+    padding: 15px 18px;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    background: var(--code);
+    margin: 18px 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+}
+
+th, td {
+    text-align: left;
+    padding: 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+}
+
+th {
+    color: var(--accent);
+}
+
+.answer {
+    border-color: var(--accent);
+}
+
+.footer {
+    text-align: center;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    margin-top: 38px;
+    padding: 20px;
+    font-size: 13px;
+}
+
+.btn:hover, button:hover {
+    border-color: var(--accent);
+}
+
+button:focus-visible, a:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+@media(max-width: 650px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 22px;
+    }
+
+    .top {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    table {
+        font-size: 13px;
+    }
+
+    th, td {
+        padding: 9px;
+    }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+
+    <div class="actions">
+        <a class="btn" href="index.html">← Week 14 #2</a>
+        <a class="btn" href="index.html">Section home</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">GACHON UNIVERSITY · WEEK 14 #2 · STUDY GUIDE</p>
+
+    <h1>Exercise 01 · readFileSync vs readFile</h1>
+
+    <p>
+        Compare synchronous and asynchronous file operations in Node.js.
+        Learn how blocking and non-blocking operations affect program execution.
+    </p>
+
+    <p class="student">
+        BATSUREN ANAR · STUDENT ID: 202637018
+    </p>
+</header>
+
+<section class="section">
+    <p class="eyebrow">REQUIRED TASK</p>
+    <h2>Exercise Instructions</h2>
+
+    <article class="card">
+        <span class="tag">STUDY GUIDE EXERCISE 01</span>
+        <h3>What is the difference between readFileSync and readFile?</h3>
+
+        <p>
+            Explain the difference between the synchronous
+            <code class="inline-code">readFileSync()</code> method
+            and the asynchronous <code class="inline-code">readFile()</code>
+            method in Node.js.
+        </p>
+
+        <p>Your answer should explain:</p>
+
+        <ol>
+            <li>Which method blocks the execution of the program.</li>
+            <li>Which method allows the event loop to continue working.</li>
+            <li>How each method handles the file-reading result.</li>
+            <li>When you would choose one method over the other.</li>
+        </ol>
+    </article>
+</section>
+
+<section class="section">
+    <p class="eyebrow">UNDERSTANDING THE CONCEPT</p>
+    <h2>1. Synchronous File Reading</h2>
+
+    <article class="card">
+        <p>
+            The <code class="inline-code">readFileSync()</code> method
+            reads a file synchronously. This means Node.js waits until
+            the file has been completely read before moving to the next
+            instruction.
+        </p>
+
+        <pre>const fs = require('fs');
+
+console.log('Start reading');
+
+const data = fs.readFileSync('message.txt', 'utf8');
+
+console.log(data);
+console.log('Finished reading');</pre>
+
+        <h3>Execution order</h3>
+
+        <pre>Start reading
+[File content]
+Finished reading</pre>
+
+        <div class="note">
+            <strong>Important:</strong> While the file is being read,
+            the JavaScript execution thread is blocked. Other JavaScript
+            instructions cannot continue until the operation finishes.
+        </div>
+    </article>
+</section>
+
+<section class="section">
+    <p class="eyebrow">UNDERSTANDING THE CONCEPT</p>
+    <h2>2. Asynchronous File Reading</h2>
+
+    <article class="card">
+        <p>
+            The <code class="inline-code">readFile()</code> method reads
+            a file asynchronously. Instead of waiting for the operation
+            to finish, Node.js continues executing other code.
+        </p>
+
+        <p>
+            When the file is ready, its callback function is executed
+            with the result.
+        </p>
+
+        <pre>const fs = require('fs');
+
+console.log('Start reading');
+
+fs.readFile('message.txt', 'utf8', (err, data) => {
+    if (err) {
+        console.error(err);
+        return;
+    }
+
+    console.log(data);
+});
+
+console.log('Finished reading');</pre>
+
+        <h3>Execution order</h3>
+
+        <pre>Start reading
+Finished reading
+[File content]</pre>
+
+        <div class="note">
+            <strong>Important:</strong> The file-reading operation does
+            not block the JavaScript execution thread. The callback runs
+            later when the operation completes.
+        </div>
+    </article>
+</section>
+
+<section class="section">
+    <p class="eyebrow">SIDE-BY-SIDE COMPARISON</p>
+    <h2>3. Main Differences</h2>
+
+    <article class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th>readFileSync()</th>
+                    <th>readFile()</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Operation</td>
+                    <td>Synchronous</td>
+                    <td>Asynchronous</td>
+                </tr>
+                <tr>
+                    <td>Execution</td>
+                    <td>Blocks execution while reading</td>
+                    <td>Allows other code to continue</td>
+                </tr>
+                <tr>
+                    <td>Result</td>
+                    <td>Returned directly</td>
+                    <td>Provided through a callback</td>
+                </tr>
+                <tr>
+                    <td>Error handling</td>
+                    <td>Usually handled with try/catch</td>
+                    <td>Provided through the callback's error argument</td>
+                </tr>
+                <tr>
+                    <td>Typical use</td>
+                    <td>Small scripts and startup tasks</td>
+                    <td>Applications that need non-blocking I/O</td>
+                </tr>
+            </tbody>
+        </table>
+    </article>
+</section>
+
+<section class="section">
+    <p class="eyebrow">PRACTICAL KNOWLEDGE</p>
+    <h2>4. When Should We Use Each Method?</h2>
+
+    <div class="grid">
+        <article class="card">
+            <span class="tag">SYNCHRONOUS</span>
+            <h3>readFileSync()</h3>
+            <p>
+                Useful for simple scripts or small tasks where execution
+                needs to wait for a file to be read before continuing.
+            </p>
+            <p>
+                However, using it during normal server request handling
+                can block other work.
+            </p>
+        </article>
+
+        <article class="card">
+            <span class="tag">ASYNCHRONOUS</span>
+            <h3>readFile()</h3>
+            <p>
+                Useful for web servers and applications that need to
+                handle multiple operations without waiting for each
+                file-reading task to finish.
+            </p>
+            <p>
+                It helps keep the event loop responsive.
+            </p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">COMPLETED ASSIGNMENT</p>
+    <h2>5. Exercise Answer</h2>
+
+    <article class="card answer">
+        <span class="tag">MY ANSWER</span>
+
+        <p>
+            The main difference between readFileSync() and readFile()
+            is how they execute file-reading operations.
+        </p>
+
+        <p>
+            readFileSync() is synchronous, meaning it blocks the
+            execution of the program until the file has been completely
+            read. The result is returned directly, so the next
+            instruction cannot run before the operation finishes.
+        </p>
+
+        <p>
+            On the other hand, readFile() is asynchronous and
+            non-blocking. It starts reading the file and allows
+            Node.js to continue executing other code. When the
+            operation is complete, the result is passed to a callback
+            function.
+        </p>
+
+        <p>
+            Therefore, readFile() is generally more suitable for
+            Node.js servers because it allows the event loop to
+            continue handling other tasks while waiting for file
+            operations. readFileSync() can be useful for simple
+            scripts or situations where blocking execution is acceptable.
+        </p>
+    </article>
+</section>
+
+<section class="section">
+    <p class="eyebrow">FINAL REVIEW</p>
+    <h2>What I Learned</h2>
+
+    <article class="card">
+        <ul>
+            <li>readFileSync() performs synchronous file reading.</li>
+            <li>Synchronous operations block JavaScript execution while waiting.</li>
+            <li>readFile() performs asynchronous file reading.</li>
+            <li>Asynchronous operations allow other JavaScript code to continue.</li>
+            <li>Callbacks receive the result after the asynchronous operation finishes.</li>
+            <li>Non-blocking file operations help Node.js servers remain responsive.</li>
+        </ul>
+    </article>
+</section>
+
+<div class="actions">
+    <a class="btn" href="index.html">← Back to Week 14 #2</a>
+    <a class="btn" href="studyguide_ex2_exports_vs_module_exports.html">
+        Next exercise → 
+    </a>
+</div>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING · WEEK 14 #2
+</footer>
+
+</main>
+
+<script>
+const themeButton = document.getElementById('theme');
+
+function syncThemeButton() {
+    themeButton.textContent =
+        document.body.classList.contains('light')
+        ? '🌙 Dark mode'
+        : '☀️ Light mode';
+}
+
+themeButton.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    syncThemeButton();
+});
+
+syncThemeButton();
+</script>
+
+</body>
+</html>

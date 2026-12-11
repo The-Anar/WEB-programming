@@ -1,0 +1,761 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171D2E">
+<title>Exercise 04 · npm & .gitignore · Anar</title>
+<style>
+:root{
+--bg:#171D2E;--text:#EDF0FF;--muted:#C3C9E8;--card:#222D43;
+--accent:#B7A2FF;--border:#8791C2;--line:#34415D;
+--shadow:rgba(0,0,0,.4);--hero1:#251D40;--hero2:#49366F;
+}
+body.light{
+--bg:#F0EBFF;--text:#292344;--muted:#655B80;--card:#fff;
+--accent:#7957D5;--border:#B0A3D9;--line:#DED5F1;
+--shadow:rgba(41,35,68,.13);--hero1:#E6DCFF;--hero2:#CDBCF5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 Arial,sans-serif}
+main{max-width:1050px;width:calc(100% - 36px);margin:auto;padding-bottom:45px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:24px 2px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:1px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn,button{display:inline-block;padding:9px 15px;border:2px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:700 14px Arial;text-decoration:none;cursor:pointer}
+.btn:hover,button:hover{border-color:var(--accent);transform:translateY(-1px)}
+.hero{margin:28px 0;padding:28px 32px;border:1px solid var(--border);border-radius:26px;background:linear-gradient(120deg,var(--hero1),var(--hero2));box-shadow:7px 7px 0 var(--shadow)}
+.eyebrow{font-size:12px;letter-spacing:2px;font-weight:900;color:var(--muted)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.15;margin:10px 0}
+h2{line-height:1.25;margin-top:0}
+h3{margin-top:0}
+.student{font-size:13px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.section{margin:32px 0}
+.card{padding:22px;margin:15px 0;border:2px solid var(--border);border-radius:19px;background:var(--card);box-shadow:4px 5px 0 var(--shadow)}
+.card p,.card li{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid .card{margin:0}
+pre{overflow-x:auto;padding:18px;border:1px solid var(--line);border-radius:13px;background:#111827;color:#E5E7EB;font:14px/1.65 Consolas,monospace}
+code{font-family:Consolas,monospace;color:var(--accent)}
+pre code{color:inherit}
+.note{padding:15px 18px;border-left:4px solid var(--accent);background:var(--hero1);border-radius:8px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}
+th{color:var(--accent)}
+td{color:var(--muted)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.simulator{background:#111827;color:#E5E7EB;border:1px solid #46516B;border-radius:14px;padding:18px;margin-top:15px}
+.terminal-title{color:#A78BFA;font-size:12px;font-weight:bold;letter-spacing:1px;margin-bottom:12px}
+.simulator input,.simulator select{width:100%;padding:12px;border:1px solid #596780;border-radius:8px;background:#202B3F;color:#fff;font:14px Consolas,monospace;margin:7px 0 12px}
+.simulator button{background:#49366F;color:white;border:1px solid #A78BFA;margin:4px}
+.simulator label{color:#CBD5E1;font-size:13px;font-weight:bold}
+.output{background:#080D17;border:1px solid #34415D;border-radius:9px;padding:14px;min-height:90px;color:#86EFAC;font:14px/1.7 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px}
+.status{color:var(--accent);font-size:13px;font-weight:bold}
+.footer{text-align:center;color:var(--muted);border-top:1px solid var(--line);margin-top:38px;padding:20px;font-size:13px}
+.badge{display:inline-block;padding:3px 9px;border:1px solid var(--border);border-radius:20px;color:var(--accent);font-size:11px;font-weight:bold}
+.file-tree{font:14px/1.9 Consolas,monospace;color:#E5E7EB;background:#111827;padding:18px;border-radius:13px;overflow-x:auto}
+.file-tree .ignored{color:#FCA5A5}
+.file-tree .tracked{color:#86EFAC}
+.file-tree .folder{color:#A78BFA}
+.quiz-option{display:block;width:100%;text-align:left;margin:8px 0}
+.feedback{min-height:24px;font-weight:bold}
+.success{color:#86EFAC!important}
+.error{color:#FCA5A5!important}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px}
+@media(max-width:650px){
+.grid{grid-template-columns:1fr}
+.hero{padding:22px}
+.top{align-items:flex-start;flex-direction:column}
+.card{padding:17px}
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<nav class="top">
+    <div class="brand">ANAR · WEB PROGRAMMING</div>
+    <div class="actions">
+        <a class="btn" href="index.html">← Section home</a>
+        <a class="btn" href="../index.html">Main portfolio</a>
+        <button id="theme" type="button">☀️ Light mode</button>
+    </div>
+</nav>
+
+<header class="hero">
+    <p class="eyebrow">WEEK 14 #2 · EXERCISE 04</p>
+    <h1>npm & .gitignore</h1>
+    <p>
+        A practical Node.js dependency management exercise.
+        Understand npm packages, package configuration, dependency
+        installation, and how Git ignores unnecessary project files.
+    </p>
+    <p class="student">BATSUREN ANAR · STUDENT ID: 202637018</p>
+</header>
+
+<section class="section">
+    <p class="eyebrow">01 · PROJECT OVERVIEW</p>
+    <h2>Node.js Package Management</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>Exercise Objectives</h3>
+            <p>This exercise demonstrates how a Node.js project manages its external packages and source files.</p>
+            <ul>
+                <li>Understand npm and its purpose.</li>
+                <li>Identify project dependencies.</li>
+                <li>Understand package.json and package-lock.json.</li>
+                <li>Configure a .gitignore file.</li>
+                <li>Install dependencies using npm.</li>
+                <li>Keep unnecessary files out of Git repositories.</li>
+            </ul>
+        </article>
+        <article class="card">
+            <h3>Tools and Concepts</h3>
+            <p><code>npm</code> manages packages and project dependencies.</p>
+            <p><code>package.json</code> describes the project and its dependencies.</p>
+            <p><code>package-lock.json</code> records resolved dependency versions.</p>
+            <p><code>.gitignore</code> prevents selected files from being tracked by Git.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">02 · UNDERSTANDING NODE_MODULES</p>
+    <h2>What is node_modules?</h2>
+    <div class="card">
+        <p>
+            The <code>node_modules</code> directory stores packages
+            installed by npm. These packages provide functionality
+            that developers can use without implementing everything
+            themselves.
+        </p>
+        <p>
+            For example, a web application may use Express for HTTP
+            routing, while another project may use packages for
+            database access, validation, or testing.
+        </p>
+        <pre><code># Install Express in a Node.js project
+npm install express</code></pre>
+        <p>
+            After installation, npm creates or updates the
+            <code>node_modules</code> directory and records the
+            dependency information in the project's configuration files.
+        </p>
+        <div class="note">
+            <strong>Important:</strong> node_modules contains downloaded
+            package files. It is generated locally and can normally
+            be recreated from the project's dependency information.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">03 · PROJECT STRUCTURE</p>
+    <h2>Typical Node.js Project</h2>
+    <div class="card">
+        <p>A project using npm may have the following structure:</p>
+        <div class="file-tree">
+my-node-project/<br>
+├── <span class="folder">node_modules/</span> <span class="ignored">← ignored by Git</span><br>
+├── <span class="tracked">package.json</span><br>
+├── <span class="tracked">package-lock.json</span><br>
+├── <span class="tracked">.gitignore</span><br>
+├── <span class="tracked">server.js</span><br>
+└── <span class="tracked">README.md</span>
+        </div>
+        <p>
+            The source code and dependency configuration are shared
+            through Git. The installed packages are recreated on
+            each developer's machine.
+        </p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>File or directory</th><th>Purpose</th><th>Git status</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>node_modules/</td><td>Installed packages</td><td><span class="badge">Ignored</span></td></tr>
+                    <tr><td>package.json</td><td>Project and dependency information</td><td><span class="badge">Tracked</span></td></tr>
+                    <tr><td>package-lock.json</td><td>Resolved dependency versions</td><td><span class="badge">Tracked</span></td></tr>
+                    <tr><td>.gitignore</td><td>Git ignore rules</td><td><span class="badge">Tracked</span></td></tr>
+                    <tr><td>server.js</td><td>Application source code</td><td><span class="badge">Tracked</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">04 · PACKAGE CONFIGURATION</p>
+    <h2>Understanding package.json</h2>
+    <div class="card">
+        <p>
+            The <code>package.json</code> file is the main configuration
+            file of an npm project. It contains information such as
+            the project name, version, scripts, and dependencies.
+        </p>
+        <pre><code>{
+  "name": "student-api",
+  "version": "1.0.0",
+  "description": "A simple Node.js application",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^5.0.0"
+  }
+}</code></pre>
+        <h3>Important properties</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Property</th><th>Description</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>name</td><td>The project package name.</td></tr>
+                    <tr><td>version</td><td>The current project version.</td></tr>
+                    <tr><td>main</td><td>The package entry point.</td></tr>
+                    <tr><td>scripts</td><td>Commands that can be executed through npm.</td></tr>
+                    <tr><td>dependencies</td><td>Packages required by the application.</td></tr>
+                    <tr><td>devDependencies</td><td>Packages used during development and testing.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">05 · LOCKFILE</p>
+    <h2>Understanding package-lock.json</h2>
+    <div class="card">
+        <p>
+            When npm installs packages, it creates or updates
+            <code>package-lock.json</code>. This file records the
+            exact resolved versions of dependencies and their
+            dependency relationships.
+        </p>
+        <pre><code>{
+  "name": "student-api",
+  "version": "1.0.0",
+  "lockfileVersion": 3,
+  "packages": {
+    "": {
+      "name": "student-api",
+      "version": "1.0.0",
+      "dependencies": {
+        "express": "^5.0.0"
+      }
+    }
+  }
+}</code></pre>
+        <div class="note">
+            <strong>Why commit the lockfile?</strong>
+            It helps different developers and deployment environments
+            install consistent dependency versions. For applications,
+            package-lock.json should normally be committed to Git.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">06 · GIT CONFIGURATION</p>
+    <h2>What is .gitignore?</h2>
+    <div class="card">
+        <p>
+            <code>.gitignore</code> is a text file that tells Git
+            which untracked files and directories it should ignore.
+            It helps keep repositories organized and prevents
+            unnecessary files from being committed.
+        </p>
+        <p>
+            For Node.js projects, one of the most important ignore
+            rules is <code>node_modules/</code>.
+        </p>
+        <pre><code># Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Debug logs
+npm-debug.log*
+
+# Operating system files
+.DS_Store
+Thumbs.db</code></pre>
+        <p>
+            The trailing slash in <code>node_modules/</code> identifies
+            the directory to ignore. Git will still track the project's
+            source code and configuration files.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">07 · WHY IGNORE NODE_MODULES?</p>
+    <h2>Reasons for Using .gitignore</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>01 · Repository Size</h3>
+            <p>
+                node_modules can contain thousands of files and
+                occupy a large amount of storage. Uploading all
+                dependencies makes repositories unnecessarily large.
+            </p>
+        </article>
+        <article class="card">
+            <h3>02 · Reproducibility</h3>
+            <p>
+                Developers can install the required packages using
+                npm install. There is no need to upload every
+                downloaded dependency.
+            </p>
+        </article>
+        <article class="card">
+            <h3>03 · Platform Differences</h3>
+            <p>
+                Some packages contain platform-specific binaries.
+                Installing dependencies on the target machine helps
+                avoid incompatible installed files.
+            </p>
+        </article>
+        <article class="card">
+            <h3>04 · Cleaner Git History</h3>
+            <p>
+                Dependency updates should be represented by changes
+                to package configuration files instead of thousands
+                of downloaded files.
+            </p>
+        </article>
+    </div>
+    <div class="card">
+        <div class="note">
+            <strong>Exercise answer:</strong> node_modules should be
+            included in .gitignore because it is large, can be
+            regenerated using npm install, and may contain
+            machine-specific files. The project should share
+            package.json and package-lock.json instead.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">08 · NPM WORKFLOW</p>
+    <h2>Installing Dependencies</h2>
+    <div class="card">
+        <p>
+            When a developer clones an existing Node.js project,
+            npm can restore its dependencies from the package
+            configuration files.
+        </p>
+        <pre><code># Clone the repository
+git clone https://github.com/username/student-api.git
+
+# Enter the project directory
+cd student-api
+
+# Install project dependencies
+npm install
+
+# Start the application
+npm start</code></pre>
+        <h3>What happens during npm install?</h3>
+        <ol>
+            <li>npm reads package.json.</li>
+            <li>npm checks package-lock.json when available.</li>
+            <li>npm resolves and downloads the required packages.</li>
+            <li>npm creates the node_modules directory.</li>
+            <li>The project is ready to run.</li>
+        </ol>
+        <div class="note">
+            <strong>Note:</strong> npm install restores dependencies
+            according to the project's package configuration and lockfile.
+            It does not download node_modules from GitHub.
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">09 · PRACTICAL IMPLEMENTATION</p>
+    <h2>Creating a Node.js npm Project</h2>
+    <div class="card">
+        <p>
+            The following steps create a small project and demonstrate
+            how npm manages its dependencies.
+        </p>
+        <h3>Step 1 — Initialize the project</h3>
+        <pre><code>mkdir npm-practice
+cd npm-practice
+npm init -y</code></pre>
+        <h3>Step 2 — Install a package</h3>
+        <pre><code>npm install express</code></pre>
+        <h3>Step 3 — Create .gitignore</h3>
+        <pre><code>node_modules/
+.env
+npm-debug.log*</code></pre>
+        <h3>Step 4 — Create server.js</h3>
+        <pre><code>const express = require("express");
+
+const app = express();
+const PORT = 3000;
+
+app.get("/", (req, res) => {
+    res.send("Hello from my npm project!");
+});
+
+app.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}`);
+});</code></pre>
+        <h3>Step 5 — Add a start script</h3>
+        <pre><code>npm pkg set scripts.start="node server.js"</code></pre>
+        <h3>Step 6 — Run the application</h3>
+        <pre><code>npm start</code></pre>
+        <p>Expected terminal output:</p>
+        <pre><code>Server running at http://localhost:3000</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">10 · INTERACTIVE APPLICATION</p>
+    <h2>Git Ignore & npm Simulator</h2>
+    <div class="card">
+        <p>
+            Explore how Git treats project files and how npm
+            restores dependencies. You can modify the ignore
+            rule and inspect the simulated result.
+        </p>
+        <div class="simulator">
+            <div class="terminal-title">ANAR NPM PROJECT · TERMINAL SIMULATOR</div>
+
+            <label for="ignoreRule">.gitignore rule</label>
+            <select id="ignoreRule">
+                <option value="node_modules/">node_modules/</option>
+                <option value="">(No node_modules rule)</option>
+                <option value="*.log">*.log</option>
+            </select>
+
+            <label for="fileSelect">Select a project file</label>
+            <select id="fileSelect">
+                <option value="server.js">server.js</option>
+                <option value="package.json">package.json</option>
+                <option value="package-lock.json">package-lock.json</option>
+                <option value="node_modules/">node_modules/</option>
+                <option value=".env">.env</option>
+                <option value="npm-debug.log">npm-debug.log</option>
+            </select>
+
+            <div class="actions">
+                <button type="button" id="checkFile">Check Git status</button>
+                <button type="button" id="showAll">Show all files</button>
+                <button type="button" id="installDemo">Run npm install</button>
+                <button type="button" id="resetDemo">Reset</button>
+            </div>
+
+            <p class="status" id="status" aria-live="polite">Ready.</p>
+            <div class="output" id="output">npm project initialized.
+Select a file or run a command.</div>
+        </div>
+        <p class="status">
+            Browser simulation only. No real Git or npm commands
+            are executed on your computer.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">11 · PRACTICAL COMPARISON</p>
+    <h2>Without .gitignore vs. With .gitignore</h2>
+    <div class="grid">
+        <article class="card">
+            <h3>Without .gitignore</h3>
+            <pre><code>git add .
+git commit -m "Add project"
+
+Tracked:
+- server.js
+- package.json
+- node_modules/
+- .env
+- debug logs</code></pre>
+            <p>
+                Unnecessary dependency files and potentially
+                sensitive environment configuration may be
+                added to the repository.
+            </p>
+        </article>
+        <article class="card">
+            <h3>With .gitignore</h3>
+            <pre><code>git add .
+git commit -m "Add project"
+
+Tracked:
+- server.js
+- package.json
+- package-lock.json
+- .gitignore
+
+Ignored:
+- node_modules/
+- .env
+- debug logs</code></pre>
+            <p>
+                Git keeps the important project files while
+                ignoring the selected generated and local files.
+            </p>
+        </article>
+    </div>
+    <div class="card">
+        <div class="note">
+            A .gitignore rule does not automatically remove files
+            that Git is already tracking. Previously tracked files
+            must first be removed from Git's index if they should
+            become ignored.
+        </div>
+        <pre><code># Stop tracking node_modules without deleting local files
+git rm -r --cached node_modules
+
+# Commit the change
+git add .gitignore
+git commit -m "Ignore Node.js dependencies"</code></pre>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">12 · KNOWLEDGE CHECK</p>
+    <h2>Test Your Understanding</h2>
+    <div class="card">
+        <div class="question">
+            <h3>Question 1 — Why should node_modules be included in .gitignore?</h3>
+            <button class="btn quiz-option" data-question="1" data-correct="false" type="button">A. Node.js cannot read it.</button>
+            <button class="btn quiz-option" data-question="1" data-correct="true" type="button">B. It can be large and recreated using npm install.</button>
+            <button class="btn quiz-option" data-question="1" data-correct="false" type="button">C. Git cannot track directories.</button>
+            <p class="feedback" id="feedback1" aria-live="polite"></p>
+        </div>
+
+        <div class="question">
+            <h3>Question 2 — Which file declares project dependencies?</h3>
+            <button class="btn quiz-option" data-question="2" data-correct="false" type="button">A. index.html</button>
+            <button class="btn quiz-option" data-question="2" data-correct="true" type="button">B. package.json</button>
+            <button class="btn quiz-option" data-question="2" data-correct="false" type="button">C. .gitignore</button>
+            <p class="feedback" id="feedback2" aria-live="polite"></p>
+        </div>
+
+        <div class="question">
+            <h3>Question 3 — Which file records resolved dependency versions?</h3>
+            <button class="btn quiz-option" data-question="3" data-correct="false" type="button">A. server.js</button>
+            <button class="btn quiz-option" data-question="3" data-correct="true" type="button">B. package-lock.json</button>
+            <button class="btn quiz-option" data-question="3" data-correct="false" type="button">C. README.md</button>
+            <p class="feedback" id="feedback3" aria-live="polite"></p>
+        </div>
+
+        <div class="question">
+            <h3>Question 4 — Which command installs project dependencies?</h3>
+            <button class="btn quiz-option" data-question="4" data-correct="false" type="button">A. git install</button>
+            <button class="btn quiz-option" data-question="4" data-correct="false" type="button">B. node install</button>
+            <button class="btn quiz-option" data-question="4" data-correct="true" type="button">C. npm install</button>
+            <p class="feedback" id="feedback4" aria-live="polite"></p>
+        </div>
+
+        <p class="status" id="quizScore" aria-live="polite">Score: 0/4 answered</p>
+        <button class="btn" id="resetQuiz" type="button">Reset quiz</button>
+    </div>
+</section>
+
+<section class="section">
+    <p class="eyebrow">13 · COMPLETED RESULT</p>
+    <h2>Conclusion</h2>
+    <div class="card">
+        <p>
+            This exercise demonstrates how npm manages Node.js
+            dependencies and how Git can exclude generated or
+            unnecessary files through .gitignore.
+        </p>
+        <p>
+            The node_modules directory contains installed packages
+            and can be recreated using npm install. Therefore,
+            developers normally commit package.json and
+            package-lock.json instead of uploading the entire
+            dependency directory.
+        </p>
+        <p>
+            A properly configured .gitignore keeps repositories
+            smaller, cleaner, and easier to share with other
+            developers.
+        </p>
+        <div class="note">
+            <strong>Final takeaway:</strong> Share the source code
+            and dependency configuration. Let npm install recreate
+            node_modules locally.
+        </div>
+    </div>
+</section>
+
+<nav class="pager">
+    <a class="btn" href="exercise_03_directory_listing.html">← Previous exercise</a>
+    <a class="btn" href="index.html">Section home</a>
+    <a class="btn" href="exercise_05_http_server.html">Next exercise →</a>
+</nav>
+
+<footer class="footer">
+    BATSUREN ANAR · STUDENT ID: 202637018<br>
+    GACHON UNIVERSITY · WEB PROGRAMMING · WEEK 14 #2
+</footer>
+</main>
+
+<script>
+// Theme toggle
+const themeButton = document.getElementById("theme");
+
+function syncThemeButton(){
+    themeButton.textContent =
+        document.body.classList.contains("light")
+        ? "🌙 Dark mode"
+        : "☀️ Light mode";
+}
+
+themeButton.addEventListener("click",()=>{
+    document.body.classList.toggle("light");
+    syncThemeButton();
+});
+
+syncThemeButton();
+
+// Project file data for the browser simulator
+const projectFiles = [
+    {name:"server.js",type:"source"},
+    {name:"package.json",type:"config"},
+    {name:"package-lock.json",type:"lock"},
+    {name:"node_modules/",type:"dependency"},
+    {name:".env",type:"environment"},
+    {name:"npm-debug.log",type:"log"}
+];
+
+const ignoreRule = document.getElementById("ignoreRule");
+const fileSelect = document.getElementById("fileSelect");
+const output = document.getElementById("output");
+const status = document.getElementById("status");
+
+function isIgnored(file,rule){
+    if(file.type==="dependency" && rule==="node_modules/"){
+        return true;
+    }
+
+    if(file.type==="log" && rule==="*.log"){
+        return true;
+    }
+
+    if(file.type==="environment"){
+        return true;
+    }
+
+    return false;
+}
+
+function checkSelectedFile(){
+    const file = projectFiles.find(
+        item=>item.name===fileSelect.value
+    );
+
+    if(!file) return;
+
+    const ignored = isIgnored(file,ignoreRule.value);
+
+    status.textContent = ignored
+        ? "Git will ignore this file."
+        : "Git can track this file.";
+
+    output.textContent =
+        `$ git status --short\n\n`+
+        `${ignored ? "IGNORED" : "UNTRACKED"}: ${file.name}\n\n`+
+        (ignored
+            ? "This file matches an active .gitignore rule."
+            : "This file is not excluded by the selected rule.");
+}
+
+document.getElementById("checkFile").addEventListener("click",checkSelectedFile);
+
+document.getElementById("showAll").addEventListener("click",()=>{
+    const rule = ignoreRule.value;
+
+    const lines = projectFiles.map(file=>{
+        const ignored = isIgnored(file,rule);
+        return `${ignored ? "IGNORED  " : "TRACKED  "} ${file.name}`;
+    });
+
+    status.textContent = "Project file status generated.";
+    output.textContent =
+        `$ git status --short\n\n`+
+        lines.join("\n");
+});
+
+document.getElementById("installDemo").addEventListener("click",()=>{
+    status.textContent = "Simulating npm installation...";
+    output.textContent =
+`$ npm install
+
+Reading package.json...
+Reading package-lock.json...
+Resolving dependencies...
+Downloading packages...
+Installing packages...
+
+added 65 packages
+
+node_modules/ created successfully.
+
+Project dependencies are ready.`;
+});
+
+document.getElementById("resetDemo").addEventListener("click",()=>{
+    ignoreRule.value = "node_modules/";
+    fileSelect.value = "server.js";
+    status.textContent = "Simulator reset.";
+    output.textContent =
+        "npm project initialized.\nSelect a file or run a command.";
+});
+
+// Knowledge check
+const quizAnswers = {};
+
+document.querySelectorAll(".quiz-option").forEach(button=>{
+    button.addEventListener("click",()=>{
+        const question = button.dataset.question;
+        const correct = button.dataset.correct==="true";
+
+        quizAnswers[question] = correct;
+
+        const feedback = document.getElementById("feedback"+question);
+        feedback.textContent = correct
+            ? "Correct! Well done."
+            : "Incorrect. Try again.";
+
+        feedback.className = correct
+            ? "feedback success"
+            : "feedback error";
+
+        const answered = Object.keys(quizAnswers).length;
+        const score = Object.values(quizAnswers).filter(Boolean).length;
+
+        document.getElementById("quizScore").textContent =
+            `Score: ${score}/4 correct · ${answered}/4 answered`;
+    });
+});
+
+document.getElementById("resetQuiz").addEventListener("click",()=>{
+    Object.keys(quizAnswers).forEach(key=>delete quizAnswers[key]);
+
+    document.querySelectorAll(".feedback").forEach(feedback=>{
+        feedback.textContent="";
+        feedback.className="feedback";
+    });
+
+    document.getElementById("quizScore").textContent="Score: 0/4 answered";
+});
+</script>
+</body>
+</html>
